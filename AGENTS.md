@@ -23,8 +23,9 @@ registry rules, and the checks. This file adds only what that one does not say.
 
 ## Toolchain
 
-Node 26 and pnpm, both pinned (`.node-version`, `mise.toml`). Biome formats and
-lints, and CI fails on a diff.
+Node 26 is pinned in `.node-version`; pnpm is pinned by `packageManager` in
+`package.json` and switches itself to that version. Biome formats and lints, and
+CI fails on a diff.
 
     pnpm install
     pnpm check     # format and lint, writing fixes

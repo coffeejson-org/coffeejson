@@ -4,7 +4,7 @@
   "private": true,
   "description": "Tooling for the CoffeeJSON specification repository: schema, fixture, and example validation.",
   "type": "module",
-  "packageManager": "pnpm@11.23.0",
+  "packageManager": "pnpm@12.14.0",
   "scripts": {
     "format": "biome format --write .",
     "lint": "biome lint .",
