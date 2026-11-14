@@ -45,7 +45,7 @@ import { originStrip } from "../src/lib/bean-figure.mjs";
 // privacy wording has one source across generated and authored HTML.
 import {
   CORRECTIONS,
-  CRAWLERS_UNCHANGED,
+  CRAWLER_POLICY,
   LICENSE_CORPUS,
   PRIVACY,
   QUOTED_PROSE,
@@ -609,7 +609,7 @@ export function buildAgentsMd(guide = guideMarkdown(SITE_URL)) {
     doc(
       "Crawl policy",
       `${SITE_URL}/robots.txt`,
-      "Retrieval and search welcome; bulk training crawlers asked away. See the closing section.",
+      "Search indexing, AI retrieval and AI training welcome. See the closing section.",
     ),
     "",
     `**Agent discovery:** this document (\`/agents.md\`) is the canonical agent-facing description of this site. ${SITE_URL}/agents/ renders the same guide for a reader with a browser.`,
@@ -650,7 +650,7 @@ export function buildAgentsMd(guide = guideMarkdown(SITE_URL)) {
     guide,
     "---",
     "",
-    `${LICENSE_CORPUS} ${CRAWLERS_UNCHANGED} ${PRIVACY}`,
+    `${LICENSE_CORPUS} ${CRAWLER_POLICY} ${PRIVACY}`,
   ].join("\n")}\n`;
 }
 

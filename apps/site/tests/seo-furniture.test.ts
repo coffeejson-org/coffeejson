@@ -58,42 +58,22 @@ describe("robots.txt", () => {
     expect(robots).not.toMatch(/^disallow:\s*\/r\s*$/im);
   });
 
-  it("disallows the named training crawlers and no others", () => {
-    for (const bot of [
-      "GPTBot",
-      "CCBot",
-      "Bytespider",
-      "Amazonbot",
-      "Applebot-Extended",
-      "meta-externalagent",
-    ]) {
-      expect(robots).toContain(`User-agent: ${bot}`);
-    }
-    // Retrieval bots are allowed by omission — a group of their own would be a
-    // block, since every named group here is a full `Disallow: /`.
-    for (const bot of [
-      "ClaudeBot",
-      "Google-Extended",
-      "OAI-SearchBot",
-      "ChatGPT-User",
-      "PerplexityBot",
-    ]) {
-      expect(robots).not.toContain(`User-agent: ${bot}`);
-    }
+  it("names no crawler: every one falls under the open `*` group", () => {
+    expect(robots.match(/^user-agent:.*$/gim)).toEqual(["User-agent: *"]);
   });
 
-  it("carries the retrieval-only Content-Signal and points at the sitemap", () => {
+  it("carries the open Content-Signal and points at the sitemap", () => {
     expect(robots).toContain(
-      "Content-Signal: search=yes,ai-input=yes,ai-train=no",
+      "Content-Signal: search=yes,ai-input=yes,ai-train=yes",
     );
     expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
   });
 
-  it("states the policy is site access, not a license term", () => {
-    // The artifacts are CC0: a crawler policy cannot add a condition to them,
-    // and the AI-agents page must not imply it does.
-    expect(robots).toMatch(/NOT a license term/i);
-    expect(robots).toMatch(/CC0/);
+  it("states the policy is site access, not a license grant", () => {
+    // Allowing a crawler licenses nothing: quoted roaster prose stays its
+    // source's, and the AI-agents page must not imply otherwise.
+    expect(robots).toMatch(/NOT a license grant/i);
+    expect(robots).toMatch(/roaster prose/i);
   });
 });
 

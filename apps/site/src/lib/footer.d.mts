@@ -6,8 +6,8 @@ export declare const QUOTED_PROSE: string;
 export declare const CORRECTIONS: string;
 /** The privacy sentence. True of `analytics.ts`; changing that file changes this. */
 export declare const PRIVACY: string;
-/** The AI-agents page's extra clause about the crawler posture. */
-export declare const CRAWLERS_UNCHANGED: string;
+/** The AI-agents page's clause about the crawler policy. */
+export declare const CRAWLER_POLICY: string;
 /** The license-and-privacy paragraph, for a footer that also carries links. */
 export declare function licenseLine(...clauses: string[]): string;
 /** Joins the given license clauses with the privacy sentence, always last. */

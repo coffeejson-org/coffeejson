@@ -137,9 +137,9 @@ export const GUIDE = [
         p: [
           "Separately from the license, this website’s ",
           { text: "robots.txt", href: "/robots.txt" },
-          " asks bulk training crawlers not to fetch it, while welcoming search and retrieval. That is a request about ",
+          " welcomes search indexing, AI retrieval and AI training, because the format is more useful the more widely tools and models know it. That is an access policy for ",
           { em: "this server" },
-          ", not a term of the license: a CC0 artifact carries no usage restriction, and nothing here adds one.",
+          ", not a license grant: quoted roaster prose in the corpus stays its source’s, and allowing a crawler does not change that.",
         ],
       },
     ],

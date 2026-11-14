@@ -10,11 +10,7 @@ import {
   guideHtml,
   guideMarkdown,
 } from "../src/lib/agent-guide.mjs";
-import {
-  CRAWLERS_UNCHANGED,
-  LICENSE_CORPUS,
-  PRIVACY,
-} from "../src/lib/footer.mjs";
+import { CRAWLER_POLICY, LICENSE_CORPUS, PRIVACY } from "../src/lib/footer.mjs";
 import { esc } from "../src/lib/text.mjs";
 import { buildAgentsMd, SITE_URL } from "../tools/gen.mjs";
 
@@ -130,7 +126,7 @@ describe("/agents.md is this site, described for an agent", () => {
   // The page gets these from the shared footer builder; markdown has no footer
   // element to hang them on, so it states them itself — and must not lose them.
   it("carries the license, crawler and privacy sentences", () => {
-    for (const clause of [LICENSE_CORPUS, CRAWLERS_UNCHANGED, PRIVACY]) {
+    for (const clause of [LICENSE_CORPUS, CRAWLER_POLICY, PRIVACY]) {
       expect(agentsMd).toContain(clause);
     }
   });

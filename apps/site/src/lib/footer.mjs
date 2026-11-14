@@ -32,12 +32,9 @@ export const CORRECTIONS =
 export const PRIVACY =
   "Privacy-friendly analytics — no cookies, no cross-site tracking, no ad networks.";
 
-/**
- * For the AI-agents page alone, printed under the robots.txt paragraph: an agent
- * must not have to work out whether the crawler posture moved with this one.
- */
-export const CRAWLERS_UNCHANGED =
-  "The robots.txt posture is unchanged: bulk training crawlers are still asked away, search and retrieval still welcome.";
+/** For the AI-agents page alone: what robots.txt allows, and what it does not grant. */
+export const CRAWLER_POLICY =
+  "The robots.txt policy is open: search indexing, AI retrieval and AI training are all welcome. It is an access policy for this site, not a license grant over quoted roaster prose, which remains its source’s.";
 
 /**
  * The license-and-privacy paragraph on its own, for the pages whose footer is a

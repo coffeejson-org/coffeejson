@@ -114,31 +114,10 @@ describe("the crawler posture", () => {
   // what that page claims.
   const robots = read("public/robots.txt");
 
-  it("still asks the named training crawlers away", () => {
-    for (const bot of [
-      "GPTBot",
-      "CCBot",
-      "Bytespider",
-      "Amazonbot",
-      "Applebot-Extended",
-      "meta-externalagent",
-    ]) {
-      expect(robots).toContain(`User-agent: ${bot}`);
-    }
-  });
-
-  it("still welcomes search and retrieval", () => {
-    for (const bot of [
-      "ClaudeBot",
-      "Google-Extended",
-      "OAI-SearchBot",
-      "ChatGPT-User",
-      "PerplexityBot",
-    ]) {
-      expect(robots).not.toContain(`User-agent: ${bot}`);
-    }
+  it("welcomes search, retrieval and training, with no crawler named away", () => {
+    expect(robots.match(/^user-agent:.*$/gim)).toEqual(["User-agent: *"]);
     expect(robots).toContain(
-      "Content-Signal: search=yes,ai-input=yes,ai-train=no",
+      "Content-Signal: search=yes,ai-input=yes,ai-train=yes",
     );
   });
 
