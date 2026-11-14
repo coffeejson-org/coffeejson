@@ -169,7 +169,7 @@
             "yield"
           ],
           "default": "water",
-          "description": "Which quantity the recipe is stated in terms of. \"water\" (default when absent): total brew water — requires `water`. \"yield\": beverage mass in the cup — requires `yield`, forbids `water`/`ratio`. Structural switch; `method` is descriptive only. Unknown values: derive the effective basis from the quantities present (water → water-basis, yield → yield-basis) — a new basis value changes which required quantity exists, so it is breaking in effect and waits for a major version."
+          "description": "Which quantity the recipe is stated in terms of. \"water\" (default when absent): total brew water — requires `water` or `ratio`. \"yield\": beverage mass in the cup — requires `yield`, forbids `water`/`ratio`. Structural switch; `method` is descriptive only. Unknown values: derive the effective basis from the quantities present (water → water-basis, yield → yield-basis) — a new basis value changes which required quantity exists, so it is breaking in effect and waits for a major version."
         },
         "brewer": {
           "$ref": "#/$defs/gear",
@@ -824,7 +824,7 @@
       "required": [
         "id"
       ],
-      "description": "A piece of equipment (brewer or grinder).",
+      "description": "A piece of equipment (brewer, grinder or basket).",
       "properties": {
         "id": {
           "type": "string",
@@ -1092,7 +1092,7 @@
         },
         "to_water": {
           "$ref": "#/$defs/waterMeasurement",
-          "description": "Cumulative water in the cup by the end of this step (pour-type only): the scale's target reading. Same shape and units as the recipe's `water`, including volume — a source that states its total in millilitres states its pour targets the same way."
+          "description": "Cumulative water in the cup by the end of this step (pour-type only): the scale's target reading. Same shape and units as the recipe's `water`, including volume — a source that states its total in milliliters states its pour targets the same way."
         },
         "instruction": {
           "type": "string",

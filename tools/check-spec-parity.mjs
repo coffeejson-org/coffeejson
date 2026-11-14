@@ -315,6 +315,33 @@ export function parityFindings(schema, docs) {
         `fields ${def}`,
         compareSets("field set", names, Object.keys(defs[def].properties)),
       );
+    // The unit cell's volume clause is what an adopter copies into a unit
+    // check, so it must name every member that admits a volume.
+    const unitRow = measurementSec
+      .split("\n")
+      .find((l) => l.startsWith("| `unit` |"));
+    const clause = unitRow?.match(/Volume \(([^)]*)\)/)?.[1];
+    const volumeMembers = [];
+    for (const [defName, def] of Object.entries(defs))
+      for (const [name, prop] of Object.entries(def.properties ?? {}))
+        if (prop.$ref === "#/$defs/waterMeasurement")
+          volumeMembers.push({ defName, name });
+    if (clause === undefined)
+      add("units measurement volume", "no Volume (…) clause in the unit row");
+    else {
+      const named = new Set(
+        [...clause.matchAll(/`([^`]+)`/g)].map((m) => m[1]),
+      );
+      const missing = volumeMembers
+        .filter((m) => !named.has(m.name))
+        .map((m) => `${m.defName}.${m.name}`);
+      add(
+        "units measurement volume",
+        missing.length
+          ? `members admitting milliliter not named in the unit row: ${missing.join(", ")}`
+          : null,
+      );
+    }
   }
 
   const vocab = (level, title, extract, schemaValues, subsetOnly = false) => {
@@ -397,6 +424,64 @@ export function parityFindings(schema, docs) {
       ...defs.altitude.properties.unit.enum,
     ];
     add("vocab units", compareSets("unit set", proseUnits, schemaUnits));
+  }
+
+  // The vocabulary index's "Used by" cells, for the two vocabularies a member
+  // reaches through a `$ref` rather than an inline enum: every unit-bearing
+  // member and every gear slot, by its path from the document's collections.
+  const indexSec = sectionOf(docs.vocabularies, 2, "Index");
+  if (!indexSec) add("index used-by", 'section "Index" not found');
+  else {
+    const usedBy = (vocabulary) => {
+      const row = indexSec
+        .split("\n")
+        .find((l) => l.startsWith(`| [${vocabulary}](`));
+      const cell = row?.split(" | ")[2];
+      if (cell === undefined) return null;
+      return [...cell.replace(/\([^)]*\)/g, "").matchAll(/`([^`]+)`/g)].map(
+        (m) => m[1],
+      );
+    };
+    const unitDefs = new Set([
+      "massMeasurement",
+      "waterMeasurement",
+      "tempMeasurement",
+      "pressureMeasurement",
+      "altitude",
+    ]);
+    const unitPaths = [];
+    const gearPaths = [];
+    const walk = (node, path, seen) => {
+      for (const [name, prop] of Object.entries(node.properties ?? {})) {
+        const here = `${path}.${name}`;
+        const target = (p) => p?.$ref?.replace("#/$defs/", "");
+        const ref = target(prop);
+        if (unitDefs.has(ref)) unitPaths.push(here);
+        else if (ref === "gear") gearPaths.push(here);
+        else if (ref && !seen.has(ref))
+          walk(defs[ref], here, new Set([...seen, ref]));
+        else if (prop.properties) walk(prop, here, seen);
+        else if (prop.type === "array") {
+          const item = target(prop.items);
+          if (item && !seen.has(item) && !unitDefs.has(item))
+            walk(defs[item], `${here}[]`, new Set([...seen, item]));
+        }
+      }
+    };
+    for (const root of ["recipe", "bean", "tasting"])
+      walk(defs[root], root, new Set([root]));
+    for (const [vocabulary, paths] of [
+      ["Units", unitPaths],
+      ["Gear registry", gearPaths],
+    ]) {
+      const named = usedBy(vocabulary);
+      add(
+        `index used-by ${vocabulary}`,
+        named === null
+          ? `no "${vocabulary}" row in the index`
+          : compareSets("member set", named, paths),
+      );
+    }
   }
 
   return findings;

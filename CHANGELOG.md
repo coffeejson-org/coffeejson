@@ -25,6 +25,55 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Two scan vectors, `bag-bean-only` and `bag-recommended`, pin a bag with no
   recipe and a bag with a recommended one.
 
+### Fixed
+
+- **[Versioning § What you can rely on today](docs/spec/07-versioning.md#what-you-can-rely-on-today)
+  named one version for all three reference packages**, and it had gone stale:
+  they release on separate numbers. The row now says so instead of carrying a
+  number that the next package release would make false. Wording only.
+- **[Measurement object](docs/spec/03-recipe.md#measurement-object)'s `unit`
+  row named brew `water` as the only member that takes `milliliter`.** A
+  step's `to_water` takes it too, as Water quantity, Units and the schema
+  already said. The row now names both, and the harness checks it against
+  every member the schema lets state a volume. Wording only.
+- **`fixtures/valid/water-by-volume.json` had no steps**, though its row in
+  the fixture index says it carries per-pour targets in the same unit as its
+  water. It now states three pours as cumulative `to_water` in `milliliter`,
+  so a reader that drops a volume-stated pour schedule fails the corpus.
+- **The [vocabulary index](docs/spec/06-vocabularies.md#index) left out
+  members that use Units and the gear registry**: an addition's `amount` and
+  `temperature`, a tasting's `measured.yield`, and `recipe.basket`. Each row
+  now names every member by its full path, and the harness derives the list
+  from the schema. In the schema, `basis` says a water-basis recipe requires
+  `water` or `ratio`, as the recipe's own rule does, and the gear object names
+  baskets beside brewers and grinders. Wording only.
+- **[Transport § HTTP](docs/transport.md#http) said both reference
+  SDKs expose the envelope check on its own.** Only `@coffeejson/core` does,
+  as `checkEnvelope(value)`; the sentence now names that package alone.
+  Wording only.
+- **[Versioning § The published schema](docs/spec/07-versioning.md#the-published-schema)
+  listed three rules for the authoring schema**, and it has four. It also
+  rejects `brand` and `model` on gear whose `id` the registry carries, the
+  rule 1.1 added; the paragraph now names it. Wording only.
+- **The spec's example documents declared `"coffeejson": "1.0"`** while the
+  format is 1.1, so an exporter copied from them announced the older minor.
+  Every example in the specification and the README now declares `"1.1"`, and
+  the harness checks that each one declares the current version. The fixtures
+  keep `"1.0"` where they test a 1.0 document. Examples only.
+- **The [export checklist](docs/integration-guide.md#producing--the-export-checklist)
+  said nothing about gear.** Its first step now says to emit `id: "custom"`
+  with a `label` for gear the registry does not carry, rather than a slug of
+  the producer's own, and to omit `brand` and `model` beside a registered
+  slug. Its second step names the authoring schema's gear rule beside the
+  others. Wording only.
+- **[Envelope § `coffeejson`](docs/spec/02-envelope.md#coffeejson) never
+  said what a consumer reports for a marker outside MAJOR.MINOR.** The scan
+  vectors `bare-major`, `leading-zero-major` and `patch-component` already
+  expect `unsupported_version` for `"1"`, `"01.0"` and `"1.0.0"`, and the
+  schema's pattern refuses all three. The section and the guide's error table
+  now say so, and the import checklist tells an importer that reads only files
+  to run the version vectors too. Wording only.
+
 ## [1.1] — 2026-09-11
 
 ### Added

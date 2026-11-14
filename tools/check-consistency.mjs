@@ -19,7 +19,7 @@
 //
 // Neither is a value the forward-compatibility contract asks anyone to
 // tolerate — that contract covers members and vocabulary values a consumer
-// does not recognise, not arithmetic that cannot hold.
+// does not recognize, not arithmetic that cannot hold.
 
 /** Exact, per the schema's own `ounce` description. */
 const GRAMS_PER_OUNCE = 28.349523125;

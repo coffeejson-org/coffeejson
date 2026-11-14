@@ -191,7 +191,7 @@ windows](03-recipe.md#stated-windows).
 
 ```json
 {
-  "coffeejson": "1.0",
+  "coffeejson": "1.1",
   "recipes": [
     {
       "id": "morning-v60",

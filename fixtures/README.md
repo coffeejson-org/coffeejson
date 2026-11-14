@@ -49,7 +49,7 @@ They belong to a future semantic validator's warning set, not to this corpus.
 | `filter-and-rest.json` | A paper filter with its product label and a rinse as a `prep` step, a metal one stated positively, and both shapes of `rest_days` (a lower bound alone, and a window). |
 | `origin-item-varietals.json` | Varieties per blend component — eight across four, which a single bean-level list would misstate as one mixture. |
 | `process-multiple.json` | A coffee that underwent two processes ("Double Anaerobic Honey"), a blend whose set is stated without assignment, and `wet_hulled` on a Sumatran component. |
-| `water-by-volume.json` | Brew water stated in millilitres, with the per-pour targets in the same unit — the shape a source publishing `お湯 92℃ 225cc` produces. |
+| `water-by-volume.json` | Brew water stated in milliliters, with the per-pour targets in the same unit — the shape a source publishing `お湯 92℃ 225cc` produces. |
 | `bilingual-bag.json` | A roaster publishing one coffee and one method in two languages: base fields in Japanese, the roaster's own English in `localizations`. Shows a partly-translated step list (the middle step's `{}`) and a `roaster_notes` list replaced whole. |
 | `ranged-quantities.json` | Measurements as stated windows: an espresso whose dose, yield and temperature are each their own window, and a French press guide whose dose and water scale together — the coupling carried by `ratio`. |
 | `aeropress-mixed-steps.json` | Mixed timed and untimed step kinds, the press carrying `action_duration_s`. |

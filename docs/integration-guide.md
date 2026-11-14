@@ -35,7 +35,11 @@ hosts you have never seen
 fully specified in [Transport § Encoding](transport.md#encoding); implement it
 from there, where it is normative. The repository ships
 [scan-input test vectors](../fixtures/transport/scan-vectors.json) with
-expected outcomes. Run your intake against them.
+expected outcomes. Run your intake against them. An importer that reads only
+files still runs the version vectors among them, decoding each payload to the
+document it carries: `newer-minor`, `later-minor`, `unsupported-major`,
+`newer-major`, `bare-major`, `leading-zero-major` and `patch-component`. The
+envelope's version gate is the same for a file as for a link.
 
 **Name your failures these twelve things.** Each rejecting vector states the one
 it expects, as a `kind` member. Those names are the format's error vocabulary,
@@ -51,7 +55,7 @@ and both reference SDKs report exactly these:
 | not UTF-8 | the bytes are not text | `not_utf8` | `.notUTF8` |
 | not JSON | text, but not JSON | `not_json` | `.notJSON` |
 | not a document | JSON, but no usable `coffeejson` member | `not_a_document` | `.notADocument` |
-| unsupported version | a major your build does not support | `unsupported_version` | `.unsupportedVersion` |
+| unsupported version | a major your build does not support, or a marker outside MAJOR.MINOR (`"1"`, `"1.0.0"`, `"01.0"`) | `unsupported_version` | `.unsupportedVersion` |
 | empty document | neither `beans` nor `recipes` carries anything | `empty_document` | `.emptyDocument` |
 | not a URL | a scan that is not a URL at all — scanned input only | `not_a_url` | `.notAURL` |
 | not http(s) | a URL of another scheme, `javascript:` or `data:` — scanned input only | `not_http` | `.notHTTP` |
@@ -121,14 +125,22 @@ everything enumerable (`pour_over`, `washed`, `gram`). The consumer renders
 localized labels. Emit URL-valued fields in URI form. Emit the linking
 members — `id`, `bean_ref`, `recipe_ref` — in Unicode **NFC**, which
 `bean_ref` ↔ `id` matching depends on, and human text in NFC too where you
-can. Emit derived step labels as absent. The compact statement of all producer
+can. Emit derived step labels as absent. For gear the
+[gear registry](spec/06-vocabularies.md#gear-registry) does not carry, emit
+`id: "custom"` with a `label`, and `brand` and `model` where you know them,
+rather than a slug of your own: a
+[Gear object](spec/03-recipe.md#gear-object)'s `id` is a registry slug or
+`"custom"`, and a slug the registry does not carry matches nothing. For gear
+it does carry, emit its slug and omit `brand` and `model`, which the registry
+supplies. The compact statement of all producer
 obligations is
 [Versioning § Conformant producer](spec/07-versioning.md#conformant-producer).
 
 **2 · Lint your output with the authoring schema.** The [authoring
 variant](https://coffeejson.org/schema/authoring/1.0) closes every object
 except the reserved `ext` member, and rejects empty optional arrays. It
-requires `bean_ref` on every recipe once you emit more than one bean. A typo'd
+requires `bean_ref` on every recipe once you emit more than one bean, and
+rejects `brand` and `model` beside a registered gear `id`. A typo'd
 field name then fails your build loudly instead of being silently ignored by
 every consumer forever. A second coffee cannot quietly unlink the recipes that
 were associated with the first. It is a producer lint only. Never validate

@@ -23,6 +23,14 @@ describe("shape", () => {
     expect(n.recipes).toHaveLength(1);
     expect(typeof n.recipes[0]!.title).toBe("string");
   });
+  test("a pour schedule stated in milliliters keeps its deltas in milliliters", () => {
+    const [r] = normalize(load("fixtures/valid/water-by-volume.json")).recipes;
+    expect(r!.steps.map((s) => [s.atS, s.pourDelta])).toEqual([
+      [0, { value: 30, unit: "milliliter" }],
+      [40, { value: 90, unit: "milliliter" }],
+      [90, { value: 105, unit: "milliliter" }],
+    ]);
+  });
   test("a collection element that is not an object is skipped, the rest rendered", () => {
     // Envelope § Fields: a renderer MAY skip such an element; an importer rejects.
     const n = normalize({ coffeejson: "1.0", recipes: [17, { title: "t" }] });

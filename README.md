@@ -22,7 +22,7 @@ The smallest valid document — a title and the two required measurements:
 
 ```json
 {
-  "coffeejson": "1.0",
+  "coffeejson": "1.1",
   "recipes": [
     {
       "title": "Everyday V60",

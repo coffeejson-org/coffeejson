@@ -325,10 +325,10 @@ CoffeeJSON-aware consumer can read the result.
   business, not the format's.
 - A consumer fetches the body, parses it, and then applies exactly what it
   applies to a decoded payload: the same envelope rules, in the same order,
-  reported in the same [failure vocabulary](integration-guide.md). Both
-  reference SDKs expose that step on its own — `checkEnvelope(value)` in
-  `@coffeejson/core` — because a body from HTTP, a POST it received, and an
-  opened file all arrive already parsed.
+  reported in the same [failure vocabulary](integration-guide.md).
+  `@coffeejson/core` exposes that step on its own as `checkEnvelope(value)`,
+  because a body from HTTP, a POST it received, and an opened file all arrive
+  already parsed.
 - **The 8192-byte cap does not apply here.** It exists because a payload in a
   URL has to survive a URL, and it is stated in [Encoding](#encoding) for that
   reason. A fetched body is bounded by whatever bounds the client's other

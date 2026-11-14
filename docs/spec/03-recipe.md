@@ -141,7 +141,7 @@ states input water.
 
 ```json
 {
-  "coffeejson": "1.0",
+  "coffeejson": "1.1",
   "recipes": [
     {
       "title": "Roaster's espresso",
@@ -281,7 +281,7 @@ recipe's name, they are the properties search-engine rich results require.
 
 ```json
 {
-  "coffeejson": "1.0",
+  "coffeejson": "1.1",
   "recipes": [
     {
       "title": "4:6 Method",
@@ -439,7 +439,7 @@ addition and its `note`, and shows no mass.
 
 ```json
 {
-  "coffeejson": "1.0",
+  "coffeejson": "1.1",
   "recipes": [
     {
       "title": "Tetsu Kasuya 4:6 Iced",
@@ -516,7 +516,7 @@ would be ceremony with exactly one possible value.
 | `value` | number | one of | A single stated magnitude. |
 | `min` | number | one of | Lower bound, when the source states a window. |
 | `max` | number | one of | Upper bound, when the source states a window. |
-| `unit` | string | yes | Mass: `gram`, `ounce`. Volume (brew `water` only): `milliliter`. Temperature: `celsius`, `fahrenheit`. Pressure: `bar`. See [Water quantity](#water-quantity). |
+| `unit` | string | yes | Mass: `gram`, `ounce`. Volume (brew `water` and a step's `to_water` only): `milliliter`. Temperature: `celsius`, `fahrenheit`. Pressure: `bar`. See [Water quantity](#water-quantity). |
 
 A Measurement **MUST** carry `unit` and at least one of `value`, `min`, or
 `max`. This is the same rule as [Altitude](04-bean.md#altitude-object), which

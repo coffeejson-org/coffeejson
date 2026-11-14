@@ -183,6 +183,14 @@ const mdFiles = (dir) => {
   return out;
 };
 let skipped = 0;
+// The spec's examples are what an implementer copies into an exporter, so they
+// declare the current format version; a document about 1.0 is a fixture's job.
+const currentFormat = readFileSync(join(root, "CHANGELOG.md"), "utf8").match(
+  /^## \[(\d+\.\d+)\]/m,
+)?.[1];
+const declaresCurrent = (file) =>
+  file === join(root, "README.md") ||
+  file.startsWith(join(root, "docs", "spec") + sep);
 for (const file of [
   join(root, "README.md"),
   ...mdFiles(join(root, "docs")).sort(),
@@ -209,6 +217,13 @@ for (const file of [
       continue;
     }
     validate(doc) ? ok(label) : fail(label, errorText());
+    if (declaresCurrent(file))
+      doc.coffeejson === currentFormat
+        ? ok(`${label} declares ${currentFormat}`)
+        : fail(
+            `${label} declares ${currentFormat}`,
+            `declares ${JSON.stringify(doc.coffeejson)}`,
+          );
   }
 }
 
@@ -529,6 +544,28 @@ const probes = [
     }),
     (f) =>
       f.label === "type bean.process" && f.error?.includes("schema says array"),
+  ],
+  [
+    "a volume member the Measurement unit row omits is caught",
+    (s) => {
+      s.$defs.addition.properties.amount = {
+        $ref: "#/$defs/waterMeasurement",
+      };
+    },
+    null,
+    (f) =>
+      f.label === "units measurement volume" &&
+      f.error?.includes("addition.amount"),
+  ],
+  [
+    "a gear slot the vocabulary index omits is caught",
+    (s) => {
+      s.$defs.recipe.properties.kettle = { $ref: "#/$defs/gear" };
+    },
+    null,
+    (f) =>
+      f.label === "index used-by Gear registry" &&
+      f.error?.includes("recipe.kettle"),
   ],
 ];
 for (const [label, mutateSchema, mutateDocs, hit] of probes) {

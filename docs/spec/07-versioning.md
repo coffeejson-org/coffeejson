@@ -10,7 +10,7 @@ about a package's API version.
 |---|---|---|
 | The wire format (`coffeejson: "1.1"`) | **Early, one implementation** | The shape is settled and validated against a fixture corpus. Fields may still be added; the meaning of a defined field will not quietly change. |
 | The JSON Schema at its `$id` | **Stable address** | `https://coffeejson.org/schema/1.0` keeps resolving, re-published in place as 1.x grows — see [The published schema](#the-published-schema). |
-| `@coffeejson/core`, `@coffeejson/react`, `coffeejson-swift` | **1.1.0, semver** | Reference implementations that track the format while it can still change in place. A breaking API change is a major bump; a format change in place ships as a package release. Each package states its own coverage in its README. |
+| `@coffeejson/core`, `@coffeejson/react`, `coffeejson-swift` | **Semver, versioned apart** | Reference implementations that track the format while it can still change in place. Each releases on its own number, which its registry and its changelog name. A breaking API change is a major bump; a format change in place ships as a package release. Each package states its own coverage in its README. |
 
 While CoffeeJSON has one implementation the format may still change shape in
 place. See [Evolving
@@ -97,14 +97,18 @@ is generated from this schema and published at its own `$id`
 `https://coffeejson.org/schema/authoring/1.0`. It closes every object except
 the reserved [`ext`](#reserved-extensions) member, which a
 [localization](03-recipe.md#localizations) refuses too, requires optional
-arrays to be non-empty, and requires
+arrays to be non-empty, requires
 [`bean_ref`](03-recipe.md#bean_ref) on every recipe once a document carries
-more than one bean. It catches three producer mistakes: a typo'd field name,
-which the open runtime schema accepts silently; an empty emission that a
-producer omits instead; and a recipe left unlinked when a second coffee joined
-the document and [co-location](02-envelope.md#association-co-location) stopped
-associating anything. Each of those is a document the runtime schema accepts,
-and an unreferenced recipe is a state the envelope defines. It is a strict
+more than one bean, and rejects `brand` and `model` on a
+[Gear object](03-recipe.md#gear-object) whose `id` the gear registry carries.
+It catches four producer mistakes: a typo'd field name, which the open runtime
+schema accepts silently; an empty emission that a producer omits instead; a
+recipe left unlinked when a second coffee joined the document and
+[co-location](02-envelope.md#association-co-location) stopped associating
+anything; and a `brand` or `model` copied beside a known gear `id`, which a
+producer **SHOULD** omit because the registry is authoritative for both and
+the copy only drifts from it. Each of those is a document the runtime schema
+accepts, and an unreferenced recipe is a state the envelope defines. It is a strict
 producer lint, never a conformance or import gate.
 
 ### Reserved extensions

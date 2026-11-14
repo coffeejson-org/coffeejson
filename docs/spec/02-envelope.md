@@ -5,11 +5,11 @@ OPTIONAL array collections: `beans`, `recipes` and `tastings`. **At least one**
 of `beans` or `recipes` must be present and non-empty.
 
 ```json
-{ "coffeejson": "1.0", "recipes": [ /* one or more Recipe */ ] }
+{ "coffeejson": "1.1", "recipes": [ /* one or more Recipe */ ] }
 ```
 
 ```json
-{ "coffeejson": "1.0", "beans": [ /* one or more Bean */ ] }
+{ "coffeejson": "1.1", "beans": [ /* one or more Bean */ ] }
 ```
 
 ## Fields
@@ -64,8 +64,11 @@ number, and it is not a property of any individual recipe.
 The value is a [semantic version](07-versioning.md) with a major and a minor
 component only. A document that uses a member added in 1.1, such as `variant`
 on the [Gear object](03-recipe.md#gear-object), declares `"1.1"`. A document
-that uses only 1.0 members can declare `"1.0"` or `"1.1"`. A consumer
-determines support by the **major** component:
+that uses only 1.0 members can declare `"1.0"` or `"1.1"`. A marker outside
+the MAJOR.MINOR form, such as a bare major (`"1"`), a patch component
+(`"1.0.0"`) or a leading zero on the major (`"01.0"`), names no major, and a
+consumer reports it as an unsupported version. A consumer determines support
+by the **major** component:
 
 - A consumer **MAY** reject a document whose major version it does not
   implement. It **SHOULD** show a clear "unsupported version" message rather
@@ -91,7 +94,7 @@ them names itself in the same member.
 
 ```json
 {
-  "coffeejson": "1.0",
+  "coffeejson": "1.1",
   "generator": { "name": "ExampleBrewApp", "version": "2.3.0", "url": "https://example.com/brewapp" },
   "recipes": [
     { "title": "Weekday V60", "coffee": { "value": 15, "unit": "gram" }, "water": { "value": 250, "unit": "gram" } }
@@ -140,7 +143,7 @@ A consumer **MUST** parse the `recipes` array whatever its length. It
 
 - **One element** is the unit of *sharing*: a single coffee, on its own or
   paired with a brew, that you want someone else to taste.
-- **Several elements** are the unit of *cataloguing*: a roaster's current
+- **Several elements** are the unit of *cataloging*: a roaster's current
   lineup, or an app's library of distinct coffees, all in one document.
 
 A **blend is still one Bean**, one element of `beans`. It is expressed as an
@@ -150,7 +153,7 @@ components of one blend.
 
 ```json
 {
-  "coffeejson": "1.0",
+  "coffeejson": "1.1",
   "beans": [
     { "name": "Nano Challa", "roaster": { "name": "Example Roastery" }, "process": ["washed"], "roast_level": "light_medium" }
   ]
@@ -161,7 +164,7 @@ A `beans` catalog is the same Bean object, several times over:
 
 ```json
 {
-  "coffeejson": "1.0",
+  "coffeejson": "1.1",
   "beans": [
     { "name": "Nano Challa", "roaster": { "name": "Example Roastery" }, "process": ["washed"] },
     { "name": "Las Brisas",  "roaster": { "name": "Example Roastery" }, "process": ["natural"] }
@@ -182,7 +185,7 @@ always takes precedence. See
 
 ```json
 {
-  "coffeejson": "1.0",
+  "coffeejson": "1.1",
   "beans": [
     {
       "name": "Nano Challa",
@@ -207,7 +210,7 @@ that one coffee:
 
 ```json
 {
-  "coffeejson": "1.0",
+  "coffeejson": "1.1",
   "beans": [ { "name": "Nano Challa", "roaster": { "name": "Example Roastery" } } ],
   "recipes": [
     { "title": "V60",       "method": "pour_over", "coffee": { "value": 15, "unit": "gram" }, "water": { "value": 250, "unit": "gram" } },
@@ -227,7 +230,7 @@ coffee.
 
 ```json
 {
-  "coffeejson": "1.0",
+  "coffeejson": "1.1",
   "beans": [
     { "id": "nano-challa", "name": "Nano Challa", "roaster": { "name": "Example Roastery" }, "process": ["washed"] },
     { "id": "las-brisas",  "name": "Las Brisas",  "roaster": { "name": "Example Roastery" }, "process": ["natural"] }
@@ -298,7 +301,7 @@ someone else published. A consumer renders the tasting against the bean the
 
 ```json
 {
-  "coffeejson": "1.0",
+  "coffeejson": "1.1",
   "beans": [
     { "id": "nano-challa", "name": "Nano Challa", "roaster": { "name": "Example Roastery" } },
     { "id": "las-brisas",  "name": "Las Brisas",  "roaster": { "name": "Example Roastery" } }
@@ -328,7 +331,7 @@ title and the two required measurements:
 
 ```json
 {
-  "coffeejson": "1.0",
+  "coffeejson": "1.1",
   "recipes": [
     {
       "title": "Everyday V60",

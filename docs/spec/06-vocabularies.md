@@ -80,7 +80,7 @@ may define, and it is never an inbound import gate. See
 
 | Vocabulary | Kind | Used by | Fallback for unknown value |
 | --- | --- | --- | --- |
-| [Units](#units) | closed | `coffee`, `water`, `yield`, `to_water`, `water_temp`, `pressure`, `altitude` | Treat measurement as absent |
+| [Units](#units) | closed | `recipe.coffee`, `recipe.water`, `recipe.yield`, `recipe.water_temp`, `recipe.pressure`, `recipe.steps[].to_water`, `recipe.additions[].amount`, `recipe.additions[].temperature`, `tasting.measured.yield`, `bean.origin.items[].altitude` | Treat measurement as absent |
 | [`method`](#method) | closed | `recipe.method` | `other` |
 | [`basis`](#basis) | closed | `recipe.basis` | Derive from the quantities present |
 | [Step `kind`](#step-kind) | closed | `recipe.steps[].kind` | `other` |
@@ -92,7 +92,7 @@ may define, and it is never an inbound import gate. See
 | [`preferred_extraction`](#preferred_extraction) | closed | `bean.preferred_extraction` | Ignore field |
 | [`origin.type`](#origintype) | closed | `bean.origin.type` | Derive from item count |
 | [Party `type`](#party-type) | closed | `author.type` · `roaster.type` (any [Party](03-recipe.md#party-object)) | Ignore field; infer by role |
-| [Gear registry](#gear-registry) | open | `brewer`, `grind.grinder` (`id`) | `label` → `brand`/`model` |
+| [Gear registry](#gear-registry) | open | `recipe.brewer`, `recipe.basket`, `recipe.grind.grinder` (`id`) | `label` → `brand`/`model` |
 | [Addition `type`](#addition-type) | open | `recipe.additions[].type` | Handled generically |
 | [Producer `role`](#producer-role) | open | `producers[].role` (any [Party](03-recipe.md#party-object)) | Display beside the name |
 | [Varietal registry](#varietal-registry) | open | `bean.varietals[]` | Pass through verbatim |
