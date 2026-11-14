@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   buildSitemap,
+  docPageUrls,
   INDEXABLE_PATHS,
   indexableUrls,
   SITE_URL,
@@ -20,6 +21,11 @@ const PAGES: [string, string][] = [
   ["recipes/index.html", "/recipes/"],
   ["generate/index.html", "/generate/"],
   ["agents/index.html", "/agents/"],
+  // The doc pages are generated, so the list comes from the generator's own.
+  ...docPageUrls().map((u): [string, string] => {
+    const path = u.slice(SITE_URL.length);
+    return [`${path.slice(1)}index.html`, path];
+  }),
 ];
 
 // A minimal robots matcher for the `User-agent: *` group. Deliberately literal

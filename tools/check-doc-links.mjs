@@ -46,9 +46,15 @@ export function servedRepoPath(href) {
       ? "docs/schema/coffeejson-1.0.schema.json"
       : rest === "schema/authoring/1.0"
         ? "docs/schema/coffeejson-1.0.authoring.schema.json"
-        : rest.startsWith("docs/")
-          ? rest
-          : null;
+        : rest === "docs/"
+          ? "docs/README.md"
+          : rest === "docs/spec/"
+            ? "docs/spec"
+            : /^docs\/.+\/$/.test(rest)
+              ? `${rest.slice(0, -1)}.md`
+              : rest.startsWith("docs/")
+                ? rest
+                : null;
   return path === null ? null : fragment ? `${path}#${fragment}` : path;
 }
 

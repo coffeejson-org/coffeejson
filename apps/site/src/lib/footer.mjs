@@ -56,11 +56,8 @@ export const licenseLine = (...clauses) =>
 export const footerHtml = (...clauses) =>
   `<footer>${licenseLine(...clauses)}</footer>`;
 
-/**
- * The spec on GitHub. The site has no spec page at `/docs/`, so links for
- * readers go here.
- */
-export const SPEC_URL = `${GITHUB_URL}/tree/main/docs/spec`;
+/** The specification's index page, which `tools/gen.mjs` renders from `docs/spec/`. */
+export const SPEC_URL = "/docs/spec/";
 
 /** The footer links, in display order. */
 export const FOOTER_LINKS = [

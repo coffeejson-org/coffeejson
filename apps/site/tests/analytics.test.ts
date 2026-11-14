@@ -30,6 +30,9 @@ function entryPages(): string[] {
     "beans/index.html",
     ...dirs("recipes"),
     ...dirs("beans"),
+    ...readdirSync(join(site, "docs"), { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith("index.html"))
+      .map((f) => `docs/${f}`),
   ];
 }
 

@@ -39,6 +39,10 @@ import authoringSchema from "@coffeejson/core/schema/authoring" with {
 };
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
+import { Marked } from "marked";
+// The harness checks every cited `#fragment` against this slug rule, so the
+// pages take their heading ids from the same function rather than a second copy.
+import { anchorsOf, slug } from "../../../tools/check-doc-links.mjs";
 import { guideMarkdown } from "../src/lib/agent-guide.mjs";
 import { originStrip } from "../src/lib/bean-figure.mjs";
 // The footers are shared with the hand-written pages, so the license and
@@ -196,6 +200,8 @@ export const PAGE_SOURCES = {
 export const pageSources = (index = buildIndex(), beans = buildBeansIndex()) =>
   new Map([
     ...INDEXABLE_PATHS.map((p) => [`${SITE_URL}${p}`, PAGE_SOURCES[p]]),
+    ...DOC_ENTRIES.map(([, p]) => [`${SITE_URL}${docPagePath(p)}`, [p]]),
+    [`${SITE_URL}${SPEC_INDEX_PATH}`, SPEC_DOCS.map(([, p]) => p)],
     ...corpusPageSlugs(index).map((s) => [
       `${SITE_URL}${corpusPagePath(s)}`,
       [`recipes/${s}.json`],
@@ -395,31 +401,60 @@ export const SERVED_MD = [
 ];
 const SERVED_MD_SET = new Set(SERVED_MD);
 
+// Pages publishes apps/site/dist, so the repo's docs/ is NOT reachable at the
+// canonical host without this copy. REPLACED, not written over: a doc removed or
+// renamed in the repository would otherwise stay served from an earlier build.
+export function writeServedMarkdown(publicDir) {
+  rmSync(join(publicDir, "docs"), { recursive: true, force: true });
+  for (const path of SERVED_MD) {
+    const dest = join(publicDir, path);
+    mkdirSync(dirname(dest), { recursive: true });
+    writeFileSync(
+      dest,
+      rewriteDocLinks(readFileSync(join(repo, path), "utf8"), path),
+    );
+  }
+}
+
+/** The page for a served doc: its repository path without `.md`, the index at `/docs/`. */
+export const docPagePath = (p) =>
+  p === "docs/README.md" ? "/docs/" : `/${p.replace(/\.md$/, "")}/`;
+export const SPEC_INDEX_PATH = "/docs/spec/";
+
 // Relative links resolve on GitHub and not from the site root (`../schema/…`
-// escapes /docs/), so the SERVED copies get every relative link rewritten to an
-// absolute URL while the repo copies stay relative. Pure fragments are untouched.
+// escapes /docs/), so a served copy gets each relative target resolved to the
+// URL the site serves it at. The markdown copies link markdown, absolute; the
+// pages link pages, site-relative. Pure fragments and absolute URLs pass.
+function docLinkUrl(rawTarget, docPath, { page = false } = {}) {
+  if (!rawTarget || rawTarget.startsWith("#")) return null;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(rawTarget)) return null;
+  const hash = rawTarget.indexOf("#");
+  const target = hash === -1 ? rawTarget : rawTarget.slice(0, hash);
+  const frag = hash === -1 ? "" : rawTarget.slice(hash);
+  const resolved = posix
+    .normalize(posix.join(posix.dirname(docPath), target))
+    .replace(/\/$/, "");
+  const host = page ? "" : SITE_URL;
+  let url;
+  if (resolved === "docs/schema/coffeejson-1.0.schema.json")
+    url = `${host}/schema/1.0`;
+  else if (resolved === "docs/schema/coffeejson-1.0.authoring.schema.json")
+    url = `${host}/schema/authoring/1.0`;
+  else if (SERVED_MD_SET.has(resolved))
+    url = page ? docPagePath(resolved) : `${SITE_URL}/${resolved}`;
+  else if (page && resolved === "docs/spec") url = SPEC_INDEX_PATH;
+  else if (resolved.startsWith("registries/")) url = `${host}/${resolved}`;
+  else url = `${GITHUB_BLOB}/${resolved}`;
+  return `${url}${frag}`;
+}
+
 export function rewriteDocLinks(markdown, docPath) {
-  const dir = posix.dirname(docPath);
   return markdown.replace(/\]\(([^)]+)\)/g, (whole, inside) => {
     const [rawTarget, ...titleParts] = inside.split(/\s+/);
-    if (!rawTarget || rawTarget.startsWith("#")) return whole;
-    if (/^[a-z][a-z0-9+.-]*:/i.test(rawTarget)) return whole; // already absolute (https:, mailto:, …)
-    const hash = rawTarget.indexOf("#");
-    const target = hash === -1 ? rawTarget : rawTarget.slice(0, hash);
-    const frag = hash === -1 ? "" : rawTarget.slice(hash);
-    const resolved = posix
-      .normalize(posix.join(dir, target))
-      .replace(/\/$/, "");
-    let url;
-    if (resolved === "docs/schema/coffeejson-1.0.schema.json")
-      url = `${SITE_URL}/schema/1.0`;
-    else if (resolved === "docs/schema/coffeejson-1.0.authoring.schema.json")
-      url = `${SITE_URL}/schema/authoring/1.0`;
-    else if (SERVED_MD_SET.has(resolved) || resolved.startsWith("registries/"))
-      url = `${SITE_URL}/${resolved}`;
-    else url = `${GITHUB_BLOB}/${resolved}`;
+    const url = docLinkUrl(rawTarget, docPath);
+    if (url === null) return whole;
     const title = titleParts.length ? ` ${titleParts.join(" ")}` : "";
-    return `](${url}${frag}${title})`;
+    return `](${url}${title})`;
   });
 }
 
@@ -432,6 +467,11 @@ export function buildLlmsTxt() {
     "## Specification",
     "",
     ...SPEC_DOCS.map(([t, p, d]) => link(t, docUrl(p), d)),
+    link(
+      "The specification as web pages",
+      `${SITE_URL}${SPEC_INDEX_PATH}`,
+      "Every chapter and guide rendered as HTML at its markdown path without `.md`, with the same section anchors",
+    ),
     "",
     "## Guides",
     "",
@@ -584,6 +624,11 @@ export function buildAgentsMd(guide = guideMarkdown(SITE_URL)) {
       "Specification",
       `${SITE_URL}/docs/spec/01-overview.md`,
       `Seven chapters, \`01-overview\` through \`07-versioning\`, served as markdown.`,
+    ),
+    doc(
+      "Specification, for a browser",
+      `${SITE_URL}${SPEC_INDEX_PATH}`,
+      "Every chapter and guide as an HTML page at its markdown path without `.md` — `/docs/spec/03-recipe/` beside `/docs/spec/03-recipe.md` — with the same section anchors.",
     ),
     doc(
       "Integration guide",
@@ -1067,7 +1112,7 @@ export function buildEmbedDocuments(corpus = readCorpus()) {
 // One <head> for every generated page. Only the title, description, canonical
 // and JSON-LD differ, and a second copy is where an og: tag goes missing on one
 // of the two page kinds.
-const pageHead = ({ title, description, url, ld }) => `<head>
+const pageHead = ({ title, description, url, ld, markdown }) => `<head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f4efe7" media="(prefers-color-scheme: light)" />
@@ -1086,6 +1131,11 @@ const pageHead = ({ title, description, url, ld }) => `<head>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/src/styles.css" />${
+      markdown
+        ? `
+    <link rel="alternate" type="text/markdown" href="${markdown}" />`
+        : ""
+    }${
       ld?.length
         ? `
     <script type="application/ld+json">${JSON.stringify(
@@ -1106,7 +1156,12 @@ export const corpusPageUrls = (index = buildIndex()) =>
 export const allIndexableUrls = (
   index = buildIndex(),
   beans = buildBeansIndex(),
-) => [...indexableUrls(), ...corpusPageUrls(index), ...beanPageUrls(beans)];
+) => [
+  ...indexableUrls(),
+  ...docPageUrls(),
+  ...corpusPageUrls(index),
+  ...beanPageUrls(beans),
+];
 
 const factsListOf = (n) => {
   const out =
@@ -1490,6 +1545,145 @@ export function buildCorpusPages(
     }));
 }
 
+// ONE PAGE PER SERVED DOC, rendered here at build time so the page reaches a
+// reader that runs no JavaScript and marked never ships to the browser. Each
+// page lives at its markdown path without `.md`, so a citation of the markdown
+// and of the page differ only in that suffix, and both carry the same anchors.
+const DOCS_INDEX = [
+  "CoffeeJSON documentation",
+  "docs/README.md",
+  "The specification, the transport binding, and the guides that apply them",
+];
+const DOC_ENTRIES = [...SPEC_DOCS, ...GUIDE_DOCS, DOCS_INDEX];
+const plain = (md) => md.replace(/`/g, "");
+
+function docMarked(docPath) {
+  return new Marked({
+    gfm: true,
+    renderer: {
+      heading({ tokens, depth, text }) {
+        return `<h${depth} id="${esc(slug(text))}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+      },
+      link({ href, title, tokens }) {
+        const url = docLinkUrl(href, docPath, { page: true }) ?? href;
+        const offsite = /^https?:/i.test(url) && !url.startsWith(SITE_URL);
+        return `<a href="${esc(url)}"${title ? ` title="${esc(title)}"` : ""}${offsite ? ' rel="noopener"' : ""}>${this.parser.parseInline(tokens)}</a>`;
+      },
+    },
+  });
+}
+
+export { anchorsOf };
+
+/** The rendered body of one served doc, with GitHub's heading ids. */
+export const renderDoc = (docPath, markdown) =>
+  docMarked(docPath).parse(markdown);
+
+const docFooter = () => siteFooter(LICENSE_CORPUS);
+
+const docShell = ({
+  title,
+  description,
+  path,
+  markdown,
+  body,
+}) => `<!doctype html>
+<html lang="en">
+  ${pageHead({ title, description, url: `${SITE_URL}${path}`, markdown })}
+  <body>
+    <main id="app">
+      ${siteHeader(path)}
+      ${body}
+      ${docFooter()}
+    </main>
+    <script type="module" src="/src/lib/analytics.ts"></script>
+  </body>
+</html>
+`;
+
+export function buildDocPage(docPath, markdown) {
+  const entry = DOC_ENTRIES.find(([, p]) => p === docPath);
+  if (!entry) die(`${docPath} is not a served doc`);
+  const [title, , description] = entry;
+  const path = docPagePath(docPath);
+  const chapter = SPEC_DOCS.findIndex(([, p]) => p === docPath);
+  const step = (i, rel) => {
+    const d = SPEC_DOCS[i];
+    return d
+      ? `<a href="${docPagePath(d[1])}" rel="${rel}">${rel === "prev" ? "Previous" : "Next"}: ${esc(d[0])}</a>`
+      : "";
+  };
+  const related = [
+    chapter === -1 ? "" : step(chapter - 1, "prev"),
+    chapter === -1 ? "" : step(chapter + 1, "next"),
+    `<a href="${SPEC_INDEX_PATH}">Specification</a>`,
+    `<a href="/docs/">All documentation</a>`,
+    `<a href="/${docPath}">This page as markdown</a>`,
+  ].filter(Boolean);
+  return docShell({
+    title:
+      docPath === "docs/README.md"
+        ? title
+        : `${title} — CoffeeJSON${chapter === -1 ? "" : " specification"}`,
+    description: plain(description),
+    path,
+    markdown: `${SITE_URL}/${docPath}`,
+    body: `<article class="doc">${renderDoc(docPath, markdown)}</article>
+      <nav class="row doc-nav" aria-label="Documentation">${related.join("")}</nav>`,
+  });
+}
+
+/** `/docs/spec/` — the chapters in reading order, then the guides beside them. */
+export function buildSpecIndexPage() {
+  const inline = new Marked({ gfm: true });
+  const item = ([t, p, d]) =>
+    `<li><a href="${docPagePath(p)}">${esc(t)}</a> — ${inline.parseInline(d)}</li>`;
+  return docShell({
+    title: "Specification — CoffeeJSON",
+    description:
+      "The CoffeeJSON specification, chapter by chapter: the envelope, Recipe, Bean, Tasting, the vocabularies, and versioning and conformance.",
+    path: SPEC_INDEX_PATH,
+    body: `<article class="doc">
+      <h1>Specification</h1>
+      <p class="lede">The normative prose, in reading order. Where the JSON Schema
+        or an example disagrees with it, the prose wins.</p>
+      <ol>${SPEC_DOCS.map(item).join("")}</ol>
+      <h2>Beside the specification</h2>
+      <ul>${GUIDE_DOCS.map(item).join("")}</ul>
+      <p>Every page here is also served as markdown at the same path with
+        <code>.md</code>, and the whole set as one file at
+        <a href="/llms-full.txt">/llms-full.txt</a>. The machine-readable schema
+        is at <a href="/schema/1.0">/schema/1.0</a>.</p>
+    </article>
+      <nav class="row doc-nav" aria-label="Documentation"><a href="/docs/">All documentation</a></nav>`,
+  });
+}
+
+/** Every doc page: the served docs, then the spec index. */
+export function buildDocPages(
+  read = (p) => readFileSync(join(repo, p), "utf8"),
+) {
+  const pages = DOC_ENTRIES.map(([, p]) => {
+    const md = read(p);
+    const html = buildDocPage(p, md);
+    // A cited fragment that the page lacks is a dead link nobody sees, so the
+    // build refuses one rather than shipping it.
+    for (const a of anchorsOf(md))
+      if (!html.includes(` id="${a}"`))
+        die(`${p}: heading #${a} has no id on its page`);
+    return { path: docPagePath(p), source: p, html };
+  });
+  return [
+    ...pages,
+    { path: SPEC_INDEX_PATH, source: null, html: buildSpecIndexPage() },
+  ];
+}
+
+export const docPageUrls = () =>
+  [...DOC_ENTRIES.map(([, p]) => docPagePath(p)), SPEC_INDEX_PATH].map(
+    (p) => `${SITE_URL}${p}`,
+  );
+
 const isMain =
   process.argv[1] &&
   fileURLToPath(new URL(process.argv[1], "file://")) ===
@@ -1671,6 +1865,16 @@ if (isMain) {
       `gen: bean pages — ${beanPages.length} identities → /beans/<slug>/`,
     );
 
+    // The doc pages are all generated, index included, so the whole tree goes.
+    rmSync(join(site, "docs"), { recursive: true, force: true });
+    const docPages = buildDocPages();
+    for (const p of docPages) {
+      const dir = join(site, p.path);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, "index.html"), p.html);
+    }
+    console.log(`gen: doc pages — ${docPages.length} pages → /docs/…/`);
+
     const all = allIndexableUrls(index, beans);
     const lastmods = sitemapLastmods(pageSources(index, beans));
     writeFileSync(
@@ -1679,8 +1883,9 @@ if (isMain) {
     );
     console.log(
       `gen: sitemap.xml — ${all.length} URLs ` +
-        `(${INDEXABLE_PATHS.length} hand-written + ${corpusPageSlugs(index).length} corpus ` +
-        `+ ${beanPages.length} bean), ${lastmods.size} with <lastmod>`,
+        `(${INDEXABLE_PATHS.length} hand-written + ${docPages.length} doc + ` +
+        `${corpusPageSlugs(index).length} corpus + ${beanPages.length} bean), ` +
+        `${lastmods.size} with <lastmod>`,
     );
     if (lastmods.size < all.length)
       console.warn(
@@ -1706,16 +1911,7 @@ if (isMain) {
       "gen: registries → public/registries/ (gear, varietals, addition types, producer roles, implementations)",
     );
 
-    // Pages publishes apps/site/dist, so the repo's docs/ is NOT reachable at the
-    // canonical host without this copy — and llms.txt links straight at these paths.
-    for (const path of SERVED_MD) {
-      const dest = join(site, "public", path);
-      mkdirSync(dirname(dest), { recursive: true });
-      writeFileSync(
-        dest,
-        rewriteDocLinks(readFileSync(join(repo, path), "utf8"), path),
-      );
-    }
+    writeServedMarkdown(join(site, "public"));
     console.log(
       `gen: spec markdown → public/docs/ (${SERVED_MD.length} files, links rewritten for the site root)`,
     );

@@ -116,7 +116,7 @@ export const GUIDE = [
           " That is what makes the format safe to extend, and it is why you should never write a consumer that fails on a key it does not recognize. See ",
           {
             text: "Versioning & conformance",
-            href: "/docs/spec/07-versioning.md",
+            href: "/docs/spec/07-versioning/",
           },
           ".",
         ],

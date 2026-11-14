@@ -117,6 +117,31 @@ export declare const SKILLS_LINKS: readonly (readonly [
 ])[];
 /** Every markdown path served under /docs/ — link rewriting leaves no relative link in any of them. */
 export declare const SERVED_MD: readonly string[];
+/** A served doc's page path: its repository path without `.md`, `/docs/` for the index. */
+export declare function docPagePath(repoPath: string): string;
+export declare const SPEC_INDEX_PATH: string;
+/** One served doc rendered to HTML, each heading carrying GitHub's anchor id. */
+export declare function renderDoc(repoPath: string, markdown: string): string;
+export declare function buildDocPage(
+  repoPath: string,
+  markdown: string,
+): string;
+export declare function buildSpecIndexPage(): string;
+export interface DocPage {
+  /** The page's path, which is also the directory it is written to. */
+  path: string;
+  /** The served doc it renders, or null for the spec index. */
+  source: string | null;
+  html: string;
+}
+export declare function buildDocPages(
+  read?: (path: string) => string,
+): DocPage[];
+export declare function docPageUrls(): string[];
+/** Every anchor a markdown document defines, by GitHub's slug rule. */
+export declare function anchorsOf(markdown: string): Set<string>;
+/** Clears `<publicDir>/docs/` and copies every served doc into it. */
+export declare function writeServedMarkdown(publicDir: string): void;
 export declare function rewriteDocLinks(
   markdown: string,
   docPath: string,

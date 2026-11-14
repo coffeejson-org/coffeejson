@@ -237,7 +237,7 @@ export const landingBody = (): string => `
     <h2>Read the spec</h2>
     <ul class="shelf wide">
       <li><a href="${GUIDE}" rel="noopener">Integration guide</a><span>The consumer and producer checklists</span></li>
-      <li><a href="${SPEC_URL}" rel="noopener">Specification</a><span>Envelope, Recipe, Bean, Tasting, vocabularies</span></li>
+      <li><a href="${SPEC_URL}">Specification</a><span>Envelope, Recipe, Bean, Tasting, vocabularies</span></li>
       <li><a href="/schema/1.0">JSON Schema</a><span>Draft 2020-12</span></li>
       <li><a href="https://github.com/coffeejson-org/coffeejson/blob/main/docs/transport.md" rel="noopener">Transport</a><span>File, share URL, QR</span></li>
       <li><a href="https://github.com/coffeejson-org/coffeejson/tree/main/fixtures" rel="noopener">Fixture corpus</a><span>Valid and invalid, checked in CI</span></li>

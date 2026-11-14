@@ -45,13 +45,14 @@ on drift between them.
 
 `pnpm --filter coffeejson-site gen` writes, and `.gitignore` excludes,
 `apps/site/public/{sitemap.xml,llms.txt,llms-full.txt,agents.md,docs/,registries/,schema/,demo/}`,
-`apps/site/{recipes,beans}/*/`, and `packages/core/schema/`. Editing one of those
-is work the next build discards.
+`apps/site/{recipes,beans}/*/`, `apps/site/docs/`, and `packages/core/schema/`.
+Editing one of those is work the next build discards.
 
 **A new document under `docs/` is unserved until it is registered** in
 `apps/site/tools/gen.mjs` (`SPEC_DOCS` / `GUIDE_DOCS`). Pages publishes
 `apps/site/dist`, so the repository's `docs/` is not reachable at the canonical
-host without that copy.
+host without that copy. Registered, it is served twice: as markdown at its own
+path, and as a page at that path without `.md`.
 
 ## Adding a site page
 

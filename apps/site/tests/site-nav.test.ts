@@ -88,7 +88,8 @@ test("the generator renders the masthead through the shared function", () => {
     "utf8",
   );
   expect(gen).not.toMatch(/<header[^>]*site-header/);
-  expect((gen.match(/siteHeader\(/g) ?? []).length).toBe(2);
+  // The corpus page, the bean page and the doc pages' shared shell.
+  expect((gen.match(/siteHeader\(/g) ?? []).length).toBe(3);
 });
 
 // The mark is CSS rather than markup: a mask on the wordmark reaches every page,

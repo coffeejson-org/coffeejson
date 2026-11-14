@@ -8,7 +8,6 @@ import {
   SPEC_URL,
   siteFooter,
 } from "../src/lib/footer.mjs";
-import { GITHUB_URL } from "../src/lib/site-header.mjs";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
 const read = (p: string) => readFileSync(join(site, p), "utf8");
@@ -47,10 +46,10 @@ test("every on-site footer link is a page the site serves", () => {
 });
 
 test("Spec points where the home page does, and the home page uses it", () => {
-  expect(SPEC_URL).toBe(`${GITHUB_URL}/tree/main/docs/spec`);
+  expect(SPEC_URL).toBe("/docs/spec/");
   expect(FOOTER_LINKS).toContainEqual([SPEC_URL, "Spec"]);
   expect(read("src/pages/landing.ts")).toContain(
-    '<a href="${SPEC_URL}" rel="noopener">Specification</a>',
+    '<a href="${SPEC_URL}">Specification</a>',
   );
 });
 

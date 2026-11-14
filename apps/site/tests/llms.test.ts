@@ -58,6 +58,10 @@ describe("llms.txt", () => {
       ).toBe(true);
       const path = url.slice(SITE_URL.length);
       if (INDEXABLE_PATHS.includes(path)) continue;
+      if (path.endsWith("/")) {
+        if (!existsSync(join(site, path, "index.html"))) dead.push(path);
+        continue;
+      }
       if (!existsSync(join(site, "public", path))) dead.push(path);
     }
     expect(

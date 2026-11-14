@@ -4,12 +4,12 @@ import { embedBody } from "../src/pages/embed";
 import { implementationsBody } from "../src/pages/implementations";
 import { landingBody } from "../src/pages/landing";
 import { showcaseBody } from "../src/pages/showcase";
-import { SERVED_MD } from "../tools/gen.mjs";
+import { docPageUrls, SERVED_MD, SITE_URL } from "../tools/gen.mjs";
 
-// The site serves the docs only as raw Markdown at their exact paths under
-// /docs/ (the SERVED_MD set), never a directory index and never an .html copy.
-// A prerendered page that links into /docs/ links one of those files exactly,
-// or links the rendered copy on GitHub. The implementations page shipped
+// The site serves each doc twice under /docs/: as Markdown at its exact path
+// (the SERVED_MD set), and as a page at that path without `.md`, the indexes
+// at `/docs/` and `/docs/spec/` included. It serves no `.html` copy. A
+// prerendered page that links into /docs/ links one of those exactly. The implementations page shipped
 // `/docs/integration-guide.html` and `/docs/`, both 404s on the live site, and
 // no test read the pages' own hrefs.
 const pages: [string, () => string][] = [
@@ -20,7 +20,10 @@ const pages: [string, () => string][] = [
   ["/embed/", embedBody],
 ];
 
-const served = new Set(SERVED_MD.map((p: string) => `/${p}`));
+const served = new Set([
+  ...SERVED_MD.map((p: string) => `/${p}`),
+  ...docPageUrls().map((u) => u.slice(SITE_URL.length)),
+]);
 
 test("every /docs href on a prerendered page names a file the site serves", () => {
   for (const [path, body] of pages) {

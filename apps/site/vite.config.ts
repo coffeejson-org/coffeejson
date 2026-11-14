@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { elementScript } from "./tools/element-script";
@@ -22,6 +22,18 @@ const beanPages = Object.fromEntries(
     .map((d) => [`bean-${d.name}`, page(`beans/${d.name}/index.html`)]),
 );
 
+// The doc pages nest (`/docs/spec/03-recipe/`), so they are found by walking.
+const docPages = existsSync(page("docs"))
+  ? Object.fromEntries(
+      readdirSync(page("docs"), { recursive: true, encoding: "utf8" })
+        .filter((f) => f === "index.html" || f.endsWith("/index.html"))
+        .map((f) => [
+          `doc-${f.replace(/\/?index\.html$/, "").replaceAll("/", "-") || "index"}`,
+          page(`docs/${f}`),
+        ]),
+    )
+  : {};
+
 export default defineConfig({
   appType: "mpa",
   plugins: [prerender(), elementScript()],
@@ -38,6 +50,7 @@ export default defineConfig({
         showcase: page("showcase/index.html"),
         embed: page("embed/index.html"),
         beans: page("beans/index.html"),
+        ...docPages,
         ...corpusPages,
         ...beanPages,
       },

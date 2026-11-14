@@ -651,6 +651,13 @@ linkFindings(
       "links probe: a dead canonical-host target is caught",
       "seeded missing served file produced no finding",
     );
+servedRepoPath("https://coffeejson.org/docs/spec/03-recipe/#gear-object") ===
+"docs/spec/03-recipe.md#gear-object"
+  ? ok("links probe: a doc page's URL is checked against its markdown")
+  : fail(
+      "links probe: a doc page's URL is checked against its markdown",
+      "page path not mapped back to its source",
+    );
 servedRepoPath("https://example.com/docs/spec/01-overview.md") === null
   ? ok("links probe: another host's path is not read as this repo's")
   : fail(

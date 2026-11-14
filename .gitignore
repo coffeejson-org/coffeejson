@@ -35,3 +35,5 @@ apps/site/recipes/*/
 # apps/site bean pages (one per bean identity, same arrangement — the
 # hand-written apps/site/beans/index.html hub stays tracked)
 apps/site/beans/*/
+# apps/site doc pages (every one written by `pnpm gen`, the indexes included)
+apps/site/docs/
