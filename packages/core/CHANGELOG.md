@@ -3,6 +3,19 @@
 Changes to `@coffeejson/core`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
+## [Unreleased]
+
+### Fixed
+
+- **A measurement in a unit outside the Units vocabulary now reads as
+  absent.** `normalize` kept any `unit` string, so `{ "value": 250, "unit":
+  "g" }` came back as a measurement only the formatters blanked, and a
+  caller reading `water` or a step's `toWater` received a unit the format
+  does not define. The recipe chapter says a consumer MUST treat such a
+  measurement as absent, and `normalize` now returns `null` for it, as it
+  does for a measurement with no magnitude. A recipe card shows no target
+  for such a step instead of an empty placeholder.
+
 ## [1.2.0] — 2026-10-13
 
 ### Added

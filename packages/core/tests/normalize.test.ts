@@ -31,6 +31,22 @@ describe("shape", () => {
       [90, { value: 105, unit: "milliliter" }],
     ]);
   });
+  test("a measurement in a unit outside the Units vocabulary reads as absent", () => {
+    const [r] = normalize({
+      coffeejson: "1.1",
+      recipes: [
+        {
+          title: "x",
+          coffee: { value: 15, unit: "gram" },
+          water: { value: 250, unit: "g" },
+          steps: [{ at_s: 0, to_water: { value: 250, unit: "g" } }],
+        },
+      ],
+    }).recipes;
+    expect(r!.coffee).toEqual({ value: 15, unit: "gram" });
+    expect(r!.water).toBeNull();
+    expect(r!.steps[0]!.toWater).toBeNull();
+  });
   test("a collection element that is not an object is skipped, the rest rendered", () => {
     // Envelope § Fields: a renderer MAY skip such an element; an importer rejects.
     const n = normalize({ coffeejson: "1.0", recipes: [17, { title: "t" }] });
@@ -332,17 +348,17 @@ describe("pourDelta derivation (vs. last known cumulative to_water)", () => {
   });
 
   test("a step with an incomparable unit still becomes the new cumulative baseline", () => {
-    // "liter" is not convertible against step 1's "gram", so step 2's own delta is
-    // null — but its 2 L still becomes the baseline step 3 compares against.
+    // "milliliter" is not convertible against step 1's "gram", so step 2's own
+    // delta is null — but its 200 mL still becomes the baseline step 3 compares against.
     const steps = withSteps([
       { at_s: 0, to_water: { value: 60, unit: "gram" } },
-      { at_s: 10, to_water: { value: 2, unit: "liter" } },
-      { at_s: 20, to_water: { value: 3, unit: "liter" } },
+      { at_s: 10, to_water: { value: 200, unit: "milliliter" } },
+      { at_s: 20, to_water: { value: 300, unit: "milliliter" } },
     ]);
     expect(steps.map((s) => s.pourDelta)).toEqual([
       { value: 60, unit: "gram" }, // initial fill
-      null, // liter vs. gram — incomparable, no delta
-      { value: 1, unit: "liter" },
+      null, // milliliter vs. gram — incomparable, no delta
+      { value: 100, unit: "milliliter" },
     ]);
   });
 });

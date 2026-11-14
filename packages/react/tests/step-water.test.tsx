@@ -150,9 +150,7 @@ test("mid-recipe underivable delta gets the — placeholder while the column sti
   );
 });
 
-test("out-of-vocabulary units: an undisplayable delta renders the placeholder, never a lone +", () => {
-  // "liter" formats to "" yet core still derives positive liter deltas, so every
-  // row must fall back to the placeholder rather than emit a bare "+".
+test("out-of-vocabulary units: the target reads as absent, never a lone +", () => {
   const liters = recipeOf({
     title: "Cold brew jug",
     steps: [
@@ -179,9 +177,8 @@ test("out-of-vocabulary units: an undisplayable delta renders the placeholder, n
   const html = renderToStaticMarkup(<RecipeCard recipe={liters} />);
   expect(html).not.toContain('<span class="cj-step-delta">+</span>');
   expect(html).not.toMatch(/>\+</); // no lone "+" text node anywhere
-  expect(stepRow(html, 1)).toContain(
-    '<span class="cj-step-delta cj-step-delta--none">—</span>',
-  );
+  expect(stepRow(html, 1)).not.toContain("cj-step-delta");
+  expect(stepRow(html, 1)).not.toContain("cj-step-target");
 });
 
 test("active-step highlight is unaffected by the columnar rendering", () => {

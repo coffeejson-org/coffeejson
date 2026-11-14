@@ -1,4 +1,5 @@
 import type { Measurement } from "./types.js";
+import { UNITS } from "./vocabularies.js";
 
 /**
  * Tolerant readers: any JSON value in, a typed value or null out. `normalize`,
@@ -44,11 +45,14 @@ export const partyName = (v: unknown): string | null => {
   return name ? name : null;
 };
 
-// A unit plus at least one magnitude; missing either, it states nothing.
+const KNOWN_UNITS: ReadonlySet<string> = new Set(UNITS);
+
+// A recognized unit plus at least one magnitude; missing either, it states
+// nothing. A unit outside the vocabulary MUST be treated as absent, never guessed.
 export const measurement = (v: unknown): Measurement | null => {
   if (!isObj(v)) return null;
   const unit = str(v["unit"]);
-  if (unit === null) return null;
+  if (unit === null || !KNOWN_UNITS.has(unit)) return null;
   const value = num(v["value"]);
   const min = num(v["min"]);
   const max = num(v["max"]);
