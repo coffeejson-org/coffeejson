@@ -1,30 +1,3 @@
-SPDX-License-Identifier: CC0-1.0
-
-CoffeeJSON is released under two licenses, each covering what it is right for.
-
-THE FORMAT — public domain, CC0 1.0 Universal, the full text below.
-This covers the specification prose (docs/), the JSON Schema (docs/schema/),
-the conformance fixtures (fixtures/), the registries (registries/), the repo's
-own documentation, and the structure and transcription of the recipe corpus
-(recipes/). No conditions and no attribution required: embed the schema, vendor
-the fixtures, quote the spec.
-
-  One carve-out, stated because it is not ours to waive: where a corpus
-  document quotes a roaster's or creator's own prose — typically a `description`
-  or `roaster_notes` value — that text remains its source's. It is carried as
-  attributed quotation with a link to the source, and removed on request
-  (see recipes/README.md). The brew parameters themselves are unprotectable
-  facts; the structuring around them is ours and is dedicated here.
-
-THE CODE — Apache License 2.0, not the text below.
-packages/core, packages/react, apps/site and tools/ are Apache-2.0 and carry
-their own LICENSE files where they are published as packages. The companion
-coffeejson-swift package is Apache-2.0 on the same terms.
-
-See the README's License section for the reasoning behind the split.
-
---------------------------------------------------------------------------------
-
 Creative Commons Legal Code
 
 CC0 1.0 Universal

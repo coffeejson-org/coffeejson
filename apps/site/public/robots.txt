@@ -6,9 +6,9 @@
 #
 # IMPORTANT — this is an access policy for this website, NOT a license grant. The
 # CC0 artifacts need no permission from a crawler policy. Quoted roaster prose
-# in the recipe corpus remains its source's (see LICENSE): allowing a crawler
-# here grants no license over that prose. Any page describing this policy must
-# say the same.
+# in the recipe corpus remains its source's (see the README's License
+# section): allowing a crawler here grants no license over that prose. Any page
+# describing this policy must say the same.
 
 User-agent: *
 # `/r` renders whatever document is in the URL. The `?d=` payload space is

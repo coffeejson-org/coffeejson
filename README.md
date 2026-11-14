@@ -61,12 +61,28 @@ gate every change are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-The **format** — spec prose, JSON Schema, fixtures, registries, and the corpus's
-structure and transcription — is
-[CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
-(public domain). Roaster prose quoted in a corpus document (`description`,
-`roaster_notes`) remains the source's, carried as attributed quotation and
-removed on request ([recipes/README](recipes/README.md#licensing)).
+CoffeeJSON is released under two licenses, each covering what it is right for.
+The full texts are [`LICENSE`](LICENSE) and [`LICENSE-APACHE`](LICENSE-APACHE);
+this section says which covers what.
 
-The **code** — `packages/*`, `apps/site`, `tools/` — is
-[Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0). See [LICENSE](LICENSE).
+The **format** is public domain,
+[CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/), the
+text in [`LICENSE`](LICENSE). This covers the specification prose (`docs/`), the
+JSON Schema (`docs/schema/`), the conformance fixtures (`fixtures/`), the
+registries (`registries/`), the repo's own documentation, and the structure and
+transcription of the recipe corpus (`recipes/`). No conditions and no
+attribution required: embed the schema, vendor the fixtures, quote the spec.
+
+One carve-out, stated because it is not ours to waive: where a corpus document
+quotes a roaster's or creator's own prose — typically a `description` or
+`roaster_notes` value — that text remains its source's. It is carried as
+attributed quotation with a link to the source, and removed on request
+([recipes/README](recipes/README.md#licensing)). The brew parameters themselves
+are unprotectable facts; the structuring around them is ours and is dedicated
+under CC0.
+
+The **code** is [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0), the
+text in [`LICENSE-APACHE`](LICENSE-APACHE), not CC0. `packages/core`,
+`packages/react`, `apps/site` and `tools/` are Apache-2.0, and the packages carry
+their own `LICENSE` where they are published. The companion `coffeejson-swift`
+package is Apache-2.0 on the same terms.
