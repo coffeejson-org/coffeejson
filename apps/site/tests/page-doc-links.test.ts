@@ -8,10 +8,9 @@ import { docPageUrls, SERVED_MD, SITE_URL } from "../tools/gen.mjs";
 
 // The site serves each doc twice under /docs/: as Markdown at its exact path
 // (the SERVED_MD set), and as a page at that path without `.md`, the indexes
-// at `/docs/` and `/docs/spec/` included. It serves no `.html` copy. A
-// prerendered page that links into /docs/ links one of those exactly. The implementations page shipped
-// `/docs/integration-guide.html` and `/docs/`, both 404s on the live site, and
-// no test read the pages' own hrefs.
+// at `/docs/` and `/docs/spec/` included. It serves no `.html` copy, so a
+// prerendered page linking `/docs/integration-guide.html` breaks, as the
+// implementations page once did. Reading each page's own hrefs catches it.
 const pages: [string, () => string][] = [
   ["/", landingBody],
   ["/implementations/", implementationsBody],
