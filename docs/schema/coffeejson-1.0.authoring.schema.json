@@ -153,7 +153,8 @@
         "title": {
           "type": "string",
           "minLength": 1,
-          "description": "Short display name of the recipe, as written by the author. Never empty. Human text; language hinted by `lang`."
+          "pattern": "\\S",
+          "description": "Short display name of the recipe, as written by the author. Never empty, and never whitespace alone. Human text; language hinted by `lang`."
         },
         "description": {
           "type": "string",
@@ -304,7 +305,8 @@
         "title": {
           "type": "string",
           "minLength": 1,
-          "description": "The recipe's name in this locale."
+          "pattern": "\\S",
+          "description": "The recipe's name in this locale. Never empty, and never whitespace alone."
         },
         "description": {
           "type": "string",

@@ -300,19 +300,13 @@ function normalizeRecipe(
   const water = measurement(v["water"]);
   const yield_ = measurement(v["yield"]);
   const explicitRatio = num(v["ratio"]);
-  // `basis` is the structural switch and `method` is descriptive, so a stated
-  // basis decides. A basis absent or unrecognized is derived from the quantities
-  // present, in this order; a recipe stating none leaves only its method to go on.
   const isEspresso =
-    basis === "yield"
-      ? true
-      : basis === "water"
-        ? false
-        : water !== null || explicitRatio !== null
-          ? false
-          : yield_ !== null
-            ? true
-            : method === "espresso";
+    basis === "yield" ||
+    (basis !== null &&
+      basis !== "water" &&
+      water === null &&
+      explicitRatio === null &&
+      yield_ !== null);
   const doseGrams = grams(coffee);
   const dose = doseGrams !== null && doseGrams > 0 ? doseGrams : null;
   const yieldGrams = grams(yield_);

@@ -1349,9 +1349,34 @@ describe("an unrecognized basis is derived from the quantities present", () => {
     ).toBe(false);
   });
 
-  test("a recipe stating no quantity at all falls back to its method", () => {
-    expect(r({ method: "espresso", coffee: dose }).isEspresso).toBe(true);
-    expect(r({ method: "pour_over", coffee: dose }).isEspresso).toBe(false);
+  test("an unrecognized basis with no quantity to derive from is not read from the method", () => {
+    expect(
+      r({ basis: "espresso", method: "espresso", coffee: dose }).isEspresso,
+    ).toBe(false);
+  });
+});
+
+describe("an absent basis is `water`", () => {
+  const r = (extra: object) =>
+    normalize({ coffeejson: "1.1", recipes: [{ title: "t", ...extra }] })
+      .recipes[0]!;
+  const dose = { value: 18, unit: "gram" };
+
+  test("a yield alone does not make the recipe yield-basis", () => {
+    const e = r({ coffee: dose, yield: { value: 36, unit: "gram" } });
+    expect(e.isEspresso).toBe(false);
+    expect(e.ratio).toBeNull();
+  });
+
+  test("the method is descriptive and never decides the basis", () => {
+    expect(r({ method: "espresso", coffee: dose }).isEspresso).toBe(false);
+    expect(
+      r({
+        method: "espresso",
+        coffee: dose,
+        yield: { value: 36, unit: "gram" },
+      }).isEspresso,
+    ).toBe(false);
   });
 });
 

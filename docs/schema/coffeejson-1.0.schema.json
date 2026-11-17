@@ -82,7 +82,7 @@
           "minLength": 1,
           "description": "Document-scoped identifier so this recipe can be named from outside the document — a share link, a page anchor, or a consumer that stored it and later re-shares one of several. A local label (unique within recipes, case-sensitive), never a global identity. Uniqueness is a semantic rule JSON Schema cannot express; validators should surface violations as warnings."
         },
-        "title": { "type": "string", "minLength": 1, "description": "Short display name of the recipe, as written by the author. Never empty. Human text; language hinted by `lang`." },
+        "title": { "type": "string", "minLength": 1, "pattern": "\\S", "description": "Short display name of the recipe, as written by the author. Never empty, and never whitespace alone. Human text; language hinted by `lang`." },
         "description": {
           "type": "string",
           "description": "One- or two-sentence summary of the recipe — what it is and why (the preview/snippet text; schema.org Recipe.description). Distinct from `title` (the name) and `notes` (long-form guidance). Human text; language hinted by `lang`."
@@ -201,7 +201,7 @@
       "type": "object",
       "description": "One locale's wording for a recipe. Every member is optional: a publisher who translated only the title states only the title, and a field absent here falls back to the base recipe's. Carries no quantities, no gear, no enums — those are the recipe, not its wording.",
       "properties": {
-        "title": { "type": "string", "minLength": 1, "description": "The recipe's name in this locale." },
+        "title": { "type": "string", "minLength": 1, "pattern": "\\S", "description": "The recipe's name in this locale. Never empty, and never whitespace alone." },
         "description": { "type": "string", "description": "The one- or two-sentence summary in this locale." },
         "notes": { "type": "string", "description": "The long-form prose in this locale." },
         "steps": {

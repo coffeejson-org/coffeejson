@@ -1,5 +1,5 @@
 {
-  "$comment": "Scan-input test vectors for the share-URL binding (docs/transport.md § Accepting links from any host). Each vector is a URL exactly as a QR scanner or link handler would receive it. expect \"document\": extraction succeeds and yields precisely `document`. expect \"reject\": extraction fails; `kind` names the failure in the error vocabulary docs/integration-guide.md tabulates, and `reason` says the same thing in the words of transport.md § Encoding. `kind` is what an implementation asserts against — `reason` is prose, and an implementation is free to word its own differently. The algorithm under test: parse the URL, require http(s), read the d query parameter, base64url-decode UTF-8-aware (translate -_ to +/, re-pad), then dispatch on the first decoded byte — '{' (0x7B) is JSON; a low nibble of 8 that passes zlib's (b0<<8|b1) % 31 header check is a zlib stream, inflated with the output bounded at 8192 bytes and rejected on overrun, never inflated first and measured after; any other byte is an unrecognized encoding. Never try one form and fall back to the other on error. Then enforce the 8192-byte cap on the JSON document, JSON.parse, require a JSON object carrying a coffeejson member, gate on the major component of that version, and require the envelope to carry a non-empty beans or recipes collection. Both payload forms appear below deliberately, so an implementation supporting only one fails this corpus. Consumed by tools/validate-fixtures.mjs; other implementations are encouraged to run the same corpus.",
+  "$comment": "Scan-input test vectors for the share-URL binding (docs/transport.md § Accepting links from any host). Each vector is a URL exactly as a QR scanner or link handler would receive it. expect \"document\": extraction succeeds and yields precisely `document`. expect \"reject\": extraction fails; `kind` names the failure in the error vocabulary docs/integration-guide.md tabulates, and `reason` says the same thing in the words of transport.md § Encoding. `kind` is what an implementation asserts against — `reason` is prose, and an implementation is free to word its own differently. The algorithm under test: parse the URL, require http(s), read the d query parameter, remove ASCII whitespace from it, Base64-decode UTF-8-aware with either alphabet (translate -_ to +/, re-pad; any other character is malformed), then dispatch on the first decoded byte — '{' (0x7B) is JSON; a low nibble of 8 that passes zlib's (b0<<8|b1) % 31 header check is a zlib stream, inflated with the output bounded at 8192 bytes and rejected on overrun, never inflated first and measured after; any other byte is an unrecognized encoding. Never try one form and fall back to the other on error. Then enforce the 8192-byte cap on the JSON document, JSON.parse, require a JSON object carrying a coffeejson member, gate on the major component of that version, and require the envelope to carry a non-empty beans or recipes collection. Both payload forms appear below deliberately, so an implementation supporting only one fails this corpus. Consumed by tools/validate-fixtures.mjs; other implementations are encouraged to run the same corpus.",
   "vectors": [
     {
       "name": "own-host",
@@ -189,6 +189,80 @@
         ]
       },
       "note": "Producers omit padding; a decoder that re-pads to a multiple of four accepts a padded payload unchanged."
+    },
+    {
+      "name": "over-padded",
+      "input": "https://apps.example/r?d=eyJjb2ZmZWVqc29uIjoiMS4xIiwicmVjaXBlcyI6W3sidGl0bGUiOiJFdmVyeWRheSBWNjAiLCJjb2ZmZWUiOnsidmFsdWUiOjE1LCJ1bml0IjoiZ3JhbSJ9LCJ3YXRlciI6eyJ2YWx1ZSI6MjUwLCJ1bml0IjoiZ3JhbSJ9fV19==",
+      "expect": "document",
+      "document": {
+        "coffeejson": "1.1",
+        "recipes": [
+          {
+            "title": "Everyday V60",
+            "coffee": {
+              "value": 15,
+              "unit": "gram"
+            },
+            "water": {
+              "value": 250,
+              "unit": "gram"
+            }
+          }
+        ]
+      },
+      "note": "A payload already a multiple of four characters long, with two = after it. A reader ignores trailing padding. Re-padding on top of it leaves = inside the Base64 text and rejects a payload whose data is intact."
+    },
+    {
+      "name": "standard-alphabet",
+      "input": "https://apps.example/r?d=eyJjb2ZmZWVqc29uIjoiMS4xIiwicmVjaXBlcyI6W3sidGl0bGUiOiJDYWbDqSB%2BIMK/VjYwPyIsImNvZmZlZSI6eyJ2YWx1ZSI6MTUsInVuaXQiOiJncmFtIn0sIndhdGVyIjp7InZhbHVlIjoyNTAsInVuaXQiOiJncmFtIn19XX0",
+      "expect": "document",
+      "document": {
+        "coffeejson": "1.1",
+        "recipes": [
+          {
+            "title": "Café ~ ¿V60?",
+            "coffee": {
+              "value": 15,
+              "unit": "gram"
+            },
+            "water": {
+              "value": 250,
+              "unit": "gram"
+            }
+          }
+        ]
+      },
+      "note": "Encoded with the standard Base64 alphabet, so the payload carries + and / where a producer would write - and _. A reader accepts either alphabet. The + is written %2B, because form decoding of a query string reads a bare + as a space."
+    },
+    {
+      "name": "whitespace-in-payload",
+      "input": "https://apps.example/r?d=eyJjb2ZmZWVqc29uIjoiMS4xIiwicmVjaXBlcyI6W3sidGl0bGUiOiJFdmVyeWRheSBWNjAiLCJj%0Ab2ZmZWUiOnsidmFsdWUiOjE1LCJ1bml0IjoiZ3JhbSJ9LCJ3YXRlciI6eyJ2YWx1ZSI6MjUwLCJ1bml0IjoiZ3JhbSJ9fV19",
+      "expect": "document",
+      "document": {
+        "coffeejson": "1.1",
+        "recipes": [
+          {
+            "title": "Everyday V60",
+            "coffee": {
+              "value": 15,
+              "unit": "gram"
+            },
+            "water": {
+              "value": 250,
+              "unit": "gram"
+            }
+          }
+        ]
+      },
+      "note": "A line break after 76 characters, as a mail client or chat app wraps a long line. A reader removes ASCII whitespace before it re-pads. Re-padding first counts the line break as a character and pads the payload to the wrong length."
+    },
+    {
+      "name": "stray-character",
+      "input": "https://apps.example/r?d=eyJjb2ZmZWVqc29uIjoiMS4xIiwicmVjaXBlcyI6W3sidGl0bGUiOiJFdmVyeWRheSBWNjAiLCJj.b2ZmZWUiOnsidmFsdWUiOjE1LCJ1bml0IjoiZ3JhbSJ9LCJ3YXRlciI6eyJ2YWx1ZSI6MjUwLCJ1bml0IjoiZ3JhbSJ9fV19",
+      "expect": "reject",
+      "kind": "malformed_base64",
+      "reason": "characters outside the Base64 alphabets",
+      "note": "The payload of whitespace-in-payload with a period where the line break was. Only ASCII whitespace is ignored. A decoder that silently skips every character outside its alphabet decodes this to a document and fails the vector."
     },
     {
       "name": "newer-minor",
@@ -386,7 +460,7 @@
       "input": "https://apps.example/r?d=!!!not-base64url",
       "expect": "reject",
       "kind": "malformed_base64",
-      "reason": "characters outside the base64url alphabet"
+      "reason": "characters outside the Base64 alphabets"
     },
     {
       "name": "not-json",

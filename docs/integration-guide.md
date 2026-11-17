@@ -48,7 +48,7 @@ and both reference SDKs report exactly these:
 | Outcome | What it means | TypeScript | Swift |
 |---|---|---|---|
 | no payload | no `d` parameter, or an empty one | `no_payload` | `.noPayload` |
-| malformed base64 | characters outside the base64url alphabet | `malformed_base64` | `.malformedBase64` |
+| malformed base64 | characters outside both Base64 alphabets, other than ASCII whitespace | `malformed_base64` | `.malformedBase64` |
 | unrecognized encoding | first byte is neither `{` nor a zlib header | `unrecognized_encoding` | `.unrecognizedEncoding` |
 | damaged compression | a zlib stream that did not survive the wire | `damaged_compression` | `.damagedCompression` |
 | too large | past the 8192-byte cap, as sent or after inflating | `too_large` | `.tooLarge` |
@@ -63,7 +63,10 @@ and both reference SDKs report exactly these:
 **These are decode failures only.** A document that decoded and then failed
 *your* rules belongs to a separate vocabulary of your own. **Do not collapse
 them.** "Not UTF-8", "not JSON" and "not a document" are three defects with
-three different fixes.
+three different fixes. Report `empty_document` only when both `beans` and
+`recipes` are empty. A valid document that carries only what your app does
+not read, such as beans alone for an importer of recipes, is not empty: tell
+the user so in a message of your own, outside this vocabulary.
 
 **4 · Gate on the major version only.** A document declares its spec version
 in the `coffeejson` member. Decide support by the **major** component. If the
@@ -99,7 +102,10 @@ canonical identifiers (`gram`, `celsius`, `bar`), never display symbols.
 Convert anything you recognize into your own canonical store. Treat a
 measurement with an unrecognized unit as **absent**. Never guess, and never
 show the wire identifier verbatim
-([Vocabularies § Units](spec/06-vocabularies.md#units)).
+([Vocabularies § Units](spec/06-vocabularies.md#units)). If your timer runs
+on a scale and a recipe states its water in `milliliter`, convert by your own
+model and show each value as converted, never as the author's figure
+([Recipe § Water quantity](spec/03-recipe.md#water-quantity)).
 
 **8 · Preserve step order, and show what you do not model.** A recipe's
 `steps` array order is authoritative. Preserve a step kind you do not model

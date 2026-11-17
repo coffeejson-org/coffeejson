@@ -14,6 +14,7 @@ const recipe = (r: object) =>
 const espresso = recipe({
   title: "M",
   method: "espresso",
+  basis: "yield",
   coffee: { value: 19, unit: "gram" },
   yield: { value: 47, unit: "gram" },
   water_temp: { value: 93, unit: "celsius" },

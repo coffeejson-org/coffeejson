@@ -1005,9 +1005,10 @@ console.log(
   "\ntransport scan vectors — the § Accepting-links-from-any-host contract, executed",
 );
 // transport.md § Encoding, kept literal: parse URL → require http(s) → read d →
-// enforce the base64url alphabet (Node's decoder silently skips illegal
-// characters) → re-pad, decode → dispatch on the first byte → cap at 8192 bytes,
-// bounding the inflate → strict UTF-8 → JSON.parse → envelope.
+// remove ASCII whitespace → enforce the two Base64 alphabets (Node's decoder
+// silently skips illegal characters) → re-pad, decode → dispatch on the first
+// byte → cap at 8192 bytes, bounding the inflate → strict UTF-8 → JSON.parse →
+// envelope.
 const decodeShareUrl = (input) => {
   let url;
   try {
@@ -1020,9 +1021,13 @@ const decodeShareUrl = (input) => {
   const d = url.searchParams.get("d");
   if (d === null) return { rejected: "no d parameter" };
   if (d === "") return { rejected: "empty d parameter" };
-  if (!/^[A-Za-z0-9_-]+=*$/.test(d))
-    return { rejected: "characters outside the base64url alphabet" };
-  const b64 = d.replace(/=+$/, "").replaceAll("-", "+").replaceAll("_", "/");
+  const compact = d.replace(/[\t\n\f\r ]/g, "");
+  if (!/^[A-Za-z0-9+/_-]*=*$/.test(compact))
+    return { rejected: "characters outside the Base64 alphabets" };
+  const b64 = compact
+    .replace(/=+$/, "")
+    .replaceAll("-", "+")
+    .replaceAll("_", "/");
   const bytes = Buffer.from(
     b64 + "=".repeat((4 - (b64.length % 4)) % 4),
     "base64",

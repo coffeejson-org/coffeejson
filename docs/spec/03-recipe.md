@@ -26,7 +26,7 @@ carried in a third.
 | Field | Type | Req? | Notes |
 | --- | --- | --- | --- |
 | `id` | string | no | Document-local name for this recipe, so one of several can be addressed. See [`id`](#id). |
-| `title` | string | yes | Human text, as written by the author. Never empty. Language hinted by `lang`. |
+| `title` | string | yes | Human text, as written by the author. Never empty, and never whitespace alone. Language hinted by `lang`. |
 | `description` | string | no | One- or two-sentence summary — the preview/snippet text. Distinct from `notes`. Human text — see `lang`. See [`description`](#description). |
 | `method` | string (enum) | no | Brewing **technique** — see [`method` vocabulary](#method-vocabulary). Omit if unknown. |
 | `basis` | string (enum) | no | Which quantity the recipe is stated in: `water` (default when absent — requires `water` or `ratio`) · `yield` (requires `yield`, forbids `water`/`ratio`). The structural switch; `method` stays descriptive. See [Espresso (dose : yield)](#espresso-dose--yield) and [Vocabularies § `basis`](06-vocabularies.md#basis). |
@@ -212,7 +212,9 @@ itself and is the same in every language. A translation that changed a dose
 would be a *different recipe* with a language tag. The [authoring
 schema](../schema/coffeejson-1.0.authoring.schema.json) rejects any other
 member. The runtime schema is open like every other object here, so a future
-minor can add a text field.
+minor can add a text field. A localized `title` displays in place of the
+recipe's, so it follows the same rule: never empty, and never whitespace
+alone.
 
 **`lang` is required when `localizations` is present.** An overlay overrides a
 base, so the base's language has to be stated. Otherwise nothing says what is
@@ -572,7 +574,11 @@ temperature. 225 mL is 225 g only near 4 °C, and at a stated 92 °C it is
 ≈216.8 g, a 3.6 % error, coarser than the precision such a guide is written
 to. A consumer that needs the other kind applies its own model. It
 **MUST NOT** present the result as the author's figure, exactly as under
-[Scaling](#scaling). Producers emit what their source stated.
+[Scaling](#scaling). So a consumer whose timer runs on a scale in grams may
+convert a `water` or `to_water` in `milliliter` by its own model, and shows
+each converted value as converted, as an estimate (`≈ 217 g`) or beside the
+author's `225 mL`, never as the figure the author wrote. Producers emit what
+their source stated.
 
 A recipe whose `water` is a volume states no mass ratio, so it omits
 [`ratio`](#ratio). See there.

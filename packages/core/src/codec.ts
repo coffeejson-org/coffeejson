@@ -17,7 +17,7 @@ export const MAX_PAYLOAD_BYTES = 8192;
 export const DECODE_ERROR_KINDS = [
   /** No `d` parameter, or an empty one — there is no payload to read. */
   "no_payload",
-  /** Characters outside the base64url alphabet. */
+  /** Characters outside both Base64 alphabets, other than ASCII whitespace. */
   "malformed_base64",
   /** The first byte is neither `{` nor a zlib header, an encoding the format does not define. */
   "unrecognized_encoding",
@@ -109,7 +109,11 @@ function payloadBody(
 
 export function decodePayload(raw: string): DecodeResult {
   if (!raw) return err("no_payload");
-  const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+  const b64 = raw
+    .replace(/[\t\n\f\r ]/g, "")
+    .replace(/=+$/, "")
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
   const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
   let bytes: Uint8Array;
   try {

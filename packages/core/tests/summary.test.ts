@@ -37,6 +37,7 @@ test("espresso: dose, derived yield ratio, no water part", () => {
       recipeOf({
         title: "t",
         method: "espresso",
+        basis: "yield",
         coffee: { value: 19, unit: "gram" },
         yield: { value: 47, unit: "gram" },
       }),

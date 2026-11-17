@@ -70,6 +70,7 @@ test("espresso recipe renders dose→yield, espresso facts, Shot time", () => {
       recipe={recipeOf({
         title: "Monarch",
         method: "espresso",
+        basis: "yield",
         coffee: { value: 19, unit: "gram" },
         yield: { value: 47, unit: "gram" },
         pressure: { value: 9, unit: "bar" },

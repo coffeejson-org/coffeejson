@@ -157,8 +157,17 @@ and the repository's own harness executes them.
   are legal permanently, so a reader that handles only the compressed form is
   as broken as one that handles only the plain form. Both appear in the
   [scan vectors](../fixtures/transport/scan-vectors.json).
-- **Decoding MUST be UTF-8-aware.** In JavaScript, translate `-_` → `+/`
-  and re-pad to a multiple of four. Base64-decode to *bytes*. Decompress if
+- **A consumer reads either Base64 alphabet and ignores ASCII whitespace.**
+  A link passes through mail clients, chat apps and text recognition, which
+  wrap long lines and re-encode. So a consumer removes every ASCII whitespace
+  character (space, tab, line feed, form feed, carriage return) from the
+  payload, reads `+` and `/` as `-` and `_`, and ignores trailing `=`
+  padding. Any other character makes the payload malformed. A producer still
+  emits base64url without padding: form decoding of a query string reads a
+  bare `+` as a space, so the standard alphabet survives in a link only
+  percent-encoded.
+- **Decoding MUST be UTF-8-aware.** In JavaScript, remove ASCII whitespace,
+  translate `-_` → `+/`, and re-pad to a multiple of four. Base64-decode to *bytes*. Decompress if
   the first byte says so. Then decode the resulting bytes with
   `TextDecoder("utf-8")`. `atob` output read directly as text yields Latin-1
   and mangles any non-ASCII title.

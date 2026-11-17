@@ -5,7 +5,33 @@ Changes to `@coffeejson/core`. Changes to the format itself are in the
 
 ## [Unreleased]
 
+### Changed
+
+- **The schema the package ships rejects a recipe `title` of whitespace
+  alone**, on the recipe and on a localization, following the format's
+  Unreleased change. A document that validated with `"title": "   "` no
+  longer does.
+- **`normalize` reads an absent `basis` as `water`, and never reads the
+  basis from `method`.** A recipe stating only `coffee` and `yield` came
+  back with `isEspresso: true`, and a recipe stating no quantity at all took
+  its basis from `method: "espresso"`. The Vocabularies chapter says an
+  absent `basis` is `water` and `method` is descriptive only. Now only an
+  unrecognized `basis` is derived from the quantities present, and a recipe
+  with none of them to go on reads as water-basis. A yield-basis recipe
+  states `basis: "yield"`, as the schema already requires.
+
 ### Fixed
+
+- **A share-link payload with ASCII whitespace in it now decodes.** The
+  decoder re-padded the payload before the whitespace came out, so a line
+  break or a space usually left it padded to the wrong length and it was
+  reported as `malformed_base64`. Transport § Encoding now says a consumer
+  ignores ASCII whitespace, and the decoder removes it first. The standard
+  Base64 alphabet was already accepted.
+- **A payload with more `=` padding than it needs now decodes.** The
+  decoder re-padded on top of the padding already there, so a payload of a
+  whole number of quanta followed by `=` was `malformed_base64`. Trailing
+  `=` is now removed before the payload is re-padded.
 
 - **A measurement in a unit outside the Units vocabulary now reads as
   absent.** `normalize` kept any `unit` string, so `{ "value": 250, "unit":

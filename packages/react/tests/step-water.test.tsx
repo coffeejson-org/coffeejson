@@ -47,6 +47,7 @@ const noDeltas = recipeOf({
 const espresso = recipeOf({
   title: "Monarch",
   method: "espresso",
+  basis: "yield",
   coffee: { value: 19, unit: "gram" },
   yield: { value: 47, unit: "gram" },
   steps: [

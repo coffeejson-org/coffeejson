@@ -135,6 +135,8 @@ They belong to a future semantic validator's warning set, not to this corpus.
 | `roaster-bare-string.json` | `type:roaster` | `bean.roaster` is a party object, not a bare string. |
 | `roaster-missing-name.json` | `required:roaster.name` | A `roaster` party requires `name`, like every party. |
 | `title-empty.json` | `minLength:recipes.title` | The required `title` is never the empty string. |
+| `title-blank.json` | `pattern:recipes.title` | …nor whitespace alone: a title carries at least one character that is not whitespace. |
+| `localizations-title-blank.json` | `pattern:en.title` | A localized `title` displays in place of the recipe's, so the same rule holds for it. |
 | `author-name-empty.json` | `minLength:author.name` | A party's required `name` is never the empty string. |
 | `author-role-empty.json` | `minLength:author.role` | A party's `role` is never the empty string, wherever the party sits. |
 | `agtron-above-scale.json` | `maximum:roast_agtron` | `roast_agtron` stays on the 0–100 Gourmet scale. |

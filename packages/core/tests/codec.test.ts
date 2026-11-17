@@ -56,6 +56,20 @@ describe("encode/decode round-trip", () => {
     const r = decodePayload(std);
     expect(r.ok && r.document).toEqual(minimal);
   });
+  test("ignores ASCII whitespace wherever it falls", () => {
+    const enc = encodePayload(minimal);
+    for (const ws of [" ", "\n", "\r\n", "\t", "\f"]) {
+      for (let at = 1; at <= 4; at++) {
+        const r = decodePayload(enc.slice(0, at) + ws + enc.slice(at));
+        expect(r.ok && r.document).toEqual(minimal);
+      }
+    }
+  });
+  test("a stray non-whitespace character is malformed", () => {
+    const enc = encodePayload(minimal);
+    const r = decodePayload(`${enc.slice(0, 8)}.${enc.slice(8)}`);
+    expect(!r.ok && r.error.kind).toBe("malformed_base64");
+  });
 });
 
 describe("guards", () => {

@@ -25,6 +25,40 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Two scan vectors, `bag-bean-only` and `bag-recommended`, pin a bag with no
   recipe and a bag with a recommended one.
 
+### Changed
+
+- **The [import checklist](docs/integration-guide.md#consuming--the-import-checklist)
+  says when `empty_document` applies.** It is for a document whose `beans`
+  and `recipes` are both empty. A valid document carrying only what a
+  consumer does not read is not empty, and the consumer reports that in a
+  message of its own. The error vocabulary is unchanged.
+- **[Recipe § Water quantity](docs/spec/03-recipe.md#water-quantity) says
+  what a gram-only consumer does with a schedule in milliliters.** The
+  section let a consumer convert by its own model and forbade presenting the
+  result as the author's figure, but did not say what compliance looks like.
+  A consumer whose timer runs on a scale may convert, and shows each
+  converted value as converted. The import checklist says the same.
+  Guidance only; no rule about documents changed.
+- **Breaking: a recipe `title` of whitespace alone is invalid.** The
+  [recipe fields](docs/spec/03-recipe.md#fields) said a title is never
+  empty, and the schema's `minLength: 1` let `"   "` through, so a producer
+  passing the schema could publish a recipe with no visible name, and readers
+  split on whether to accept it. The schema now requires a character that is
+  not whitespace (`"pattern": "\\S"`) on `title` and on a localization's
+  `title`, which displays in its place. Fixtures `title-blank` and
+  `localizations-title-blank` pin it.
+- **[Transport § Encoding](docs/transport.md#encoding): a consumer reads
+  either Base64 alphabet and ignores ASCII whitespace in a payload.** The
+  rule said a payload outside the base64url alphabet was malformed, while
+  the reference TypeScript package accepted the standard alphabet. A link
+  that passes through a mail client, a chat app or text recognition comes
+  back wrapped or re-encoded, and a lenient reader loses nothing by reading
+  it. Any other character is still `malformed_base64`. Producers still emit
+  base64url without padding. Four scan vectors pin it:
+  `standard-alphabet`, `whitespace-in-payload`, `over-padded`, and
+  `stray-character`, which keeps a decoder that skips every unknown
+  character from passing.
+
 ### Fixed
 
 - **[Versioning § What you can rely on today](docs/spec/07-versioning.md#what-you-can-rely-on-today)
