@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { elementScript } from "./tools/element-script";
 import { prerender } from "./tools/prerender";
+import { assetLicenses, NOTICES_FILE } from "./tools/third-party-licenses";
 
 const page = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -36,8 +37,9 @@ const docPages = existsSync(page("docs"))
 
 export default defineConfig({
   appType: "mpa",
-  plugins: [prerender(), elementScript()],
+  plugins: [prerender(), elementScript(), assetLicenses()],
   build: {
+    license: { fileName: NOTICES_FILE },
     rollupOptions: {
       input: {
         index: page("index.html"),
