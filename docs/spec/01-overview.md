@@ -6,8 +6,7 @@ locales without loss.
 
 This text is version **1.1.0** of the specification. A document declares
 `"1.1"`, because the wire value carries the major and the minor only
-([Envelope § `coffeejson`](02-envelope.md#coffeejson)). The format is early and
-still open to change in place
+([Envelope § `coffeejson`](02-envelope.md#coffeejson)). The format is early
 ([Versioning § What you can rely on today](07-versioning.md#what-you-can-rely-on-today)).
 The format is small on purpose. Reserved areas for future growth are named in
 [Versioning § Reserved extensions](07-versioning.md#reserved-extensions).
@@ -148,12 +147,10 @@ and how easy the format is to adopt.
    fields and reserved areas
    ([Versioning § Reserved extensions](07-versioning.md#reserved-extensions))
    arrive within a major version. Consumers **MUST ignore what they do not recognize** rather than
-   fail, so a document that is valid today stays valid as the format grows. The
-   precise consumer obligation is the
+   fail, so a meaningful document keeps its meaning as the format grows
+   ([Versioning § How the format changes](07-versioning.md#how-the-format-changes)).
+   The precise consumer obligation is the
    [forward-compatibility contract](#the-forward-compatibility-contract-summary).
-   (While there is one implementation the format may still evolve in place —
-   [Versioning § Evolving 1.x in place](07-versioning.md#evolving-1x-in-place).
-   From first outside adoption this principle binds unconditionally.)
 
 8. **No lock-in.** CoffeeJSON is [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
    public domain: the spec, the schema, the fixtures, the registries, and the

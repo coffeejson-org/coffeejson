@@ -6,8 +6,8 @@ fixture corpus. The SDKs version independently
 The `coffeejson` version string tracks the format
 ([Versioning](docs/spec/07-versioning.md)). A wording-only release of the spec
 takes a patch number, as in `1.1.1`. Documents declare `major.minor` only.
-While the format [evolves in place](docs/spec/07-versioning.md#evolving-1x-in-place),
-a breaking change ships as the next minor, and its entry says **Breaking**.
+A correction is listed under **Corrected**, and a breaking change waits for a
+major ([How the format changes](docs/spec/07-versioning.md#how-the-format-changes)).
 The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
@@ -27,6 +27,10 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **[Versioning § How the format changes](docs/spec/07-versioning.md#how-the-format-changes)
+  replaces § Evolving 1.x in place.** A minor adds, a minor may correct, and a
+  break waits for a major. The advice to record the minor a document was read
+  under is gone, because a minor no longer relocates a field.
 - **The [import checklist](docs/integration-guide.md#consuming--the-import-checklist)
   says when `empty_document` applies.** It is for a document whose `beans`
   and `recipes` are both empty. A valid document carrying only what a
@@ -39,14 +43,6 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   A consumer whose timer runs on a scale may convert, and shows each
   converted value as converted. The import checklist says the same.
   Guidance only; no rule about documents changed.
-- **Breaking: a recipe `title` of whitespace alone is invalid.** The
-  [recipe fields](docs/spec/03-recipe.md#fields) said a title is never
-  empty, and the schema's `minLength: 1` let `"   "` through, so a producer
-  passing the schema could publish a recipe with no visible name, and readers
-  split on whether to accept it. The schema now requires a character that is
-  not whitespace (`"pattern": "\\S"`) on `title` and on a localization's
-  `title`, which displays in its place. Fixtures `title-blank` and
-  `localizations-title-blank` pin it.
 - **[Transport § Encoding](docs/transport.md#encoding): a consumer reads
   either Base64 alphabet and ignores ASCII whitespace in a payload.** The
   rule said a payload outside the base64url alphabet was malformed, while
@@ -59,11 +55,26 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `stray-character`, which keeps a decoder that skips every unknown
   character from passing.
 
+### Corrected
+
+- **A recipe `title` of whitespace alone is invalid.** The
+  [recipe fields](docs/spec/03-recipe.md#fields) said a title is never
+  empty, and the schema's `minLength: 1` let `"   "` through, so a producer
+  passing the schema could publish a recipe with no visible name, and readers
+  split on whether to accept it. The schema now requires a character that is
+  not whitespace (`"pattern": "\\S"`) on `title` and on a localization's
+  `title`, which displays in its place. A reader treats an old document with
+  such a title as any invalid document. A lenient reader may instead skip that
+  recipe or show a placeholder, or for a blank localized title show the
+  recipe's own. Fixtures `title-blank` and `localizations-title-blank` pin the
+  rule.
+
 ### Fixed
 
 - **[Versioning § What you can rely on today](docs/spec/07-versioning.md#what-you-can-rely-on-today)
   named one version for all three reference packages**, and it had gone stale:
-  they release on separate numbers. The row now says so instead of carrying a
+  `@coffeejson/core` and `@coffeejson/react` release together on one number and
+  `coffeejson-swift` on its own. The row now says so instead of carrying a
   number that the next package release would make false. Wording only.
 - **[Measurement object](docs/spec/03-recipe.md#measurement-object)'s `unit`
   row named brew `water` as the only member that takes `milliliter`.** A

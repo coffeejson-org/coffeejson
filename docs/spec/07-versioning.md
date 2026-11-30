@@ -8,14 +8,11 @@ about a package's API version.
 
 | Surface | Status | What that means for you |
 |---|---|---|
-| The wire format (`coffeejson: "1.1"`) | **Early, one implementation** | The shape is settled and validated against a fixture corpus. Fields may still be added; the meaning of a defined field will not quietly change. |
+| The wire format (`coffeejson: "1.1"`) | **Early** | The shape is settled and validated against a fixture corpus. It changes only as [How the format changes](#how-the-format-changes) says, and the meaning of a defined field never quietly changes. |
 | The JSON Schema at its `$id` | **Stable address** | `https://coffeejson.org/schema/1.0` keeps resolving, re-published in place as 1.x grows — see [The published schema](#the-published-schema). |
-| `@coffeejson/core`, `@coffeejson/react`, `coffeejson-swift` | **Semver, versioned apart** | Reference implementations that track the format while it can still change in place. Each releases on its own number, which its registry and its changelog name. A breaking API change is a major bump; a format change in place ships as a package release. Each package states its own coverage in its README. |
+| `@coffeejson/core`, `@coffeejson/react`, `coffeejson-swift` | **Semver, versioned apart from the format** | Reference implementations that track the format. `@coffeejson/core` and `@coffeejson/react` release together on one number and `coffeejson-swift` on its own, which each registry and changelog name. A breaking API change is a major bump; a format change ships as a package release. Each package states its own coverage in its README. |
 
-While CoffeeJSON has one implementation the format may still change shape in
-place. See [Evolving
-1.x in place](#evolving-1x-in-place) for what that latitude covers and when
-it ends. If you build during that window, pin a copy of the schema. The
+If you validate against the schema, pin a copy of it. The
 [changelog](../../CHANGELOG.md) and the dated schema snapshots are the signal.
 
 ## Versioning
@@ -23,23 +20,25 @@ it ends. If you build during that window, pin a copy of the schema. The
 The `coffeejson` envelope field carries the [semantic version](https://semver.org)
 of the specification a document conforms to.
 
-While the format [evolves in place](#evolving-1x-in-place), the rules in this
-section describe where 1.x is going, not what binds today. Read that section
-first. From first outside adoption these rules bind unconditionally.
+### How the format changes
 
-- **Within a major version**, every change is **additive and optional**.
-  New optional fields and new enum values can be introduced. Consumers ignore
-  what they do not recognize (the [forward-compatibility
-  contract](01-overview.md)). A document valid against `1.0` remains valid
-  against `1.x`.
-- **A breaking change bumps the major version.** Removing a field, changing a
-  field's type, repurposing a value, or making an optional field required are
-  all breaking and would produce `2.0`.
-- The **minor** version increments when additive features are introduced.
-- The specification text carries a **patch** component as well, as in
-  `1.1.0`. A patch release fixes wording only and never changes the data
-  model. A document declares `major.minor` only, so a patch release does not
-  change the version a document declares.
+- **Additive by default.** Within a major version, a minor adds optional
+  fields and vocabulary values. Consumers ignore what they do not recognize
+  (the [forward-compatibility contract](01-overview.md)).
+- **Corrections.** A minor may tighten validation where a value was never
+  meaningful or this prose already ruled it out. The
+  [changelog](../../CHANGELOG.md) lists each one under **Corrected**, with what
+  a reader does with an old document. A correction never changes what a
+  meaningful document means.
+- **Breaks wait for a major.** A change to the meaning or shape of a
+  meaningful document ships in the next major, deprecated in a minor first.
+  Removing a field, changing a field's type, repurposing a value, and making
+  an optional field required are all breaks.
+
+The specification text carries a **patch** component as well, as in `1.1.0`. A
+patch release fixes wording only and never changes the data model. A document
+declares `major.minor` only, so a patch release does not change the version a
+document declares.
 
 **The required-unit trap.** A new [unit](06-vocabularies.md#units) is only
 additive for **optional** measurements. A consumer treats an unrecognized
@@ -61,23 +60,6 @@ as missing its brew quantity entirely. A new `basis` value is breaking in
 effect and waits for a major. A consumer that meets an unknown one anyway
 derives the effective basis from the quantities present
 ([Vocabularies § `basis`](06-vocabularies.md#basis)).
-
-### Evolving 1.x in place
-
-CoffeeJSON 1.x has a single known implementer and no second consumer to keep
-compatible. While that holds, the format can change shape in place, and that
-includes relocating or removing a field. No back-compatibility shim ships with
-the change. A breaking change ships as the next minor, and its
-[changelog](../../CHANGELOG.md) entry says **Breaking**. `2.0` is kept for a
-fundamental change to the format. The schema `$id` stays
-`https://coffeejson.org/schema/1.0`, because it names the major line. This
-latitude ends at first outside adoption. After that, the rules above apply
-unconditionally.
-
-**Documents minted by that implementer exist in the wild.** A change in place
-costs a migration of whatever that producer serves, and the cost grows with
-every document minted. It is still the right call while a better design is
-available.
 
 ### The published schema
 
@@ -255,10 +237,6 @@ A consumer is conformant if it:
 - **preserves step array order** and shows, rather than fails on, step kinds
   it does not model;
 - never depends on the informational `generator` field.
-
-While the format evolves in place, a consumer that stores documents **SHOULD**
-record the minor it read them under. A minor can still relocate a field during
-that window, and the changelog marks such a release **Breaking**.
 
 A consumer **MAY** also validate against the
 [JSON Schema](../schema/coffeejson-1.0.schema.json), but the prose

@@ -26,7 +26,7 @@ carried in a third.
 | Field | Type | Req? | Notes |
 | --- | --- | --- | --- |
 | `id` | string | no | Document-local name for this recipe, so one of several can be addressed. See [`id`](#id). |
-| `title` | string | yes | Human text, as written by the author. Never empty, and never whitespace alone. Language hinted by `lang`. |
+| `title` | string | yes | Human text, as written by the author. Never empty, and never whitespace alone. A document with a title of whitespace alone is invalid, and a reader treats it as any invalid document; a lenient reader may instead skip that recipe or show a placeholder. Language hinted by `lang`. |
 | `description` | string | no | One- or two-sentence summary — the preview/snippet text. Distinct from `notes`. Human text — see `lang`. See [`description`](#description). |
 | `method` | string (enum) | no | Brewing **technique** — see [`method` vocabulary](#method-vocabulary). Omit if unknown. |
 | `basis` | string (enum) | no | Which quantity the recipe is stated in: `water` (default when absent — requires `water` or `ratio`) · `yield` (requires `yield`, forbids `water`/`ratio`). The structural switch; `method` stays descriptive. See [Espresso (dose : yield)](#espresso-dose--yield) and [Vocabularies § `basis`](06-vocabularies.md#basis). |
@@ -214,7 +214,7 @@ schema](../schema/coffeejson-1.0.authoring.schema.json) rejects any other
 member. The runtime schema is open like every other object here, so a future
 minor can add a text field. A localized `title` displays in place of the
 recipe's, so it follows the same rule: never empty, and never whitespace
-alone.
+alone. A lenient reader may show the recipe's own title for a blank one.
 
 **`lang` is required when `localizations` is present.** An overlay overrides a
 base, so the base's language has to be stated. Otherwise nothing says what is

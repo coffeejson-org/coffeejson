@@ -168,7 +168,7 @@ export const showcaseBody = (): string => `
 
   <h2 class="pull">What has shipped</h2>
   <ul class="cards cards--few">${registry.implementations.map(implCard).join("")}</ul>
-  <p class="muted">The first implementer, and so far the only one. Shipped it?
+  <p class="muted">Shipped it?
   <a href="/implementations/">Add yourself to the registry</a> — no approval step.</p>
 
   <h2 class="pull">Implementing it</h2>

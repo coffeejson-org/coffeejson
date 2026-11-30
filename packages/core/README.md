@@ -367,6 +367,6 @@ renders human text; v1 renders them in English. Everything else passes
 through verbatim, so a document's own language (titles, instructions,
 `description`) is preserved and declared via `inLanguage`.
 
-This package tracks a format that can still change in place: a format change
-ships as a package release, and a breaking API change is a major bump
+This package tracks the format. A format change ships as a package release,
+and a breaking API change is a major bump
 ([Versioning § What you can rely on today](https://coffeejson.org/docs/spec/07-versioning.md#what-you-can-rely-on-today)).

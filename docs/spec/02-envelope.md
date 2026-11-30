@@ -77,10 +77,6 @@ by the **major** component:
   newer minor version. The [forward-compatibility contract](01-overview.md)
   tells it to ignore what it does not recognize.
 
-While the format [evolves in place](07-versioning.md#evolving-1x-in-place), a
-minor can still relocate a field, so a consumer that stores documents
-**SHOULD** record the minor it read them under.
-
 ### `generator`
 
 `generator` records what **software** emitted this JSON: its name, its

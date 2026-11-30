@@ -18,9 +18,8 @@
    commit.
 3. **Additive within a major.** New fields are optional; enum growth follows
    each vocabulary's stated rule; nothing defined is removed, repurposed, or
-   made required inside 1.x ([Versioning](docs/spec/07-versioning.md#versioning)).
-   While there is one implementation it may still evolve in place ([Versioning §
-   Evolving 1.x in place](docs/spec/07-versioning.md#evolving-1x-in-place)).
+   made required inside 1.x. A correction may tighten validation ([Versioning §
+   How the format changes](docs/spec/07-versioning.md#how-the-format-changes)).
 4. **When in doubt, leave it out.** An optional field can always be added
    later; it can never be cleanly removed.
 

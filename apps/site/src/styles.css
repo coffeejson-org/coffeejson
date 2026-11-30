@@ -3017,7 +3017,7 @@ main .cj-view {
   margin: 0 0 var(--space-xs);
   padding-left: 1.25rem;
 }
-.embed-steps li + li {
+.embed-steps li:not(:first-child) {
   margin-top: var(--space-2xs);
 }
 .embed-check {

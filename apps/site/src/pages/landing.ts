@@ -187,8 +187,8 @@ export const landingBody = (): string => `
     <ul class="wall wide" data-draw>${wall()}</ul>
     <p class="muted">Every pour schedule in the corpus, each drawn from its own steps and
     all to one scale — the longest brew is the full width, the largest the full height.
-    ${timed.length} of the ${counts.recipes} recipes state one. One implementer so far, and
-    more are wanted — <a href="https://github.com/coffeejson-org/coffeejson/issues" rel="noopener">tell
+    ${timed.length} of the ${counts.recipes} recipes state one. More
+    implementers are wanted — <a href="https://github.com/coffeejson-org/coffeejson/issues" rel="noopener">tell
     us what you are building</a>, or where the format is wrong.</p>
     <p class="status"><strong>Early.</strong> CoffeeJSON 1.1 is settled in shape and still being polished —
     <a href="https://github.com/coffeejson-org/coffeejson/issues" rel="noopener">tell us
