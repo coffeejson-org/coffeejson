@@ -426,7 +426,7 @@ performs the pour for you (`xbloom-studio`), and **`drip`** is the batch filter
 running one shower head over a flat bed. A grinder has no `category`, because
 grinding is not a way of brewing.
 
-`drip` and `capsule` are defined and currently carry no entry: the registry is
+`capsule` is defined and currently carries no entry: the registry is
 non-exhaustive, and a value exists here so the first such product has somewhere
 to land rather than forcing a vocabulary change with it.
 

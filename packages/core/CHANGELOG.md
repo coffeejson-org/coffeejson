@@ -5,11 +5,16 @@ Changes to `@coffeejson/core`. Changes to the format itself are in the
 
 ## [Unreleased]
 
+### Added
+
+- The gear labels and the shipped authoring schema carry
+  `technivorm-moccamaster` and 23 grinders, which the gear registry now lists.
+
 ### Changed
 
 - **The schema the package ships rejects a recipe `title` of whitespace
   alone**, on the recipe and on a localization, following the format's
-  Unreleased change. A document that validated with `"title": "   "` no
+  Unreleased correction. A document that validated with `"title": "   "` no
   longer does.
 - **`normalize` reads an absent `basis` as `water`, and never reads the
   basis from `method`.** A recipe stating only `coffee` and `yield` came

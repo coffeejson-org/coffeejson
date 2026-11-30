@@ -38,9 +38,17 @@ the next **minor**; larger entities stage through
 Published ids are stable: correct a mistake by adding a new slug and aliasing
 the old one, never by repurposing what a slug means
 ([Versioning § Registry governance](docs/spec/07-versioning.md#registry-governance)).
-A gear entry carries a kebab-case `id`, a category, a neutral label, and
-brand/model where unambiguous; a varietal entry carries the canonical name and
-the aliases and breeding codes it absorbs.
+A gear entry carries a kebab-case `id`, its `roles`, a `category` if it is a
+brewer, a neutral label, and brand/model where unambiguous; a varietal entry
+carries the canonical name and the aliases and breeding codes it absorbs.
+
+A change to `registries/gear.json` also changes two generated files, which
+`pnpm test` checks for drift. Regenerate both and commit them with the entry:
+
+```
+node tools/gen-gear-labels.mjs
+node tools/gen-authoring-schema.mjs
+```
 
 ## Running the checks
 
