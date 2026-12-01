@@ -97,10 +97,16 @@ export const implementationsBody = (): string => `
         <td data-label="Language">Swift</td>
         <td data-label="What it covers">Wire types, codec and share-link transport for Apple platforms. Pure Foundation, no dependencies.</td>
       </tr>
+      <tr>
+        <th scope="row" data-label="Package"><a href="${REPO}-python" rel="noopener"><code>coffeejson-python</code></a></th>
+        <td data-label="Language">Python</td>
+        <td data-label="What it covers">Codec, schema validation and a total <code>normalize()</code>, fully typed. On PyPI as <code>coffeejson</code>.</td>
+      </tr>
     </tbody>
   </table>
 
-  <pre><code>npm install @coffeejson/core</code></pre>
+  <pre><code>npm install @coffeejson/core
+pip install coffeejson</code></pre>
 
   <h2>Conformance is something you can run</h2>
   <p>The transport ships as

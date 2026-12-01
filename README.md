@@ -45,7 +45,7 @@ declared **claim**, and attributed **opinion** apart
 - [`fixtures/`](fixtures/README.md) — the conformance corpus: valid documents, and invalid ones that each break a single rule.
 - [`recipes/`](recipes/README.md) — the recipe corpus: documents transcribed from roasters' own pages and guides.
 - [`registries/`](registries/) — gear, varietals, addition types, producer roles, and the self-declared implementations registry.
-- [`packages/core`](packages/core/README.md) · [`packages/react`](packages/react/README.md) — the TypeScript SDKs (`@coffeejson/core`, `@coffeejson/react`). Apple platforms: `coffeejson-swift`.
+- [`packages/core`](packages/core/README.md) · [`packages/react`](packages/react/README.md) — the TypeScript SDKs (`@coffeejson/core`, `@coffeejson/react`). Apple platforms: `coffeejson-swift`. Python: `coffeejson-python`.
 
 `pnpm test` validates every fixture, every corpus document, and every complete
 JSON example in the docs against the schema.
@@ -85,4 +85,4 @@ The **code** is [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0), the
 text in [`LICENSE-APACHE`](LICENSE-APACHE), not CC0. `packages/core`,
 `packages/react`, `apps/site` and `tools/` are Apache-2.0, and the packages carry
 their own `LICENSE` where they are published. The companion `coffeejson-swift`
-package is Apache-2.0 on the same terms.
+and `coffeejson-python` packages are Apache-2.0 on the same terms.

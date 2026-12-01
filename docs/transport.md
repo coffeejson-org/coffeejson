@@ -104,9 +104,10 @@ step from executing it. Both cases are named in the
 [scan vectors](../fixtures/transport/scan-vectors.json).
 
 The reference implementations expose the whole binding as one call:
-`decodeScanned(text)` in `@coffeejson/core`, and
-`ShareLink.importDocument(fromScanned:)` in `coffeejson-swift`. An adopter
-does not have to reassemble it from this prose.
+`decodeScanned(text)` in `@coffeejson/core`,
+`ShareLink.importDocument(fromScanned:)` in `coffeejson-swift`, and
+`decode_scanned(text)` in `coffeejson-python`. An adopter does not have to
+reassemble it from this prose.
 
 A scanner that recognizes only its own domain lets any other producer's QR
 fall through to the browser. The user lands on *that producer's* fallback
@@ -117,7 +118,7 @@ vectors](../fixtures/transport/scan-vectors.json): own-host, foreign-host,
 extra-parameter, malformed, non-UTF-8, oversized, and empty-envelope inputs,
 each with its expected outcome. A rejecting vector carries a `kind`, the name
 this failure has in the
-[failure vocabulary](integration-guide.md) both reference SDKs report, so an
+[failure vocabulary](integration-guide.md) every reference SDK reports, so an
 implementation asserts on the vector's own word rather than on a name table of
 its own. A consumer can test its link intake against this contract directly,
 and the repository's own harness executes them.

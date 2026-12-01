@@ -43,9 +43,9 @@ envelope's version gate is the same for a file as for a link.
 
 **Name your failures these twelve things.** Each rejecting vector states the one
 it expects, as a `kind` member. Those names are the format's error vocabulary,
-and both reference SDKs report exactly these:
+and every reference SDK reports exactly these:
 
-| Outcome | What it means | TypeScript | Swift |
+| Outcome | What it means | TypeScript, Python | Swift |
 |---|---|---|---|
 | no payload | no `d` parameter, or an empty one | `no_payload` | `.noPayload` |
 | malformed base64 | characters outside both Base64 alphabets, other than ASCII whitespace | `malformed_base64` | `.malformedBase64` |
@@ -198,7 +198,8 @@ The [fixture corpus](../fixtures/README.md) is the executable contract:
 Reference implementations live beside the spec. `@coffeejson/core`
 (TypeScript: types, codec, a total `normalize`) and `@coffeejson/react`
 (renderer components) are in this repository's `packages/`. `coffeejson-swift`
-covers Apple platforms. They track the format and version independently
+covers Apple platforms, and `coffeejson-python` (on PyPI as `coffeejson`)
+covers Python. They track the format and version independently
 under semver. See
 [Versioning & conformance](spec/07-versioning.md#what-you-can-rely-on-today).
 

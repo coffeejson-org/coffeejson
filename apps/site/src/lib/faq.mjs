@@ -19,7 +19,7 @@ export const FAQ = [
   },
   {
     q: "How do I add CoffeeJSON to my app?",
-    a: "Validate documents against the published JSON Schema, then read them with a reference package or with your own code. Packages exist for TypeScript, React and Swift, and a document is plain JSON, so any language can read one. The integration guide carries the consumer and producer checklists.",
+    a: "Validate documents against the published JSON Schema, then read them with a reference package or with your own code. Packages exist for TypeScript, React, Swift and Python, and a document is plain JSON, so any language can read one. The integration guide carries the consumer and producer checklists.",
   },
   {
     q: "Is CoffeeJSON free to use?",

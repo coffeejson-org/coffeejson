@@ -179,8 +179,8 @@ export const landingBody = (): string => `
         <div><dt>${counts.recipes}</dt><dd><a href="/recipes/">recipes</a>, each attributed to its source</dd></div>
         <div><dt>${counts.beans}</dt><dd><a href="/beans/">bags</a>, from
           ${counts.roasters} roasters</dd></div>
-        <div><dt>3</dt><dd><a href="/implementations/">packages</a> — TypeScript, React,
-          Swift</dd></div>
+        <div><dt>4</dt><dd><a href="/implementations/">packages</a> — TypeScript, React,
+          Swift, Python</dd></div>
         <div><dt>1</dt><dd><a href="/showcase/">app</a> on the App Store</dd></div>
       </dl>
     </div>

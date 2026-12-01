@@ -550,7 +550,7 @@ export function buildLlmsTxt() {
     link(
       "Implementations",
       `${SITE_URL}/implementations/`,
-      "The reference SDKs for TypeScript and Swift, the conformance corpus any implementation can run against its own code, and the self-declared registry of apps that read and write the format",
+      "The reference SDKs for TypeScript, Swift and Python, the conformance corpus any implementation can run against its own code, and the self-declared registry of apps that read and write the format",
     ),
     link(
       "Showcase",
@@ -569,7 +569,7 @@ export function buildLlmsTxt() {
     "",
     "## Notes",
     "",
-    "- License: the spec prose, schema, fixtures, registries, and the corpus's structure and transcription are CC0 — no attribution required, no conditions. Quoted roaster prose inside corpus documents remains the quoted source's, carried with attribution. The SDK packages (@coffeejson/core, @coffeejson/react, coffeejson-swift) are Apache-2.0.",
+    "- License: the spec prose, schema, fixtures, registries, and the corpus's structure and transcription are CC0 — no attribution required, no conditions. Quoted roaster prose inside corpus documents remains the quoted source's, carried with attribution. The SDK packages (@coffeejson/core, @coffeejson/react, coffeejson-swift, coffeejson-python) are Apache-2.0.",
     "- Every document declares its version in the `coffeejson` key; compatibility rules are in the versioning chapter.",
     "- Units are explicit and canonical (grams, celsius, bar) — never inferred from locale.",
     "- Interoperability, measured field by field against the public data models of the Visualizer and BeanConqueror projects: on the bean side one field in sixteen had no home in CoffeeJSON. Either could read the format without a schema change.",
@@ -686,6 +686,7 @@ export function buildAgentsMd(guide = guideMarkdown(SITE_URL)) {
     "- **Agent skills** — `npx skills add coffeejson-org/skills` installs three: changing the format, adding it to a product, and turning a published source into a document.",
     "- **TypeScript** — `npm i @coffeejson/core` for validation, normalization, share-link encoding and schema.org export; `@coffeejson/react` for rendering.",
     "- **Swift** — `coffeejson-swift`, at https://github.com/coffeejson-org/coffeejson-swift.",
+    "- **Python** — `pip install coffeejson`, at https://github.com/coffeejson-org/coffeejson-python.",
     `- **In a browser** — ${SITE_URL}/validator/ checks a pasted document entirely client-side, and ${SITE_URL}/generate/ builds one from a form.`,
     "",
     // The wrapper sets the document's structure, so the heading over the guide

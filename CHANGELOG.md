@@ -57,6 +57,9 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **[Versioning § What you can rely on today](docs/spec/07-versioning.md#what-you-can-rely-on-today)
+  names `coffeejson-python`** among the reference implementations, versioned on
+  its own. Transport and the integration guide name it too. Wording only.
 - **[Vocabularies § Gear registry](docs/spec/06-vocabularies.md#gear-registry)
   says the roles it names are the whole set.** A new one changes that section
   and the registry check together, not the registry alone.

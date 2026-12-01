@@ -10,7 +10,7 @@ about a package's API version.
 |---|---|---|
 | The wire format (`coffeejson: "1.1"`) | **Early** | The shape is settled and validated against a fixture corpus. It changes only as [How the format changes](#how-the-format-changes) says, and the meaning of a defined field never quietly changes. |
 | The JSON Schema at its `$id` | **Stable address** | `https://coffeejson.org/schema/1.0` keeps resolving, re-published in place as 1.x grows — see [The published schema](#the-published-schema). |
-| `@coffeejson/core`, `@coffeejson/react`, `coffeejson-swift` | **Semver, versioned apart from the format** | Reference implementations that track the format. `@coffeejson/core` and `@coffeejson/react` release together on one number and `coffeejson-swift` on its own, which each registry and changelog name. A breaking API change is a major bump; a format change ships as a package release. Each package states its own coverage in its README. |
+| `@coffeejson/core`, `@coffeejson/react`, `coffeejson-swift`, `coffeejson-python` | **Semver, versioned apart from the format** | Reference implementations that track the format. `@coffeejson/core` and `@coffeejson/react` release together on one number and `coffeejson-swift` and `coffeejson-python` each on its own, which each registry and changelog name. A breaking API change is a major bump; a format change ships as a package release. Each package states its own coverage in its README. |
 
 If you validate against the schema, pin a copy of it. The
 [changelog](../../CHANGELOG.md) and the dated schema snapshots are the signal.
