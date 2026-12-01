@@ -124,6 +124,14 @@ When you rebuild a document from your own model you may drop what you do not
 carry, and you say so. The round-trip / re-author distinction is
 [Overview § Preservation on re-share](spec/01-overview.md#preservation-on-re-share).
 
+**11 · Treat grind `size` as the word apps share.** A grinder's setting does
+not carry over to another grinder. Let each user record, in your app, which
+setting on their own grinder gives each of the seven
+[`size` levels](spec/06-vocabularies.md#grind-size). When a recipe arrives
+with a `size`, show the sender's grind as stated and, beside it, the user's
+own setting for that size. Never convert one grinder's setting into another's
+([Recipe § Grind object](spec/03-recipe.md#grind-object)).
+
 ## Producing — the export checklist
 
 **1 · Emit canonical, locale-neutral identifiers.** Emit machine ids for

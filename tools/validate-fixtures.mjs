@@ -832,6 +832,36 @@ registryFindings(gearRegistry, varietalRegistry, proseDocs.vocabularies, [
       "registry probe: gear used in a slot it does not play is caught",
       "seeded misplacement produced no finding",
     );
+for (const id of ["acaia-pearl", "fellow-stagg-ekg"])
+  for (const slot of ["brewer", "basket", "grinder"]) {
+    const doc = probeDoc("hario-v60");
+    if (slot === "grinder") doc.recipes[0].grind = { grinder: { id } };
+    else doc.recipes[0][slot] = { id };
+    registryFindings(gearRegistry, varietalRegistry, proseDocs.vocabularies, [
+      { label: "probe", doc },
+    ]).some(
+      (f) =>
+        f.label === "document gear roles probe" &&
+        f.error?.includes(`${id} in ${slot}`),
+    )
+      ? ok(`registry probe: ${id} in a ${slot} slot is caught`)
+      : fail(
+          `registry probe: ${id} in a ${slot} slot is caught`,
+          "seeded misplacement produced no finding",
+        );
+  }
+for (const role of ["scale", "kettle"])
+  registryFindings(
+    gearRegistry,
+    varietalRegistry,
+    proseDocs.vocabularies.replaceAll(`\`${role}\``, role),
+    [],
+  ).some((f) => f.label === "prose gear roles" && f.error?.includes(role))
+    ? ok(`registry probe: a prose paragraph that drops ${role} is caught`)
+    : fail(
+        `registry probe: a prose paragraph that drops ${role} is caught`,
+        "seeded drift produced no finding",
+      );
 // A non-array `roles` must report, not throw and abort the sweep.
 registryFindings(
   { gear: [{ id: "x", label: "X", roles: 5 }] },

@@ -395,20 +395,21 @@ repository, so that every adopter references the same slugs (see
 ### Gear registry
 
 The set of known slugs for the [Gear](03-recipe.md#gear-object) `id` field
-(brewers, grinders, and baskets). Kebab-case slugs. **Non-exhaustive by
-design**: `id: "custom"` plus a `label` always works, so missing coverage
-never blocks a share. The canonical list is
+(brewers, grinders, and baskets), and for scales and kettles. Kebab-case
+slugs. **Non-exhaustive by design**: `id: "custom"` plus a `label` always
+works, so missing coverage never blocks a share. The canonical list is
 [`registries/gear.json`](https://coffeejson.org/registries/gear.json). Each
 entry carries a neutral `label`, its `roles`, a `category` where it brews, and
 `brand`/`model` where unambiguous. `"custom"` is the reserved escape hatch and
 not an entry.
 
-**`roles` says where an entry attaches; `category` says how it brews.** They
+**`roles` says what part an entry plays; `category` says how it brews.** They
 are different questions and a single member answered neither cleanly.
 
 A `brewer` attaches at [`recipe.brewer`](03-recipe.md#fields), a `grinder` at
 [`grind.grinder`](03-recipe.md#grind-object), and a `basket` at
-[`recipe.basket`](03-recipe.md#fields).
+[`recipe.basket`](03-recipe.md#fields). A `scale` and a `kettle` attach
+nowhere: no recipe member takes one.
 
 An **all-in-one carries more than one** — `breville-barista-express` and
 `xbloom-studio` are `["brewer", "grinder"]`, because one machine fills both
@@ -425,10 +426,6 @@ you pour into by hand (`hario-v60`), **`pour-over-machine`** is the motor that
 performs the pour for you (`xbloom-studio`), and **`drip`** is the batch filter
 running one shower head over a flat bed. A grinder has no `category`, because
 grinding is not a way of brewing.
-
-`capsule` is defined and currently carries no entry: the registry is
-non-exhaustive, and a value exists here so the first such product has somewhere
-to land rather than forcing a vocabulary change with it.
 
 **An entry names a product at the granularity a source names it** — the
 family (`hario-v60`, `kalita-wave`, `vst-precision`), never its sizes,
@@ -455,9 +452,13 @@ brand name (`sage-bambino` for `breville-bambino`). **An alias is never a
 variant designation.** `vst-18g` is not an alias of `vst-precision`: resolving
 it would silently discard the dose, which is the one thing it says. A retired
 per-variant slug is not aliased to its family for the same reason — it is
-simply unrecognized, and an unrecognized id falls back correctly. A producer **SHOULD** emit the canonical `id`; a
-consumer that resolves aliases matches more sources, and one that does not
-still falls back correctly.
+simply unrecognized, and an unrecognized id falls back correctly. **An alias
+names one product.** A published alias that names more than one is removed. It
+does not move to another entry, and a consumer treats it as an unknown id
+([Versioning § Registry governance](07-versioning.md#registry-governance)).
+
+A producer **SHOULD** emit the canonical `id`; a consumer that resolves aliases
+matches more sources, and one that does not still falls back correctly.
 
 Seed entries (illustrative, not the complete list):
 
@@ -469,6 +470,8 @@ Seed entries (illustrative, not the complete list):
 | Stovetop | `moka-pot` · `cezve` |
 | Espresso machines | `breville-barista-pro` · `profitec-pro-600` · `rocket-appartamento` |
 | Baskets | `vst-precision` · `ims-precision` · `pullman-876` |
+| Scales | `acaia-pearl` · `acaia-lunar` · `timemore-black-mirror-nano` |
+| Kettles | `fellow-stagg-ekg` · `chemex-gooseneck-chettle` · `timemore-fish-smart` |
 | Grinders | `comandante-c40` · `1zpresso-jx` · `fellow-ode` · `baratza-encore` · `df64` |
 
 **Matching rule.** A consumer matches on `id`. For a known `id` it **SHOULD**
@@ -487,7 +490,9 @@ worth carrying when the source wrote it in its own language
 own label.
 
 Adding a slug is a data change, not a spec change. It does not bump the format
-version.
+version. A new role is not a registry edit: the roles named above are the whole
+set, which this repository's registry check enforces, and adding one changes
+this section and that check together.
 
 ### Addition `type`
 
@@ -565,7 +570,8 @@ to know which it is holding.
 
 `species` carries the botanical epithet the name is sold as — `arabica` ·
 `canephora` · `liberica` · `eugenioides` · `stenophylla` · `racemosa` ·
-`charrieriana` · `congensis`, and `a-x-b` for a true cross. **An arabica
+`charrieriana` · `congensis` · `anthonyi` · `brevipes` · `kapakata` ·
+`kivuensis` · `mauritiana`, and `a-x-b` for a true cross. **An arabica
 cultivar carrying Timor Hybrid ancestry is `arabica`**, because that is what it
 is botanically and commercially: `Catimor`, `Castillo`, `Colombia`, `Lempira`,
 `Marsellesa`, `Parainema`, `Batian` and `Ruiru 11` are all `arabica`, and only

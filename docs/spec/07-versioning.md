@@ -270,8 +270,9 @@ from the canonical host). Their governance is lightweight by design:
   slug adds the right slug and keeps the old one as its alias. A per-variant
   slug that is folded into its family is removed. It does not become an alias
   of the family slug, because the family slug does not identify the variant
-  ([Gear registry](06-vocabularies.md#gear-registry)). A consumer treats a
-  removed slug as an unknown id.
+  ([Gear registry](06-vocabularies.md#gear-registry)). A published alias that
+  names more than one product is removed. It does not move to another entry.
+  A consumer treats a removed slug or alias as an unknown id.
 - **Country codes are not curated here.** They track ISO 3166-1 directly.
 
 If CoffeeJSON becomes a shared standard, extracting these registries into a

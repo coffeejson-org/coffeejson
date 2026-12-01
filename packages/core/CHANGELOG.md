@@ -9,9 +9,26 @@ Changes to `@coffeejson/core`. Changes to the format itself are in the
 
 - The gear labels and the shipped authoring schema carry
   `technivorm-moccamaster` and 23 grinders, which the gear registry now lists.
+- They also carry 26 more grinders.
+- They also carry 18 manual brewers.
+- They also carry 26 espresso machines, one of them a capsule brewer.
+- They also carry 18 automatic filter brewers, three stovetop brewers and two baskets.
+- They also carry ten scales and nine kettles.
+- `sage-barista-pro` resolves to the label of `breville-barista-pro`.
+- They also carry 43 more grinders, and `sage-smart-grinder-pro` resolves to
+  the label of `breville-smart-grinder-pro`.
+- They also carry `timemore-chestnut-c2s`. `hario-v60-switch` resolves to the
+  label of `hario-switch`.
 
 ### Changed
 
+- **Six gear labels follow the name the maker prints**, under a new id and
+  under the published id it replaces: `lelit-marax`, `mahlkonig-e80s`,
+  `slayer-espresso-single-group`, `timemore-crystal-eye-b75`,
+  `timemore-chestnut-c3` and `wafo-soe-spirit`.
+- **`toddy` and `wafo-basket` resolve to no label.** Each is an unknown id now,
+  so `gearLabel` falls back as it does for any other. The shipped authoring
+  schema no longer lists either.
 - **The schema the package ships rejects a recipe `title` of whitespace
   alone**, on the recipe and on a localization, following the format's
   Unreleased correction. A document that validated with `"title": "   "` no

@@ -88,6 +88,29 @@ test("gearLabel: a known id resolves against the registry, and variant rides alo
   expect(gearLabel({ id: "hario-v60", variant: "" })).toBe("Hario V60");
 });
 
+test("gearLabel: a corrected gear id still resolves under the id it replaced", () => {
+  for (const [published, corrected, label] of [
+    ["lelit-mara-x", "lelit-marax", "Lelit MaraX"],
+    ["mahlkonig-e80", "mahlkonig-e80s", "Mahlkönig E80S"],
+    [
+      "slayer-single-group",
+      "slayer-espresso-single-group",
+      "Slayer Espresso Single Group",
+    ],
+    ["timemore-b75", "timemore-crystal-eye-b75", "Timemore Crystal Eye B75"],
+    ["timemore-c3", "timemore-chestnut-c3", "Timemore Chestnut C3"],
+    ["wafo-spirit", "wafo-soe-spirit", "Wafo SOE/SPIRIT basket"],
+  ] as const) {
+    expect(gearLabel({ id: published })).toBe(label);
+    expect(gearLabel({ id: corrected })).toBe(label);
+  }
+});
+
+test("gearLabel: an alias the registry removed reads as an unknown id", () => {
+  expect(gearLabel({ id: "toddy" })).toBe("toddy");
+  expect(gearLabel({ id: "wafo-basket" })).toBe("wafo-basket");
+});
+
 test("gearLabel: an empty label states nothing, and `custom` is never a name", () => {
   expect(gearLabel({ id: "custom", label: "", variant: "02" })).toBe("");
   // An empty label must not swallow the brand and model behind it.

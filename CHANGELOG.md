@@ -24,9 +24,56 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   reader that reads a share link already reads a bag.
 - Two scan vectors, `bag-bean-only` and `bag-recommended`, pin a bag with no
   recipe and a bag with a recommended one.
+- **`scale` and `kettle` are [gear registry](docs/spec/06-vocabularies.md#gear-registry)
+  roles**, with ten scales and nine kettles. No recipe member takes either, so
+  a document has nowhere to state one. Registry data: nothing bumps.
+- **161 more gear entries in the existing roles, and 73 more varietals.** The
+  gear is 93 grinders, 66 brewers and two baskets, the first `drip` and
+  `capsule` brewers among them. Nine varietals already listed gain 11 aliases.
+  [Vocabularies](docs/spec/06-vocabularies.md#gear-registry) no longer says
+  `capsule` carries no entry, and lists five more `species` epithets.
+- 66 of the new entries are on a list that a contributor sent:
+  `1zpresso-diamond-a`, `1zpresso-j-max`, `1zpresso-j-ultra`,
+  `1zpresso-jx-pro`, `1zpresso-k-max`, `1zpresso-k-plus`, `1zpresso-q-air`,
+  `1zpresso-x-pro`, `1zpresso-x-ultra`, `baratza-forte-ap`,
+  `baratza-forte-bg`, `baratza-sette-30`, `baratza-vario-plus`,
+  `breville-barista-express-impress`, `breville-dose-control-pro`,
+  `breville-smart-grinder-pro`, `ceado-e37s`, `ceado-e5p`, `comandante-c60`,
+  `comandante-x25`, `cuisinart-dbm-8`, `delonghi-dedica-kg521`,
+  `delonghi-kg79`, `df64v`, `df83`, `eureka-drogheria`, `eureka-mignon-crono`,
+  `eureka-mignon-libra`, `eureka-mignon-silenzio`, `eureka-mignon-xl`,
+  `fiorenzato-allground-classic`, `hario-mini-slim-plus`, `hario-skerton-pro`,
+  `javapresse-manual`, `kafatek-monolith-conical`,
+  `kafatek-monolith-flat-max`, `kingrinder-k0`, `kingrinder-k2`,
+  `kingrinder-k4`, `kingrinder-k6`, `kingrinder-p0`, `kingrinder-p2`,
+  `mahlkonig-e65s`, `mahlkonig-guatemala`, `mahlkonig-x54`, `mazzer-mini`,
+  `mazzer-zm`, `option-o-lagom-casa`, `option-o-lagom-p100`,
+  `oxo-conical-burr`, `porlex-mini`, `porlex-tall`, `rancilio-rocky`,
+  `timemore-bricks-01s`, `timemore-chestnut-c5`, `timemore-chestnut-nano`,
+  `timemore-chestnut-s3`, `timemore-chestnut-s5-pro`,
+  `timemore-chestnut-slim`, `timemore-chestnut-x`, `timemore-millab-m01`,
+  `timemore-sculptor-064`, `timemore-sculptor-064s`, `varia-vs6`,
+  `wilfa-aroma` and `wilfa-uniform`.
 
 ### Changed
 
+- **[Vocabularies § Gear registry](docs/spec/06-vocabularies.md#gear-registry)
+  says the roles it names are the whole set.** A new one changes that section
+  and the registry check together, not the registry alone.
+- **Six published gear ids give way to ids that follow the name the maker
+  prints**, and each old id is an alias of its entry: `lelit-marax`
+  (`lelit-mara-x`), `mahlkonig-e80s` (`mahlkonig-e80`),
+  `slayer-espresso-single-group` (`slayer-single-group`),
+  `timemore-crystal-eye-b75` (`timemore-b75`), `timemore-chestnut-c3`
+  (`timemore-c3`) and `wafo-soe-spirit` (`wafo-spirit`). Labels and models
+  follow. A document that states an old id still names the same product.
+- **`hario-switch` gains the alias `hario-v60-switch`**, and the model of
+  `eureka-mignon-specialita` is `Mignon Specialità`, as its label already was.
+- **[Versioning § Registry governance](docs/spec/07-versioning.md#registry-governance)
+  says what happens to a published alias that names more than one product.** It
+  is removed, it does not move to another entry, and a consumer treats it as
+  an unknown id. [Vocabularies](docs/spec/06-vocabularies.md#gear-registry)
+  says so too.
 - **[Versioning § How the format changes](docs/spec/07-versioning.md#how-the-format-changes)
   replaces § Evolving 1.x in place.** A minor adds, a minor may correct, and a
   break waits for a major. The advice to record the minor a document was read
@@ -36,6 +83,10 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and `recipes` are both empty. A valid document carrying only what a
   consumer does not read is not empty, and the consumer reports that in a
   message of its own. The error vocabulary is unchanged.
+- **The [import checklist](docs/integration-guide.md#consuming--the-import-checklist)
+  says how to use a grind `size`.** A user's own calibration of their grinder
+  stays in the app, and the app shows it beside the sender's grind. Guidance
+  only; no rule about documents changed.
 - **[Recipe § Water quantity](docs/spec/03-recipe.md#water-quantity) says
   what a gram-only consumer does with a schedule in milliliters.** The
   section let a consumer convert by its own model and forbade presenting the
@@ -71,6 +122,12 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 
+- **`toddy` and `wafo-basket` are no longer gear aliases.** `toddy` was an
+  alias of `toddy-cold-brew-system`, and the bare name is the company, which
+  prefixes its other brewers. `wafo-basket` was an alias of the entry that is
+  now `wafo-soe-spirit`, and the maker uses the phrase for its whole range.
+  Each now matches no entry, so a consumer treats it as an unknown id. No
+  document in the corpus uses either, and nothing bumps.
 - **`BM139` is no longer an alias of `Batian`** in the
   [varietal registry](docs/spec/06-vocabularies.md#varietal-registry). The
   alias was wrong:
@@ -85,6 +142,11 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **`fellow-espresso-series-1` is a brewer, not a brewer and a grinder.** Its
+  maker sells the grinder separately. `recipes/onyx-monarch-fellow-series-1.json`
+  named it as the grinder too. The profile it transcribes gives a grind
+  recommendation of `#2` and names no grinder, so the recipe keeps `setting`
+  and drops `grinder`.
 - **[Versioning § What you can rely on today](docs/spec/07-versioning.md#what-you-can-rely-on-today)
   named one version for all three reference packages**, and it had gone stale:
   `@coffeejson/core` and `@coffeejson/react` release together on one number and

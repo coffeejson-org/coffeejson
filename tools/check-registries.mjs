@@ -7,8 +7,9 @@
 // roaster's claim verbatim.
 
 const GEAR_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-// Where an entry attaches in a document. An all-in-one carries more than one.
-const ROLES = new Set(["brewer", "grinder", "basket"]);
+// What part an entry plays. An all-in-one carries more than one; a `scale` and a
+// `kettle` fill no slot in a document.
+const ROLES = new Set(["brewer", "grinder", "basket", "scale", "kettle"]);
 // How a brewer brews. Only a `brewer` has one, and the set mirrors `method`:
 // `dripper` is the vessel you pour into, `pour-over-machine` the motor that
 // pours for you, `drip` the batch filter with one shower head over a flat bed.
@@ -235,7 +236,7 @@ export function registryFindings(
     return lines.slice(start, end === -1 ? undefined : end).join("\n");
   })();
   for (const [what, set, re] of [
-    ["roles", ROLES, /A `brewer` attaches at[\s\S]*?a `basket` at/],
+    ["roles", ROLES, /A `brewer` attaches at[\s\S]*?attach\s+nowhere/],
     [
       "categories",
       CATEGORIES,

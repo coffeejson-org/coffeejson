@@ -57,9 +57,6 @@
       },
       "preinfusion_s": 4,
       "grind": {
-        "grinder": {
-          "id": "fellow-espresso-series-1"
-        },
         "setting": "#2"
       },
       "steps": [
