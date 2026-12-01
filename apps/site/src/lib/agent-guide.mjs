@@ -19,7 +19,8 @@ import { esc } from "./text.mjs";
 // `htmlOnly` is for page furniture — the markdown is wrapped by `gen.mjs` in an
 // agent-instructions document that already routes to those places properly.
 
-const SKILLS_REPO = "https://github.com/coffeejson-org/skills";
+const SKILLS_PATH =
+  "https://github.com/coffeejson-org/coffeejson/tree/main/plugins/coffeejson";
 
 /** The body of both surfaces, in reading order. The `<h1>` belongs to neither. */
 export const GUIDE = [
@@ -47,9 +48,9 @@ export const GUIDE = [
         htmlOnly: true,
         p: [
           "Working inside a coding agent? ",
-          { text: "coffeejson-org/skills", href: SKILLS_REPO },
-          " packages the format as three agent skills — changing it, adding it to a product, and turning a published source into a document — installable with ",
-          { code: "npx skills add coffeejson-org/skills" },
+          { text: "The CoffeeJSON skills", href: SKILLS_PATH },
+          " package the format as three agent skills — changing it, adding it to a product, and turning a published source into a document — installable with ",
+          { code: "npx skills add coffeejson-org/coffeejson" },
           ".",
         ],
       },

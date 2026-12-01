@@ -49,8 +49,8 @@ describe("llms.txt", () => {
     const dead: string[] = [];
     const offsite = new Set(SKILLS_LINKS.map(([, u]) => u));
     for (const { url } of links) {
-      // The skills repository is the one resource that does not live here. It is
-      // listed explicitly so a typo cannot add another off-host link.
+      // The skills live in this repository and are not served from this host.
+      // They are listed explicitly so a typo cannot add another off-host link.
       if (offsite.has(url)) continue;
       expect(
         url.startsWith(SITE_URL),
@@ -68,6 +68,23 @@ describe("llms.txt", () => {
       dead,
       `dead llms.txt links (run \`pnpm gen\`): ${dead.join(", ")}`,
     ).toEqual([]);
+  });
+
+  it("points at skills that exist in this repository", () => {
+    expect(
+      SKILLS_LINKS.every(([, u]) =>
+        u.startsWith("https://github.com/coffeejson-org/coffeejson"),
+      ),
+    ).toBe(true);
+    expect(
+      existsSync(
+        join(
+          site,
+          "../..",
+          "plugins/coffeejson/skills/coffeejson-author/SKILL.md",
+        ),
+      ),
+    ).toBe(true);
   });
 
   it("states the CC0 license without implying conditions", () => {

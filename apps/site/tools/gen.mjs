@@ -366,28 +366,29 @@ const docUrl = (p) => `${SITE_URL}/${p}`;
 export const GITHUB_BLOB =
   "https://github.com/coffeejson-org/coffeejson/blob/main";
 
-// The agent skills live in a separate repository, not on this host — the one
-// place llms.txt points off-site. `tests/llms.test.ts` allows exactly these.
-const SKILLS_REPO = "https://github.com/coffeejson-org/skills";
+// The agent skills live in this repository and are not served from this host,
+// so llms.txt links them on GitHub. `tests/llms.test.ts` allows exactly these.
+const SKILLS_REPO = "https://github.com/coffeejson-org/coffeejson";
+const SKILLS_PATH = `${SKILLS_REPO}/tree/main/plugins/coffeejson`;
 export const SKILLS_LINKS = [
   [
     "Agent skills",
-    SKILLS_REPO,
-    "Three skills, one per relationship to the format, for a coding agent that reads `SKILL.md`. Install with `npx skills add coffeejson-org/skills`, or as a Claude Code plugin",
+    SKILLS_PATH,
+    "Three skills, one per relationship to the format, for a coding agent that reads `SKILL.md`. Install with `npx skills add coffeejson-org/coffeejson`, or as a Claude Code plugin",
   ],
   [
     "coffeejson-schema",
-    `${SKILLS_REPO}/tree/main/skills/coffeejson-schema`,
+    `${SKILLS_PATH}/skills/coffeejson-schema`,
     "Changing the format: validating the schema and its corpora, designing a field, rename or reshape, and landing it fixture-first",
   ],
   [
     "coffeejson-integration",
-    `${SKILLS_REPO}/tree/main/skills/coffeejson-integration`,
+    `${SKILLS_PATH}/skills/coffeejson-integration`,
     "Adding CoffeeJSON to an app, service, site or script: intake and export checklists, the failure vocabulary, the version gate, the transport bindings, and proving conformance",
   ],
   [
     "coffeejson-author",
-    `${SKILLS_REPO}/tree/main/skills/coffeejson-author`,
+    `${SKILLS_PATH}/skills/coffeejson-author`,
     "Turning one published source into a document: faithful transcription, where each fact lands, the vocabularies and registries, and the authoring lint",
   ],
 ];
@@ -683,7 +684,7 @@ export function buildAgentsMd(guide = guideMarkdown(SITE_URL)) {
     "",
     "## Tools",
     "",
-    "- **Agent skills** — `npx skills add coffeejson-org/skills` installs three: changing the format, adding it to a product, and turning a published source into a document.",
+    "- **Agent skills** — `npx skills add coffeejson-org/coffeejson` installs three: changing the format, adding it to a product, and turning a published source into a document.",
     "- **TypeScript** — `npm i @coffeejson/core` for validation, normalization, share-link encoding and schema.org export; `@coffeejson/react` for rendering.",
     "- **Swift** — `coffeejson-swift`, at https://github.com/coffeejson-org/coffeejson-swift.",
     "- **Python** — `pip install coffeejson`, at https://github.com/coffeejson-org/coffeejson-python.",

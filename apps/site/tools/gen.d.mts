@@ -109,7 +109,7 @@ export declare function buildBeanPages(
 
 /** Blob-URL base for repo paths the site does not serve. */
 export declare const GITHUB_BLOB: string;
-/** The off-host links llms.txt carries: the skills repository and its three skills. */
+/** The off-host links llms.txt carries: the skills folder and its three skills. */
 export declare const SKILLS_LINKS: readonly (readonly [
   string,
   string,

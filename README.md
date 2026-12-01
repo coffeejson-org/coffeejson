@@ -45,14 +45,14 @@ declared **claim**, and attributed **opinion** apart
 - [`fixtures/`](fixtures/README.md) — the conformance corpus: valid documents, and invalid ones that each break a single rule.
 - [`recipes/`](recipes/README.md) — the recipe corpus: documents transcribed from roasters' own pages and guides.
 - [`registries/`](registries/) — gear, varietals, addition types, producer roles, and the self-declared implementations registry.
+- [`plugins/coffeejson`](plugins/coffeejson/README.md) — agent skills: changing the format, adding it to a product, turning a published source into a document.
 - [`packages/core`](packages/core/README.md) · [`packages/react`](packages/react/README.md) — the TypeScript SDKs (`@coffeejson/core`, `@coffeejson/react`). Apple platforms: `coffeejson-swift`. Python: `coffeejson-python`.
 
 `pnpm test` validates every fixture, every corpus document, and every complete
 JSON example in the docs against the schema.
 
-Agent skills — one for changing the format, one for adding it to a product, one
-for turning a published source into a document — live in
-[`coffeejson-org/skills`](https://github.com/coffeejson-org/skills).
+Agent skills install with `npx skills add coffeejson-org/coffeejson`, or as a
+Claude Code plugin ([all the routes](plugins/coffeejson/README.md#install)).
 
 ## Contributing
 
@@ -83,6 +83,7 @@ under CC0.
 
 The **code** is [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0), the
 text in [`LICENSE-APACHE`](LICENSE-APACHE), not CC0. `packages/core`,
-`packages/react`, `apps/site` and `tools/` are Apache-2.0, and the packages carry
-their own `LICENSE` where they are published. The companion `coffeejson-swift`
-and `coffeejson-python` packages are Apache-2.0 on the same terms.
+`packages/react`, `apps/site`, `plugins/` and `tools/` are Apache-2.0, and the
+packages carry their own `LICENSE` where they are published. The companion
+`coffeejson-swift` and `coffeejson-python` packages are Apache-2.0 on the same
+terms.
