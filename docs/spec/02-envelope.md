@@ -4,6 +4,8 @@ A CoffeeJSON document is a JSON object with a single version marker plus three
 OPTIONAL array collections: `beans`, `recipes` and `tastings`. **At least one**
 of `beans` or `recipes` must be present and non-empty.
 
+This chapter is part of CoffeeJSON v1.1.
+
 ```json
 { "coffeejson": "1.1", "recipes": [ /* one or more Recipe */ ] }
 ```
@@ -64,10 +66,10 @@ number, and it is not a property of any individual recipe.
 The value is a [semantic version](07-versioning.md) with a major and a minor
 component only. A document that uses a member added in 1.1, such as `variant`
 on the [Gear object](03-recipe.md#gear-object), declares `"1.1"`. A document
-that uses only 1.0 members can declare `"1.0"` or `"1.1"`. A marker outside
-the MAJOR.MINOR form, such as a bare major (`"1"`), a patch component
-(`"1.0.0"`) or a leading zero on the major (`"01.0"`), names no major, and a
-consumer reports it as an unsupported version. A consumer determines support
+that uses only members an earlier minor defines can declare that minor or any
+minor published since. A marker outside the MAJOR.MINOR form, such as a bare
+major (`"1"`), a patch component (`"1.0.0"`) or a leading zero on the major
+(`"01.0"`), names no major, and a consumer reports it as an unsupported version. A consumer determines support
 by the **major** component:
 
 - A consumer **MAY** reject a document whose major version it does not

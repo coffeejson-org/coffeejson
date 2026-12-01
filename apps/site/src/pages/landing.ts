@@ -1,5 +1,6 @@
 import {
   encodePayload,
+  FORMAT_VERSION,
   fmtClock,
   fmtMeasurement,
   normalize,
@@ -190,7 +191,7 @@ export const landingBody = (): string => `
     ${timed.length} of the ${counts.recipes} recipes state one. More
     implementers are wanted — <a href="https://github.com/coffeejson-org/coffeejson/issues" rel="noopener">tell
     us what you are building</a>, or where the format is wrong.</p>
-    <p class="status"><strong>Early.</strong> CoffeeJSON 1.1 is settled in shape and still being polished —
+    <p class="status"><strong>Early.</strong> CoffeeJSON ${FORMAT_VERSION} is settled in shape and still being polished —
     <a href="https://github.com/coffeejson-org/coffeejson/issues" rel="noopener">tell us
     where the model is wrong</a>.</p>
   </section>

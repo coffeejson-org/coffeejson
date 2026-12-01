@@ -1,5 +1,7 @@
 # Versioning & conformance
 
+This chapter is part of CoffeeJSON v1.1.
+
 ## What you can rely on today
 
 The format and its SDKs run on **different clocks**, and the rules in this
@@ -41,17 +43,17 @@ declares `major.minor` only, so a patch release does not change the version a
 document declares.
 
 **The required-unit trap.** A new [unit](06-vocabularies.md#units) is only
-additive for **optional** measurements. A consumer treats an unrecognized
-unit as absent ([Conformance](#conformant-consumer)). That is harmless on an
-optional field like `water_temp`, but on a **required** measurement it
-deletes the field. If a 1.2 added `kilogram` and a producer emitted it for
-`coffee`, every 1.1 consumer would read that recipe as having *no dose at
-all*, which is unusable despite "additive" versioning. So a minor can add
-units usable on optional measurements. A unit intended for a required
-measurement (`coffee`, `water`, `yield`) is a breaking change in effect and
-waits for a major. The alternative, a producer that emits the 1.0 unit beside its
-preferred one, is not modeled. Emit required measurements in the units 1.0
-defines. `milliliter` on `water` is the one such unit 1.0 itself defines.
+additive for **optional** measurements. A consumer treats an unrecognized unit
+as absent ([Conformance](#conformant-consumer)). That is harmless on an optional
+field like `water_temp`, but on a **required** measurement it deletes the field.
+If a later minor added `kilogram` and a producer emitted it for `coffee`, every
+consumer of an earlier minor would read that recipe as having *no dose at all*,
+which is unusable despite "additive" versioning. So a minor can add units usable
+on optional measurements. A unit intended for a required measurement (`coffee`,
+`water`, `yield`) is a breaking change in effect and waits for a major. The
+alternative, a producer that emits the 1.0 unit beside its preferred one, is not
+modeled. Emit required measurements in the units 1.0 defines. `milliliter` on
+`water` is the one such unit 1.0 itself defines.
 
 **The required-quantity trap.** [`basis`](06-vocabularies.md#basis)
 generalizes the same hazard to structure. A new `basis` value changes *which*
@@ -95,14 +97,14 @@ producer lint, never a conformance or import gate.
 
 ### Reserved extensions
 
-Some growth areas are **named but not defined** in v1.1. Naming them means
+Some growth areas are **named but not defined**. Naming them means
 each can be added within the 1.x line without a breaking change. A producer
-**MUST NOT** emit reserved fields as if they were defined in v1.1. A consumer
+**MUST NOT** emit reserved fields as if they were defined. A consumer
 that meets an unknown member ignores it, per the
 [forward-compatibility contract](01-overview.md#the-forward-compatibility-contract-summary).
 
 1. **A professional cup-scoring module.** The consumer half of this is in
-   v1.1. The [Tasting](05-tasting.md#fields) entity carries a drinker's
+   the format. The [Tasting](05-tasting.md#fields) entity carries a drinker's
    rating, the perceived extraction/strength axes, flavor descriptors and a
    measured `tds`. That completes the small composable graph (*recipe ↔ bean
    ↔ tasting*). A tasting is distinct from
@@ -118,13 +120,13 @@ that meets an unknown member ignores it, per the
    1–9 on another. A score without a declared system is a number a consumer
    can only misread. A scoring module names its system, its
    attributes and its scale, or it does not ship.
-2. **Pressure / flow profiling.** The espresso model itself is whole in v1.1:
+2. **Pressure / flow profiling.** The espresso model itself is whole:
    method id, `basis`, `yield`, `pressure`, `preinfusion_s`, `basket`, and
    the `distribute` / `tamp` / `pull` step kinds
    ([Recipe § Espresso](03-recipe.md#espresso-dose--yield)). What stays
    reserved is the *dynamic* layer: a named, multi-phase, machine-executable
    pressure or flow profile (Decent-style shot files, a roaster's named
-   preset). v1.1 carries the nominal numbers and free-text phase
+   preset). The format carries the nominal numbers and free-text phase
    instructions. A structured profile object waits for real consumer pull.
 3. **Descriptor normalization.** Aligning `roaster_notes` (and a future
    `tasting`) to the [Coffee Taster's Flavor Wheel](https://sca.coffee)
@@ -134,7 +136,7 @@ that meets an unknown member ignores it, per the
    strings.
 4. **A water profile.** A structured brew-water specification: TDS/hardness
    targets or a named mineral profile ("60 ppm", Third Wave Water). It is the
-   one brew variable recipes state that v1.1 does not model. Water travels
+   one brew variable recipes state that the format does not model. Water travels
    only as mass and temperature. Waits for a producer/consumer that exchanges
    it.
 5. **A vendor-extension member `ext`.** The named home for *third-party*
@@ -144,7 +146,7 @@ that meets an unknown member ignores it, per the
    defines. It **SHOULD** carry the data under `ext`, keyed by a vendor
    identifier (`"ext": { "app.example": { … } }`), or propose the field for
    the format itself. `ext` contents are vendor-defined by construction, so it
-   is the one reserved name whose *use* is permitted today. Emitting it does not pretend a v1.1
+   is the one reserved name whose *use* is permitted today. Emitting it does not pretend a
    definition exists. The payoff is a clean growth path. A vendor field that
    proves out can be promoted to a defined optional field in a later minor,
    while the original `ext` data stays valid vendor data. Nothing renames.
@@ -190,7 +192,7 @@ plain `.json` file that contains exactly one CoffeeJSON
 
 ### Conformant document
 
-A document is **conformant** to CoffeeJSON 1.1 if:
+A document is **conformant** to CoffeeJSON if:
 
 1. It is a JSON object with a `coffeejson` string whose major version is `1`.
 2. It contains **at least one** of `beans` or `recipes`, present and non-empty
@@ -220,8 +222,7 @@ byte-exact `bean_ref` ↔ `id` match, and SHOULD emit human-text strings in NFC
 too ([Envelope §
 Association](02-envelope.md#association-explicit-reference)). It serializes
 [derived step labels as absent](03-recipe.md). It does not emit reserved
-fields ([Reserved extensions](#reserved-extensions)) as if they were defined
-in v1.1.
+fields ([Reserved extensions](#reserved-extensions)) as if they were defined.
 
 ### Conformant consumer
 

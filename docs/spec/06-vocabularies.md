@@ -5,6 +5,8 @@ enumerable travels as a stable machine id, and each consumer renders its own
 localized label. This document is the single home for every controlled
 vocabulary.
 
+This chapter is part of CoffeeJSON v1.1.
+
 Three kinds appear here:
 
 - **Closed enums** — small, stable value sets defined entirely by the
@@ -129,7 +131,7 @@ Used by every [Measurement](03-recipe.md#measurement-object) and by
 | Temperature | `fahrenheit` | `celsius = (fahrenheit − 32) × 5⁄9` |
 | Length | `meter` | already meters |
 | Length | `foot` | `1 foot = 0.3048 meter` |
-| Pressure | `bar` | already bar (v1.1's only pressure unit) |
+| Pressure | `bar` | already bar (the only pressure unit) |
 
 **Volume is water-only, and unconvertible by design.** `milliliter` is
 accepted by [`recipe.water`](03-recipe.md#water-quantity) and
@@ -654,7 +656,7 @@ consumer **MUST NOT** merge them.
 
 `bean.drying_method` records how the coffee was dried (for example
 `raised_bed`, `patio`, `covered_patio`, `mechanical`), distinct from
-`process`. **No controlled vocabulary in v1.1.** It is a free string. A
+`process`. **No controlled vocabulary.** It is a free string. A
 consumer renders it (for example by Title-casing a slug) and **MUST** pass an
 unrecognized value through unchanged. A future registry may curate common
 methods. Adding one is a data change, not a version bump.
@@ -663,8 +665,8 @@ methods. Adding one is a data change, not a version bump.
 
 `bean.certifications[]` carries roaster-declared certification /
 production-claim strings (for example `organic`, `fair_trade`,
-`rainforest_alliance`, `kosher`, `biodynamic`). **No controlled vocabulary in
-v1.1.** They are free strings, a *stated* claim, never an independent audit.
+`rainforest_alliance`, `kosher`, `biodynamic`). **No controlled vocabulary.**
+They are free strings, a *stated* claim, never an independent audit.
 A consumer **MUST** pass unknown values through unchanged. A future registry
 may normalize common claims.
 

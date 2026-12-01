@@ -66,7 +66,7 @@ bindings are described in the supporting document
   rated.
 - **Not a sensory-evaluation format.** A roaster's tasting notes are carried
   as *attributed claims* and a drinker's as *attributed opinion*. A structured
-  cupping score is a reserved extension, not part of v1.1 (see
+  cupping score is a reserved extension, not part of the format (see
   [Versioning § Reserved extensions](07-versioning.md#reserved-extensions)).
 - **Not a grinder-conversion engine.** Grind settings are captured as the
   sender expressed them. The format never converts one grinder's scale to

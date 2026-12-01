@@ -24,6 +24,7 @@ import {
 } from "node:fs";
 import { basename, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { inflateSync } from "node:zlib";
 import { bareNumberFindings } from "./check-bare-numbers.mjs";
 import {
@@ -179,6 +180,161 @@ for (const file of [
     : fail(`schedule ${relative(root, file)}`, breaks.join("\n"));
 }
 
+const {
+  earlierMinorFindings,
+  formatVersionOf,
+  openingFindings,
+  releasedMinors,
+} = await import("./check-versions.mjs");
+const [currentFormat, ...earlierFormats] = releasedMinors(
+  readFileSync(join(root, "CHANGELOG.md"), "utf8"),
+);
+console.log("\nrecipes/ — every corpus document declares the current format");
+for (const file of recipeFiles) {
+  const label = `${relative(root, file)} declares ${currentFormat}`;
+  const declared = JSON.parse(readFileSync(file, "utf8")).coffeejson;
+  declared === currentFormat
+    ? ok(label)
+    : fail(label, `declares ${JSON.stringify(declared)}`);
+}
+
+console.log(
+  "\nformat version — the package and every chapter's opening state the newest released minor",
+);
+const packageFormat = formatVersionOf(
+  readFileSync(join(root, "packages/core/src/version.ts"), "utf8"),
+);
+packageFormat === currentFormat
+  ? ok(`FORMAT_VERSION is ${currentFormat}`)
+  : fail(
+      `FORMAT_VERSION is ${currentFormat}`,
+      `is ${JSON.stringify(packageFormat)}; move packages/core/src/version.ts with the changelog heading`,
+    );
+const chapters = readdirSync(join(root, "docs/spec")).filter((f) =>
+  f.endsWith(".md"),
+);
+for (const name of chapters) {
+  const text = readFileSync(join(root, "docs/spec", name), "utf8");
+  const problems = openingFindings(name, text, currentFormat);
+  problems.length === 0
+    ? ok(`docs/spec/${name} opens on ${currentFormat}`)
+    : fail(`docs/spec/${name} opens on ${currentFormat}`, problems.join("\n"));
+}
+for (const [label, text] of [
+  ["an opening that names no version", "# T\n\nProse.\n\n## Next\n\nv9.9\n"],
+  ["an opening on an older minor", "# T\n\nPart of v0.9.\n\n## Next\n"],
+  ["a bold patch version", "# T\n\nv9.9, version **0.9.0**.\n\n## Next\n"],
+  [
+    "a document that the opening shows",
+    '# T\n\nv9.9\n\n```json\n{ "coffeejson": "0.9" }\n```\n\n## Next\n',
+  ],
+])
+  openingFindings("probe", text, "9.9").length > 0
+    ? ok(`opening probe: ${label} is caught`)
+    : fail(`opening probe: ${label} is caught`, "no finding");
+openingFindings("probe", "# T\n\nPart of v9.9.\n\n## Next\n\nv0.9\n", "9.9")
+  .length === 0
+  ? ok("opening probe: a version after the first section is out of scope")
+  : fail("opening probe: a version after the first section is out of scope");
+
+const scannedRoots = [
+  "README.md",
+  "fixtures/README.md",
+  "packages/core/README.md",
+  "apps/site/index.html",
+  "docs",
+  "packages/core/src",
+  "apps/site/src",
+];
+const textUnder = (path) => {
+  const full = join(root, path);
+  return statSync(full).isDirectory()
+    ? readdirSync(full)
+        .filter((entry) => entry !== ".DS_Store" && entry !== "generated")
+        .flatMap((entry) => textUnder(`${path}/${entry}`))
+    : /\.(md|mjs|ts|tsx|json|html)$/.test(path)
+      ? [[path, readFileSync(full, "utf8")]]
+      : [];
+};
+const scanned = new Map(scannedRoots.flatMap(textUnder));
+const earlierProblems = earlierMinorFindings({
+  files: scanned,
+  earlier: earlierFormats,
+});
+for (const problem of earlierProblems) fail("earlier minor", problem);
+if (earlierProblems.length === 0)
+  ok(`no file states an earlier minor than ${currentFormat}`);
+const probeScan = (files, allowed = []) =>
+  earlierMinorFindings({
+    files: new Map(Object.entries(files)),
+    earlier: ["9.8"],
+    allowed,
+  });
+for (const [label, want, files, allowed] of [
+  ["a sentence on the older minor", 1, { a: "No registry in v9.8." }],
+  ["a quoted older minor", 1, { a: 'declares `"9.8"`' }],
+  ["a decimal range, which needs an allowed line", 1, { a: "near 9.8–9.9" }],
+  ["a patch version", 0, { a: "as in 9.8.1" }],
+  ["a file name or path", 0, { a: "schema-9.8.json and /schema/9.8" }],
+  ["a longer number", 0, { a: "9.80 and 19.8" }],
+  [
+    "an allowed line",
+    0,
+    { a: "added in 9.8, such as" },
+    [{ file: "a", text: "added in 9.8" }],
+  ],
+  [
+    "an allowed line that is gone",
+    1,
+    { a: "nothing" },
+    [{ file: "a", text: "added in 9.8" }],
+  ],
+])
+  probeScan(files, allowed).length === want
+    ? ok(`earlier-minor probe: ${label}`)
+    : fail(
+        `earlier-minor probe: ${label}`,
+        `wanted ${want} findings, got ${JSON.stringify(probeScan(files, allowed))}`,
+      );
+
+// Both documents on the transport page are read back from what carries them,
+// not held to the current minor: a printed URL and a scan vector are fixed
+// bytes, and moving the document alone would make the page describe neither.
+console.log(
+  "\ntransport examples — each document is what its URL or scan vector carries",
+);
+const transportMd = readFileSync(join(root, "docs/transport.md"), "utf8");
+const carriedDocs = [
+  ...[...transportMd.matchAll(/\?d=([A-Za-z0-9_-]{20,})/g)].flatMap(
+    ([, payload]) => {
+      try {
+        return [JSON.parse(Buffer.from(payload, "base64url").toString("utf8"))];
+      } catch {
+        return []; // a compressed or truncated illustration
+      }
+    },
+  ),
+  ...JSON.parse(
+    readFileSync(join(root, "fixtures/transport/scan-vectors.json"), "utf8"),
+  ).vectors.map((v) => v.document),
+];
+for (const [i, m] of [
+  ...transportMd.matchAll(/```json\n([\s\S]*?)```/g),
+].entries()) {
+  let doc;
+  try {
+    doc = JSON.parse(m[1]);
+  } catch {
+    continue; // a fragment, which the examples check counts as skipped
+  }
+  carriedDocs.some((d) => isDeepStrictEqual(d, doc))
+    ? ok(`docs/transport.md block ${i + 1} is carried as printed`)
+    : fail(
+        `docs/transport.md block ${i + 1} is carried as printed`,
+        "no URL on the page and no scan vector decodes to this document",
+      );
+}
+
 console.log(
   "\nmarkdown examples — every complete ```json document must validate",
 );
@@ -195,9 +351,6 @@ const mdFiles = (dir) => {
 let skipped = 0;
 // The spec's examples are what an implementer copies into an exporter, so they
 // declare the current format version; a document about 1.0 is a fixture's job.
-const currentFormat = readFileSync(join(root, "CHANGELOG.md"), "utf8").match(
-  /^## \[(\d+\.\d+)\]/m,
-)?.[1];
 const declaresCurrent = (file) =>
   file === join(root, "README.md") ||
   file.startsWith(join(root, "docs", "spec") + sep);

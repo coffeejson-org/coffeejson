@@ -171,7 +171,7 @@ is its water minus what the bed retains. A yield-basis recipe is the one that
 Espresso is the motivating case.
 
 Multi-phase pressure / flow **profiles**, a named machine-executable curve
-(Decent-style shot files, Fellow Aiden profiles), are not modeled in v1.1. A
+(Decent-style shot files, Fellow Aiden profiles), are not modeled. A
 producer describes phases in step `instruction` text. Structured profiling is
 reserved by name in [Versioning § Reserved
 extensions](07-versioning.md#reserved-extensions).
@@ -688,7 +688,7 @@ A V60 (device) is used with a `pour_over` (technique). An AeroPress (device)
 can be used `immersion` or `pour_over`. Keeping them separate prevents
 conflating "what I used" with "how I used it."
 
-The v1.1 values are stable machine ids. Consumers localize them:
+The values are stable machine ids. Consumers localize them:
 
 `pour_over` · `immersion` · `aeropress` · `french_press` · `moka` ·
 `cold_brew` · `siphon` · `cezve` · `drip` · `capsule` · `espresso` · `other`
@@ -743,7 +743,7 @@ Grind is the one place CoffeeJSON refuses to be clever:
   across grinders in a way `setting` never is, and coarser-grained than
   `microns_approx`. A consumer that meets an unrecognized `size` value, or no
   `size` at all, falls back to `setting` / `microns_approx` for display.
-- **No cross-grinder conversion is defined or expected in v1.1.** A consumer
+- **No cross-grinder conversion is defined or expected.** A consumer
   shows the sender's `grinder` / `setting` / `microns_approx` / `size` as
   stated and lets the user dial in their own equipment.
 
