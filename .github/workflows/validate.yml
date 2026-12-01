@@ -44,6 +44,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # An installed plugin updates only when its version changes.
+      - name: A changed plugin carries a new version
+        run: |
+          last=$(git log -1 --format=%H -G'"version":' -- plugins/coffeejson/plugin.json)
+          git diff --quiet "$last" HEAD -- plugins/coffeejson ||
+            { echo "plugins/coffeejson changed after $last last set its version"; exit 1; }
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:

@@ -4,14 +4,24 @@
 //   2. every fixtures/valid/*.json document validates;
 //   3. every fixtures/invalid/*.json document is rejected, and for the reason
 //      its fixtures/README.md row states;
-//   4. every fenced ```json block in README.md and docs/**/*.md that is a
-//      complete document (parses, and carries a "coffeejson" member)
-//      validates. Fragments and pseudo-JSON blocks are skipped;
+//   4. every fenced ```json block in README.md, docs/**/*.md and
+//      plugins/**/*.md that is a complete document (parses, and carries a
+//      "coffeejson" member) validates. Fragments and pseudo-JSON blocks are
+//      skipped;
 //   5. every bare number in the schema is on the roster that says what its
-//      magnitude means.
+//      magnitude means;
+//   6. every path, section and manifest the agent skills in plugins/ name
+//      holds.
 // Exits non-zero on any unexpected result.
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import {
+  existsSync,
+  globSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+} from "node:fs";
 import { basename, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
@@ -194,6 +204,7 @@ const declaresCurrent = (file) =>
 for (const file of [
   join(root, "README.md"),
   ...mdFiles(join(root, "docs")).sort(),
+  ...mdFiles(join(root, "plugins")).sort(),
 ]) {
   const md = readFileSync(file, "utf8");
   let index = 0;
@@ -644,6 +655,7 @@ const linkedMd = new Map(
     join(root, "packages", "core", "CHANGELOG.md"),
     join(root, "packages", "react", "CHANGELOG.md"),
     ...mdFiles(join(root, "docs")).sort(),
+    ...mdFiles(join(root, "plugins")).sort(),
   ].map((f) => [
     relative(root, f).split(sep).join("/"),
     readFileSync(f, "utf8"),
@@ -711,6 +723,191 @@ anchorsOf("### Espresso (dose : yield)").has("espresso-dose--yield")
       "links probe: a double-hyphen anchor is not 'tidied' into a false failure",
       "slug rule diverged from GitHub's",
     );
+
+console.log("\nagent skills — every path, section and manifest they ship");
+const { skillFindings, headingsOf } = await import("./check-skills.mjs");
+const repoPath = (f) => relative(root, f).split(sep).join("/");
+const allFiles = (dir) =>
+  readdirSync(dir).flatMap((entry) => {
+    if (entry === ".DS_Store") return [];
+    const p = join(dir, entry);
+    return statSync(p).isDirectory() ? allFiles(p) : [p];
+  });
+const skillFiles = new Map(
+  [
+    ...allFiles(join(root, "plugins")),
+    join(root, ".claude-plugin", "marketplace.json"),
+  ]
+    .filter((f) => existsSync(f))
+    .map((f) => [repoPath(f), readFileSync(f, "utf8")]),
+);
+const citableHeadings = headingsOf(
+  [
+    ...mdFiles(join(root, "docs")),
+    ...[
+      "CONTRIBUTING.md",
+      "CHANGELOG.md",
+      "README.md",
+      "recipes/README.md",
+      "fixtures/README.md",
+    ].map((f) => join(root, f)),
+  ].map((f) => readFileSync(f, "utf8")),
+);
+const skillProblems = skillFindings({
+  files: skillFiles,
+  exists: (rel) =>
+    rel.includes("*")
+      ? globSync(rel, { cwd: root }).length > 0
+      : existsSync(join(root, ...rel.split("/"))),
+  headings: citableHeadings,
+  versionAllow: [
+    {
+      file: "plugins/coffeejson/skills/coffeejson-integration/references/consuming.md",
+      token: "1.0.0",
+    },
+    {
+      file: "plugins/coffeejson/skills/coffeejson-integration/references/consuming.md",
+      token: "v1.0",
+    },
+  ],
+  isLink: (rel) => lstatSync(join(root, ...rel.split("/"))).isSymbolicLink(),
+});
+for (const { label, error } of skillProblems) fail(`skills ${label}`, error);
+if (skillProblems.length === 0)
+  ok(`skills — ${skillFiles.size} files, everything they name resolves`);
+
+const probeSkill = "plugins/coffeejson/skills/probe-skill";
+const probeManifest = `${JSON.stringify(
+  {
+    $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+    name: "coffeejson",
+    version: "1.3.0",
+    repository: "https://github.com/coffeejson-org/coffeejson",
+  },
+  null,
+  2,
+)}\n`;
+const probeFiles = () =>
+  new Map([
+    [
+      `${probeSkill}/SKILL.md`,
+      "---\nname: probe-skill\ndescription: A probe.\nlicense: Apache-2.0\n---\n\n# Probe\n\nSee `references/probe.md`.\n",
+    ],
+    [`${probeSkill}/README.md`, "# probe-skill\n\n## Tuning\n"],
+    [`${probeSkill}/references/probe.md`, "# Probe reference\n"],
+    ["plugins/coffeejson/README.md", "# Index\n\nprobe-skill\n"],
+    ["plugins/coffeejson/plugin.json", probeManifest],
+    ["plugins/coffeejson/.claude-plugin/plugin.json", probeManifest],
+    [
+      ".claude-plugin/marketplace.json",
+      JSON.stringify({
+        name: "coffeejson",
+        description: "A probe.",
+        plugins: [{ name: "coffeejson", source: "./plugins/coffeejson" }],
+      }),
+    ],
+  ]);
+const probeFindings = (seed = () => {}, options = {}) => {
+  const files = probeFiles();
+  seed(files);
+  return skillFindings({
+    files,
+    exists: (rel) => files.has(rel),
+    headings: citableHeadings,
+    versionAllow: [],
+    isLink: () => false,
+    ...options,
+  });
+};
+const swap = (path, from, to) => (files) =>
+  files.set(path, files.get(path).replace(from, to));
+const append = (path, text) => (files) =>
+  files.set(path, `${files.get(path)}\n${text}\n`);
+const skillMd = `${probeSkill}/SKILL.md`;
+const unseeded = probeFindings();
+unseeded.length === 0
+  ? ok("skills probe: the unseeded map is clean")
+  : fail(
+      "skills probe: the unseeded map is clean",
+      unseeded.map((f) => `${f.label}: ${f.error}`).join("\n"),
+    );
+for (const [rule, label, seed, options] of [
+  [
+    "frontmatter",
+    "a double hyphen in a name",
+    (files) => {
+      for (const [path, text] of [...files]) {
+        files.delete(path);
+        files.set(
+          path.replace("probe-skill", "probe--skill"),
+          text.replaceAll("probe-skill", "probe--skill"),
+        );
+      }
+    },
+  ],
+  [
+    "frontmatter",
+    "a colon-space in a description",
+    swap(skillMd, "A probe.", "A probe: it probes."),
+  ],
+  [
+    "index",
+    "a skill missing from the plugin README",
+    swap("plugins/coffeejson/README.md", "probe-skill", "nothing"),
+  ],
+  [
+    "link",
+    "a link out of the skill's folder",
+    append(skillMd, "[index](../../README.md)"),
+  ],
+  ["path", "a path that is gone", append(skillMd, "`docs/spec/99-gone.md`")],
+  [
+    "section",
+    "a heading that was renamed",
+    append(skillMd, "section Evolving 1.0 in place"),
+  ],
+  [
+    "version",
+    "a stated format minor",
+    append(skillMd, "There is no vocabulary in v1.1 for it."),
+  ],
+  [
+    "manifest",
+    "an extra top-level key",
+    swap("plugins/coffeejson/plugin.json", '"name"', '"skills": [],\n  "name"'),
+  ],
+  [
+    "copy",
+    "a copy that differs by one byte",
+    swap("plugins/coffeejson/.claude-plugin/plugin.json", "1.3.0", "1.3.1"),
+  ],
+  ["copy", "a copy that is a link", undefined, { isLink: () => true }],
+  [
+    "marketplace",
+    "a source at the repository root",
+    swap(".claude-plugin/marketplace.json", "./plugins/coffeejson", "./"),
+  ],
+  [
+    "token",
+    "a home path",
+    append(skillMd, ["", "Users", "someone", "notes"].join("/")),
+  ],
+  ["reference", "a reference by bare name", append(skillMd, "`probe.md`")],
+  ["empty", "a plugin with no SKILL.md", (files) => files.delete(skillMd)],
+  [
+    "empty",
+    "a plugin with no plugin.json",
+    (files) => files.delete("plugins/coffeejson/plugin.json"),
+  ],
+])
+  probeFindings(seed, options).some(
+    (f) => f.error && f.label.startsWith(`${rule} `),
+  )
+    ? ok(`skills probe: ${label} is caught`)
+    : fail(
+        `skills probe: ${label} is caught`,
+        `seeded drift produced no ${rule} finding`,
+      );
 
 console.log(
   "\nregistries — data consistency, prose seeds, and the repo's own documents",

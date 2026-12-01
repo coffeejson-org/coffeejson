@@ -6,6 +6,7 @@
 | Propose a new field or vocabulary value | Open a **field proposal** issue; the template asks for what the decision needs and states the bar. See [Proposing a field](#proposing-a-field). |
 | Add a gear slug or varietal alias | A pull request against [`registries/gear.json`](registries/gear.json) / [`registries/varietals.json`](registries/varietals.json). A registry addition is a data change, not a spec change — no version bump. See [Registry entries](#registry-entries). |
 | List your implementation | A one-line pull request to [`registries/implementations.json`](registries/implementations.json) ([Integration guide § List your implementation](docs/integration-guide.md#list-your-implementation)). |
+| Fix an agent skill | A pull request against [`plugins/coffeejson/`](plugins/coffeejson/README.md). Raise `version` in both manifests when the plugin changes. |
 | Fix fixtures, tooling, examples, or the site | A pull request; see [Running the checks](#running-the-checks). |
 
 ## Ground rules
@@ -54,7 +55,7 @@ node tools/gen-authoring-schema.mjs
 
 ```
 pnpm install
-pnpm test        # schema, fixtures, corpus, doc examples, parity, doc links, registries, scan vectors
+pnpm test        # schema, fixtures, corpus, doc examples, parity, doc links, registries, scan vectors, agent skills
 pnpm test:all    # the harness plus every workspace suite
 pnpm check       # format and lint the code, writing the fixes
 pnpm check:ci    # the same, read-only — what CI runs

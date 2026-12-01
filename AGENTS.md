@@ -20,6 +20,7 @@ registry rules, and the checks. This file adds only what that one does not say.
   An entry bumps no version.
 - `packages/core`, `packages/react` — the reference SDKs.
 - `apps/site` — coffeejson.org, a Vite multi-page site on GitHub Pages.
+- `plugins/` — the agent skills, shipped as a plugin. `plugins/AGENTS.md` is their guide.
 
 ## Toolchain
 
@@ -30,7 +31,7 @@ CI fails on a diff.
     pnpm install
     pnpm check     # format and lint, writing fixes
     pnpm test      # schema, fixtures, corpus, doc examples, parity, doc links,
-                   # registries, scan vectors
+                   # registries, scan vectors, agent skills
     pnpm test:all  # the above plus every workspace suite
 
 `RELEASING.md` says how to cut a package release: versions, changelogs,

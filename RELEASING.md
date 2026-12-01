@@ -3,7 +3,7 @@
 `@coffeejson/core` and `@coffeejson/react` version together, on semver, apart
 from the format ([Versioning](docs/spec/07-versioning.md#what-you-can-rely-on-today)).
 The format's own release is the root `CHANGELOG.md` and a `major.minor` tag
-such as `1.1`; this page is the packages only.
+such as `1.1`; this page is the packages, and the agent skills at the end.
 
 ## Before the publish, in one commit
 
@@ -47,3 +47,10 @@ provenance attestation and no commit reference. The tag is the only record.
 
 Then start the next `## [Unreleased]` in `packages/core/CHANGELOG.md` with
 the first change that lands.
+
+## The agent skills
+
+The plugin in `plugins/coffeejson/` has its own semver, apart from the format
+and the packages. A push that changes the plugin raises `version` in both
+manifests. A format release reads the skills for claims it changed;
+`pnpm test` checks their paths, section names and version statements.
