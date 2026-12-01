@@ -38,6 +38,10 @@ const VARIETAL_KINDS = new Set([
 // The botanical epithet the name is sold as; `a-x-b` for a true interspecific cross.
 const SPECIES_EPITHET = /^[a-z]+(-x-[a-z]+)?$/;
 
+// Refused as a pairing, not as a string: BM139 is World Coffee Research's short
+// name for Bourbon Mayaguez 139, so only reading it as Batian is wrong.
+const REFUTED_ALIASES = [{ alias: "BM139", name: "Batian" }];
+
 /** Backticked kebab slugs inside a section's table rows (the Gear registry
  *  seed table in docs/spec/06-vocabularies.md). */
 function seedSlugs(section) {
@@ -211,6 +215,16 @@ export function registryFindings(
       problems.length ? problems.join("; ") : null,
     );
   }
+  const refuted = REFUTED_ALIASES.filter(({ alias, name }) =>
+    varietals.some((v) => v.name === name && (v.aliases ?? []).includes(alias)),
+  );
+  add(
+    "varietal refuted aliases",
+    refuted.length
+      ? `names another variety: ${refuted.map((r) => `${r.alias} as ${r.name}`).join(", ")}`
+      : null,
+  );
+
   // The chapter spells both sets out inline, so an edit there must not leave these
   // constants stale — the failure mode `registry parity` exists to prevent.
   const gearChapter = (() => {

@@ -69,6 +69,20 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   recipe's own. Fixtures `title-blank` and `localizations-title-blank` pin the
   rule.
 
+### Removed
+
+- **`BM139` is no longer an alias of `Batian`** in the
+  [varietal registry](docs/spec/06-vocabularies.md#varietal-registry). The
+  alias was wrong:
+  [World Coffee Research](https://varieties.worldcoffeeresearch.org/varieties/bourbon-mayaguez-139)
+  gives `BM139` as the short name of Bourbon Mayaguez 139, a different
+  variety, and its
+  [Batian page](https://varieties.worldcoffeeresearch.org/varieties/batian)
+  does not use the code. The registry now maps `BM139` to no name, so a
+  consumer passes it through unchanged, and one that holds a copy of the alias
+  map drops the pair. No document changes, and nothing bumps. The two spec
+  passages that showed the code no longer do.
+
 ### Fixed
 
 - **[Versioning § What you can rely on today](docs/spec/07-versioning.md#what-you-can-rely-on-today)

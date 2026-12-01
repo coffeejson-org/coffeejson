@@ -591,7 +591,6 @@ Alias examples (alias → canonical):
 | `Geisha` | `Gesha` |
 | `ゲイシャ` | `Gesha` |
 | `ブルボン` | `Bourbon` |
-| `BM139` | `Batian` |
 | `CAT129`, `Nyika` | `CAT129` (a.k.a. Nyika) |
 | `H1`, `Centroamericano` | `H1` |
 

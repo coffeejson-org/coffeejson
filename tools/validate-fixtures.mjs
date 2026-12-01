@@ -855,6 +855,19 @@ registryFindings(gearRegistry, varietalRegistry, proseDocs.vocabularies, [
       "registry probe: an alias id in one of the repo's documents is caught",
       "seeded alias produced no finding",
     );
+const refutedAlias = {
+  varietals: [{ name: "Batian", aliases: ["BM139"] }],
+};
+registryFindings(gearRegistry, refutedAlias, proseDocs.vocabularies, []).some(
+  (f) =>
+    f.label === "varietal refuted aliases" &&
+    f.error?.includes("BM139 as Batian"),
+)
+  ? ok("registry probe: BM139 listed as Batian is caught")
+  : fail(
+      "registry probe: BM139 listed as Batian is caught",
+      "seeded alias produced no finding",
+    );
 const driftedTokens = TOKEN_REGISTRIES.map((r, i) =>
   i === 0
     ? { ...r, data: { ...r.data, [r.key]: [...r.data[r.key], "ghost-token"] } }

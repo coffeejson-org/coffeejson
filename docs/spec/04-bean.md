@@ -212,7 +212,7 @@ field. See
 `varietals` is an array of canonical varietal names or slugs, for example
 `Bourbon`, `Caturra`, `Catuai`, `Typica`, `Gesha`, `SL28`, `Heirloom`,
 `Pacamara`. A shared registry maps aliases and breeding codes (for example
-`BM139`, `CAT129` / `Nyika`, `H1`) to a canonical name. A consumer that does
+`CAT129` / `Nyika`, `H1`) to a canonical name. A consumer that does
 not recognize a value **MUST** pass it through unchanged rather than drop it.
 See [Vocabularies § Varietal registry](06-vocabularies.md#varietal-registry).
 

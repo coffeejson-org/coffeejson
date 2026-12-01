@@ -7,7 +7,7 @@
     { "name": "74158", "kind": "cultivar", "species": "arabica", "aliases": ["JARC 74158"] },
     { "name": "Arusha", "kind": "cultivar", "species": "arabica", "aliases": ["アルーシャ"] },
     { "name": "BA-10", "kind": "cultivar", "species": "canephora", "aliases": ["BA10"] },
-    { "name": "Batian", "kind": "cultivar", "species": "arabica", "aliases": ["BM139"] },
+    { "name": "Batian", "kind": "cultivar", "species": "arabica" },
     { "name": "Bernardina", "kind": "cultivar", "species": "arabica" },
     { "name": "Blue Mountain", "kind": "cultivar", "species": "arabica", "aliases": ["Jamaica Blue Mountain", "ブルーマウンテン"] },
     { "name": "Bourbon", "kind": "cultivar", "species": "arabica", "aliases": ["ブルボン"] },
