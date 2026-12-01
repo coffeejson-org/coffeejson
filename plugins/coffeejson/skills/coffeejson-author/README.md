@@ -110,12 +110,10 @@ meaning a site-wide default brew table transcribed as one bag's recipe. The
 skill does not fetch, so the check is stated as a comparison to make and as
 something to ask the person who brings the source for.
 
-**No capture, archive or ledger machinery appears.** Bookkeeping of that kind
-belongs to whoever runs a sustained corpus programme, and it means nothing to
-someone transcribing one page on their own machine. A skill that prescribed it
-would be prescribing a filing system rather than a judgment. What belongs here
-is the judgment such bookkeeping exists to protect, which is that a claim
-whose source cannot be checked is a claim nobody can correct.
+**The skill ends at one validated document.** It is written for someone
+transcribing one page on their own machine, and what it holds is a judgment,
+which is that a claim whose source cannot be checked is a claim nobody can
+correct.
 
 **No count, tally or status appears.** Corpus sizes, document counts and
 proportions all move. The skill names directories and conditions, which stay

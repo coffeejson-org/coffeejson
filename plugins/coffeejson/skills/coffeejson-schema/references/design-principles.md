@@ -99,7 +99,8 @@ invalidate documents that already exist.
   `at_s`, `finish_s`, `preinfusion_s`, `action_duration_s`. Seconds are the
   single canonical unit, because nobody authors a brew step in
   minutes-against-seconds the way they weigh in grams-against-ounces, so a unit
-  object would be ceremony. The `_s` spelling rather than `_seconds` is settled.
+  object would be ceremony. The suffix is `_s`, not `_seconds`, as
+  `docs/spec/03-recipe.md` writes it, section Measurement object.
 - **Dimensionless** values are a bare number, as in `ratio` and a percentage
   from 0 to 100.
 - **Always constrain.** `minimum: 0` for non-negatives, `exclusiveMinimum: 0`
@@ -169,13 +170,14 @@ generalized to structure through `basis`.
   and never an import gate.
 - **`$defs` reuse.** The second consumer of a shape graduates it to a `$def`.
   One shape, one home.
-- **Draft-07 keyword discipline.** The schema declares 2020-12 and stays inside
-  draft-07's keyword set plus the three renames it uses, which are `$defs`,
-  `dependentSchemas` and `dependentRequired`. A 2020-12-only keyword such as
-  `prefixItems`, `unevaluatedProperties`, `unevaluatedItems`, `$dynamicRef`,
-  `$dynamicAnchor` or `$vocabulary` needs a stated reason, because it shuts out
-  an implementer whose language has only a draft-07 validator, and a
-  hand-written validator pays for it loudly rather than silently.
+- **Keywords a draft-07 validator has.** The schema declares 2020-12. Every
+  keyword in it is also a draft-07 keyword, apart from three renames, which are
+  `$defs`, `dependentSchemas` and `dependentRequired`. A 2020-12-only keyword
+  such as `prefixItems`, `unevaluatedProperties`, `unevaluatedItems`,
+  `$dynamicRef`, `$dynamicAnchor` or `$vocabulary` needs a stated reason,
+  because it shuts out an implementer whose language has only a draft-07
+  validator, and a hand-written validator pays for it loudly rather than
+  silently.
   `coffeejson-swift` reports a keyword its subset does not implement as an
   error on every document that keyword appears in, rather than skipping it, so
   a keyword the schema gains cannot quietly stop a rule from being enforced.

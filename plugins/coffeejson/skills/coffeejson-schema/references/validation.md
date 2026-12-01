@@ -125,8 +125,8 @@ recommendations, ranked by user impact. Route design smells to
 - `$defs` are reused, meaning no near-duplicate inline shapes.
 - `required` stays minimal, and nothing new is required on a recipe, a bean or
   a tasting.
-- The keyword set stays inside draft-07 plus the three renames the schema
-  already uses.
+- Every keyword is one draft-07 also has, apart from the renames `$defs`,
+  `dependentSchemas` and `dependentRequired`.
 - `$id` and the version pattern are unchanged within a major.
 - `$comment` and description prose still match reality after the diff.
 

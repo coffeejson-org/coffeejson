@@ -116,12 +116,12 @@ that is a target property or "not exported".
 
 ### B. JSON Schema and OpenAPI
 
-Draft 2020-12 idioms, kept inside the draft-07 keyword set plus the three
-renames the schema already uses. `$defs` and `$ref` for reuse. `format`,
-which the harness validates. `if`, `then` and `else` for a structural switch
-with an explicit switch field. `anyOf` for an at-least-one rule. Objects stay
-open in the runtime schema, and the generated authoring schema carries the
-closure.
+Draft 2020-12 idioms, in keywords draft-07 also has, apart from the renames
+`$defs`, `dependentSchemas` and `dependentRequired`. `$defs` and `$ref` for
+reuse. `format`, which the harness validates. `if`, `then` and `else` for a
+structural switch with an explicit switch field. `anyOf` for an at-least-one
+rule. Objects stay open in the runtime schema, and the generated authoring
+schema carries the closure.
 
 Prefer shapes that generate cleanly into typed languages. No heterogeneous
 union of a scalar against an object under the same key. No nullable, because
@@ -161,9 +161,10 @@ spec prose, the fixtures, the recipe corpus, the documentation examples, and
 the reference implementations. The harness enforces the sweep, because a stale
 use fails. Batch renames with other work where you can.
 
-Check section 0 first. Several names were deliberately kept, including `_s` over
-`_seconds` and `microns_approx`. A rename proposal that ignores the prior call
-wastes a review cycle. One that engages it is welcome.
+Check section 0 first. A bare number's name carries its unit, as `_s` and
+`microns_approx` do (`docs/spec/03-recipe.md`, section Measurement object). A
+rename proposal that ignores that rule wastes a review cycle. One that engages
+it is welcome.
 
 ## 5. Reshapes
 
