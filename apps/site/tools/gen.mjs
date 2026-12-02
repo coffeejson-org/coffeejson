@@ -573,9 +573,8 @@ export function buildLlmsTxt() {
     "- License: the spec prose, schema, fixtures, registries, and the corpus's structure and transcription are CC0 — no attribution required, no conditions. Quoted roaster prose inside corpus documents remains the quoted source's, carried with attribution. The SDK packages (@coffeejson/core, @coffeejson/react, coffeejson-swift, coffeejson-python) are Apache-2.0.",
     "- Every document declares its version in the `coffeejson` key; compatibility rules are in the versioning chapter.",
     "- Units are explicit and canonical (grams, celsius, bar) — never inferred from locale.",
-    "- Interoperability, measured field by field against the public data models of the Visualizer and BeanConqueror projects: on the bean side one field in sixteen had no home in CoffeeJSON. Either could read the format without a schema change.",
     "- A whole recipe fits in a QR code. Documents travel as a file, as a share URL carrying the document in the query string, or as that URL printed as a QR — no server, no account, no lookup.",
-    "- What CoffeeJSON is not: it is not a control-profile format (pressure and flow curves over time belong to formats like OEPF), not a cupping-score format (no cup-score field exists — a score without its scale is worse than no score), and not a service. There is nothing to sign up for and no endpoint to call.",
+    "- What CoffeeJSON is not: it is not a control-profile format (pressure and flow curves over time belong to other formats), not a cupping-score format (no cup-score field exists — a score without its scale is worse than no score), and not a service. There is nothing to sign up for and no endpoint to call.",
     "- Minimum valid document: the `coffeejson` version string, a recipe `title`, a `coffee` quantity, and either a `water` quantity or a ratio. A reader is required to ignore members it does not know, so documents stay readable as the format grows.",
     "",
   ].join("\n");

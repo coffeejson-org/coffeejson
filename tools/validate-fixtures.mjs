@@ -11,7 +11,9 @@
 //   5. every bare number in the schema is on the roster that says what its
 //      magnitude means;
 //   6. every path, section and manifest the agent skills in plugins/ name
-//      holds.
+//      holds;
+//   7. the changelog declares the version bump that the documents need, the
+//      ones at the newest released format and the ones here.
 // Exits non-zero on any unexpected result.
 
 import {
@@ -296,6 +298,163 @@ for (const [label, want, files, allowed] of [
         `earlier-minor probe: ${label}`,
         `wanted ${want} findings, got ${JSON.stringify(probeScan(files, allowed))}`,
       );
+
+console.log("\nversion bump — the changelog declares what the documents need");
+const { bumpFindings, releasedTree, workingTree } = await import(
+  "./check-bump.mjs"
+);
+const changelogNow = readFileSync(join(root, "CHANGELOG.md"), "utf8");
+const treeNow = workingTree(root);
+try {
+  const released = releasedTree(root);
+  const label = `the changes since ${released.version} fit the changelog`;
+  const problems = bumpFindings(released, treeNow, changelogNow);
+  problems.length === 0 ? ok(label) : fail(label, problems.join("\n"));
+} catch (err) {
+  fail("the newest released format can be read", err.message);
+}
+
+// Each probe changes a copy of the schema under test, released as 9.8.
+const bumpProbe = ({ change, top, states, invalid = [], wasInvalid = [] }) => {
+  const doc = (recipe) => ({
+    coffeejson: currentFormat,
+    recipes: [
+      {
+        title: "T",
+        method: "pour_over",
+        coffee: { value: 15, unit: "gram" },
+        water: { value: 250, unit: "gram" },
+        ...recipe,
+      },
+    ],
+  });
+  const docs = (recipes) => recipes.map((r) => ["probe", doc(r)]);
+  const schema = structuredClone(treeNow.schema);
+  change(schema.$defs);
+  return bumpFindings(
+    {
+      version: "9.8",
+      schema: treeNow.schema,
+      valid: docs([{ notes: "N" }]),
+      invalid: docs(wasInvalid),
+    },
+    { schema, valid: docs(states ? [states] : []), invalid: docs(invalid) },
+    `# Changelog\n\n## [${top}]\n\n## [9.8] — 2000-01-01\n`,
+  );
+};
+const breakNotes = (d) => {
+  d.recipe.properties.notes.type = "number";
+};
+const addField = (d) => {
+  d.recipe.properties.probe = { type: "string" };
+};
+const tighten = (d) => {
+  d.recipe.properties.steps.minItems = 1;
+};
+// The closed copy refuses an empty array too, and it is still a correction.
+const noSteps = [{ steps: [] }];
+for (const [label, want, probe] of [
+  [
+    "a released document that is now rejected waits for a major",
+    /today's schema rejects/,
+    { change: breakNotes, top: "Unreleased" },
+  ],
+  ["a break passes with a major", null, { change: breakNotes, top: "10.0" }],
+  [
+    "a member that is gone waits for a major",
+    /member that is gone/,
+    {
+      change: (d) => {
+        delete d.recipe.properties.notes;
+      },
+      top: "9.9",
+    },
+  ],
+  [
+    "a document the released format does not define needs a minor",
+    /does not define/,
+    { change: addField, top: "9.8.1", states: { probe: "p" } },
+  ],
+  [
+    "an added field that no document states needs a minor",
+    /no document shows/,
+    { change: addField, top: "9.8.1" },
+  ],
+  [
+    "a released invalid fixture that now passes waits for a major",
+    /now passes/,
+    {
+      change: (d) => {
+        delete d.recipe.properties.title.pattern;
+      },
+      top: "9.9",
+      wasInvalid: [{ title: " " }],
+    },
+  ],
+  [
+    "a correction the changelog does not name fails",
+    /does not name/,
+    { change: tighten, top: "9.9", invalid: noSteps },
+  ],
+  [
+    "a correction named under Corrected passes with a minor",
+    null,
+    {
+      change: tighten,
+      top: "9.9]\n\n### Corrected\n\n- `probe`\n\n## [9.8.1",
+      invalid: noSteps,
+    },
+  ],
+  [
+    "a named correction needs a minor",
+    /is a correction/,
+    {
+      change: tighten,
+      top: "9.8.1]\n\n### Corrected\n\n- `probe`\n\n## [9.8.1",
+      invalid: noSteps,
+    },
+  ],
+  [
+    "the invalid fixture of an added field is not a correction",
+    null,
+    { change: addField, top: "Unreleased", invalid: [{ probe: 1 }] },
+  ],
+  [
+    "a trap vocabulary that grows waits for a major, and an optional unit does not",
+    /: basis, coffee unit, water unit, yield unit, which/,
+    {
+      change: (d) => {
+        d.recipe.properties.basis.enum.push("probe");
+        d.massMeasurement.properties.unit.enum.push("probe");
+        d.waterMeasurement.properties.unit.enum.push("probe");
+        d.tempMeasurement.properties.unit.enum.push("probe");
+      },
+      top: "9.9",
+    },
+  ],
+  [
+    "new wording and a deprecated field pass with a patch",
+    null,
+    {
+      change: (d) => {
+        Object.assign(d.recipe.properties.notes, {
+          deprecated: true,
+          description: "Reworded.",
+        });
+      },
+      top: "9.8.1",
+    },
+  ],
+]) {
+  const found = bumpProbe(probe);
+  (
+    want === null
+      ? found.length === 0
+      : found.length === 1 && want.test(found[0])
+  )
+    ? ok(`bump probe: ${label}`)
+    : fail(`bump probe: ${label}`, `got ${JSON.stringify(found)}`);
+}
 
 // Both documents on the transport page are read back from what carries them,
 // not held to the current minor: a printed URL and a scan vector are fixed

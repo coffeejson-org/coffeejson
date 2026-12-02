@@ -14,7 +14,10 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
+      # The version-bump check reads the documents at the newest format tag.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:

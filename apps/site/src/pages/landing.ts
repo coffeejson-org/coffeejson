@@ -202,9 +202,7 @@ export const landingBody = (): string => `
       <p>Two functions: JSON in, your recipe type out, and back again. Required: a title, a
       dose, and either the water or the ratio. A reader ignores the rest — and is required
       to, so what you write this month still reads next year.</p>
-      <p>Mapped field by field against Visualizer’s and BeanConqueror’s public models: on the
-      bean side, one field in sixteen had no home. Either could read it tomorrow. No account,
-      no endpoint, no SDK you have to take.</p>
+      <p>No account, no endpoint, no SDK you have to take.</p>
       <div class="row"><a class="btn" href="${GUIDE}" rel="noopener">Read the integration guide</a></div>
       <h3>What it doesn’t do</h3>
       <p>Dose, water, temperature and timing travel exactly; grind and espresso dialing still
