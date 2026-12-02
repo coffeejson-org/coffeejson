@@ -1,10 +1,10 @@
 {
-  "coffeejson": "1.1",
+  "coffeejson": "1.2",
   "beans": [
     {
       "name": "FAMILIA FERNANDEZ ESPRESSO / PERU",
       "roaster": { "name": "FUGLEN COFFEE ROASTERS TOKYO", "url": "https://fuglencoffee.jp", "type": "organization" },
-      "url": "https://fuglencoffee.jp/products/familia-fernandez-peru",
+      "url": "https://fuglencoffee.jp/en/blogs/coffee-beans/fernandez-familia-peru",
       "origin": {
         "type": "single",
         "items": [

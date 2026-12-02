@@ -1,0 +1,50 @@
+{
+  "coffeejson": "1.2",
+  "beans": [
+    {
+      "name": "Wuri",
+      "roaster": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "url": "https://sweetbloomcoffee.com/products/wuri",
+      "origin": {
+        "items": [
+          { "country": "ET", "region": "Gedeb", "altitude": { "min": 2000, "max": 2100, "unit": "meter" } }
+        ]
+      },
+      "process": ["washed"],
+      "varietals": ["Heirloom"],
+      "roast_level": "light",
+      "form": "bean",
+      "roaster_notes": ["citra hops", "mandarin", "sugarcane"],
+      "description": "Our last washed offering from Ethiopia for 2026 comes from the Wuri washing station in Gedeb, Ethiopia. Around 850 small scale producers living in and around the town of Worka, bring their harvest to the station to be processed. Careful picking and processing alongside some of the best terroir in the world leads to one delicious cup!\n\nFresh off the grind the aromatics are floral and citrusy - like citrus hops. These aromatics transfer to the cup as well and a mandarin-like acidity resonates from hot to cold. A lovely coffee to see us through the end of the fresh crop Ethiopia season. Enjoy!",
+      "lang": "en"
+    }
+  ],
+  "recipes": [
+    {
+      "title": "Sweet Bloom Wuri Origami Air",
+      "method": "pour_over",
+      "recommended": true,
+      "brewer": { "id": "origami", "variant": "AIR" },
+      "coffee": { "value": 18.5, "unit": "gram" },
+      "water": { "value": 305, "unit": "gram" },
+      "ratio": 16.5,
+      "grind": { "microns_approx": 1200 },
+      "notes": "The page prints T.D.S 1.34% and no brew time for this recipe.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/wuri"
+    },
+    {
+      "title": "Sweet Bloom Wuri Espresso",
+      "method": "espresso",
+      "basis": "yield",
+      "recommended": true,
+      "coffee": { "value": 18.5, "unit": "gram" },
+      "yield": { "value": 36, "unit": "gram" },
+      "notes": "The page prints the brew time as 20-22s.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/wuri"
+    }
+  ]
+}

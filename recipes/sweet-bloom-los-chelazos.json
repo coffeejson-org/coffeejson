@@ -1,0 +1,50 @@
+{
+  "coffeejson": "1.2",
+  "beans": [
+    {
+      "name": "Los Chelazos",
+      "roaster": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "url": "https://sweetbloomcoffee.com/products/los-chelazos-1",
+      "origin": {
+        "items": [
+          { "country": "SV", "region": "La Palma", "altitude": { "min": 1300, "max": 1700, "unit": "meter" } }
+        ]
+      },
+      "process": ["washed"],
+      "varietals": ["Pacamara"],
+      "form": "bean",
+      "roaster_notes": ["toffee", "mission fig", "pineapple"],
+      "description": "For years we've been offering pacamara lots from Los Chelazos and we are stoked to share a new super tasty fresh crop lot with you! Originating in El Salvador, the Pacamara is a cross between Maragogype and Pacas varieties and has done exceedingly well in farms throughout this beautiful country.\n\nFresh off the grind the aromatics are sweet and hint towards tropical and darker fruit notes. In the cup we are tasting mission fig and pineapple, all wrapped up in a toffee sweetness. If you love sweet, clean coffees from Central America with fruit notes that play nicely in the background, make Los Chelazos your autumn go to!",
+      "lang": "en"
+    }
+  ],
+  "recipes": [
+    {
+      "title": "Sweet Bloom Los Chelazos Origami Air",
+      "method": "pour_over",
+      "recommended": true,
+      "brewer": { "id": "origami", "variant": "AIR" },
+      "coffee": { "value": 17, "unit": "gram" },
+      "water": { "value": 305, "unit": "gram" },
+      "ratio": 18,
+      "grind": { "microns_approx": 700 },
+      "finish_s": 140,
+      "notes": "The page prints the coffee as 17 with no unit. It prints T.D.S 1.27% and EXT 18.4%.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/los-chelazos-1"
+    },
+    {
+      "title": "Sweet Bloom Los Chelazos Espresso",
+      "method": "espresso",
+      "basis": "yield",
+      "recommended": true,
+      "coffee": { "value": 18, "unit": "gram" },
+      "yield": { "value": 36, "unit": "gram" },
+      "notes": "The page prints the brew time as 22-24s.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/los-chelazos-1"
+    }
+  ]
+}

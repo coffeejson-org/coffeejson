@@ -3,11 +3,11 @@
 // changelog headings above the newest released format declare. The released
 // fixtures and recipes are read at that format's tag.
 
-import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { schemaCompiler } from "./compile-schema.mjs";
+import { formatTags, readAtTag } from "./cut-spec.mjs";
 import { buildAuthoringSchema } from "./gen-authoring-schema.mjs";
 
 const BUMPS = ["patch", "minor", "major"];
@@ -40,16 +40,30 @@ function trapValues({ $defs }) {
 }
 
 const WORDING = ["$comment", "deprecated", "description", "examples", "title"];
-/** The schema without its wording. A property that shares such a name is a plain object, and stays. */
-const constraints = (schema) =>
-  JSON.parse(
-    JSON.stringify(schema, (key, value) =>
-      WORDING.includes(key) &&
-      (typeof value !== "object" || Array.isArray(value))
-        ? undefined
-        : value,
-    ),
+// Their members are names, so a property called `title` is no wording.
+const NAMED = [
+  "$defs",
+  "definitions",
+  "dependencies",
+  "dependentRequired",
+  "dependentSchemas",
+  "patternProperties",
+  "properties",
+];
+/** The schema without its wording. */
+export function constraints(schema, under) {
+  if (under === "const" || under === "enum") return schema;
+  if (Array.isArray(schema)) return schema.map((each) => constraints(each));
+  if (schema === null || typeof schema !== "object") return schema;
+  return Object.fromEntries(
+    Object.entries(schema)
+      .filter(([key]) => NAMED.includes(under) || !WORDING.includes(key))
+      .map(([key, value]) => [
+        key,
+        constraints(value, NAMED.includes(under) ? undefined : key),
+      ]),
   );
+}
 
 const compile = (schema) => schemaCompiler().compile(schema);
 // A stub, because an entry in the gear registry bumps nothing.
@@ -161,14 +175,7 @@ export const workingTree = (root) =>
 
 /** The tree at the newest format tag, with that tag as its `version`. */
 export function releasedTree(root) {
-  const git = (...args) =>
-    execFileSync("git", ["-C", root, ...args], { encoding: "utf8" });
-  const version = git(
-    "tag",
-    "--merged",
-    "HEAD",
-    "--sort=-version:refname",
-  ).match(/^\d+\.\d+(\.\d+)?$/m)?.[0];
+  const [version] = formatTags(root);
   if (version === undefined)
     throw new Error(
       "no format tag in this checkout: fetch the tags and the full history",
@@ -176,8 +183,8 @@ export function releasedTree(root) {
   return {
     version,
     ...tree(
-      (dir) => git("ls-tree", "--name-only", `${version}:${dir}`).split("\n"),
-      (path) => git("show", `${version}:${path}`),
+      (dir) => readAtTag(root, version).list(dir),
+      (path) => readAtTag(root, version).read(path),
     ),
   };
 }

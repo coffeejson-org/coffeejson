@@ -46,9 +46,10 @@ test("a bag named in a non-Latin script keeps its own key", () => {
     expect(nameSlug, `empty name slug for ${b.name}`).not.toBe("");
   }
   expect(bean("サザコーヒー/ゴールデンモカ").name).toBe("ゴールデンモカ");
-  expect(bean("onibus-coffee/ケニア-ガトンボヤ").roaster.name).toBe(
-    "ONIBUS COFFEE",
-  );
+  expect(
+    bean("horiguchi-coffee/コロンビア-ラ-クンブレ農園-ティピカ-シティロースト")
+      .roaster.name,
+  ).toBe("HORIGUCHI COFFEE");
 });
 
 test("every corpus bean reaches the index — no two bags share a key", () => {
@@ -193,10 +194,14 @@ test("every bean payload validates as a CoffeeJSON document", () => {
 // a list that starts growing means the ceiling, not the prose, is the problem.
 const OVER_QR_BUDGET = new Set([
   "drink-coffee-do-stuff/roaster-s-reserve-ethiopia-yirgacheffe-banko-chelchele-supernatural",
-  "dak-coffee-roasters/orange-county-costa-rica",
 ]);
 
 test("bean payloads stay inside the QR budget, or are on the counted list", () => {
+  const keys = new Set(beans.map((b) => b.key));
+  for (const key of OVER_QR_BUDGET)
+    expect(keys, `${key} is listed but no bean has it — remove it`).toContain(
+      key,
+    );
   for (const b of beans) {
     const length = `https://coffeejson.org/r/?d=${b.payload}`.length;
     if (OVER_QR_BUDGET.has(b.key)) {

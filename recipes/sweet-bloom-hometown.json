@@ -1,0 +1,60 @@
+{
+  "coffeejson": "1.2",
+  "beans": [
+    {
+      "name": "Hometown",
+      "roaster": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "url": "https://sweetbloomcoffee.com/products/hometown-blend",
+      "origin": { "type": "blend" },
+      "process": ["washed", "natural"],
+      "form": "bean",
+      "roaster_notes": ["cocoa nibs", "praline", "blackberry"],
+      "description": "One reason you'll never find Sweet Bloom offering many blends is because we are hyper focused on keeping our coffees fresh and seasonal. Blends offered year round inevitably lead to individual components growing tired and showing signs of age - which means less tasty coffee.\n\nSo how does Hometown, our user friendly espresso blend, stay fresh throughout the year? Part of the answer has to do with the fact that we use coffees from Colombia as the base of our blend (at ~50%). The wonderful thing about Colombia is that there are two harvests per year, which means we can continually rotate fresh harvests into the blend. For years now we've been rotating lots from the Los Naranjos and Timanco groups in Huila, Colombia. We are proud of the fact that these two groups can count on us consistently buying their coffee, year after year.\n\nThe other components we add to Hometown are usually from Ethiopia - a washed selection at 30-35%, and a natural selection at 15-20%. Although there is only one harvest from Ethiopia, we do not know of a country whose coffee stays fresh as green coffee longer.",
+      "lang": "en"
+    }
+  ],
+  "recipes": [
+    {
+      "title": "Sweet Bloom Hometown Origami Air",
+      "method": "pour_over",
+      "recommended": true,
+      "brewer": { "id": "origami", "variant": "AIR" },
+      "coffee": { "value": 18, "unit": "gram" },
+      "water": { "value": 305, "unit": "gram" },
+      "ratio": 17,
+      "grind": { "microns_approx": 900 },
+      "finish_s": 140,
+      "notes": "The page prints T.D.S. 1.28%.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/hometown-blend"
+    },
+    {
+      "title": "Sweet Bloom Hometown Espresso",
+      "method": "espresso",
+      "basis": "yield",
+      "recommended": true,
+      "coffee": { "value": 18, "unit": "gram" },
+      "yield": { "min": 36, "max": 38, "unit": "gram" },
+      "notes": "The page prints the brew time as 26-29 sec.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/hometown-blend"
+    },
+    {
+      "title": "Sweet Bloom Hometown Chemex",
+      "method": "pour_over",
+      "recommended": true,
+      "brewer": { "id": "chemex" },
+      "coffee": { "value": 41, "unit": "gram" },
+      "water": { "value": 700, "unit": "gram" },
+      "ratio": 17,
+      "grind": { "microns_approx": 1300 },
+      "finish_s": 270,
+      "notes": "The page prints T.D.S. 1.30%.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/hometown-blend"
+    }
+  ]
+}

@@ -3,66 +3,26 @@
 Changes to `@coffeejson/core`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
-## [Unreleased]
-
-### Added
-
-- The gear labels and the shipped authoring schema carry
-  `technivorm-moccamaster` and 23 grinders, which the gear registry now lists.
-- They also carry 26 more grinders.
-- They also carry 18 manual brewers.
-- They also carry 26 espresso machines, one of them a capsule brewer.
-- They also carry 18 automatic filter brewers, three stovetop brewers and two baskets.
-- They also carry ten scales and nine kettles.
-- `sage-barista-pro` resolves to the label of `breville-barista-pro`.
-- They also carry 43 more grinders, and `sage-smart-grinder-pro` resolves to
-  the label of `breville-smart-grinder-pro`.
-- They also carry `timemore-chestnut-c2s`. `hario-v60-switch` resolves to the
-  label of `hario-switch`.
+## [1.3.0] — 2026-12-01
 
 ### Changed
 
-- **Six gear labels follow the name the maker prints**, under a new id and
-  under the published id it replaces: `lelit-marax`, `mahlkonig-e80s`,
-  `slayer-espresso-single-group`, `timemore-crystal-eye-b75`,
-  `timemore-chestnut-c3` and `wafo-soe-spirit`.
-- **`toddy` and `wafo-basket` resolve to no label.** Each is an unknown id now,
-  so `gearLabel` falls back as it does for any other. The shipped authoring
-  schema no longer lists either.
-- **The schema the package ships rejects a recipe `title` of whitespace
-  alone**, on the recipe and on a localization, following the format's
-  Unreleased correction. A document that validated with `"title": "   "` no
-  longer does.
-- **`normalize` reads an absent `basis` as `water`, and never reads the
-  basis from `method`.** A recipe stating only `coffee` and `yield` came
-  back with `isEspresso: true`, and a recipe stating no quantity at all took
-  its basis from `method: "espresso"`. The Vocabularies chapter says an
-  absent `basis` is `water` and `method` is descriptive only. Now only an
-  unrecognized `basis` is derived from the quantities present, and a recipe
-  with none of them to go on reads as water-basis. A yield-basis recipe
-  states `basis: "yield"`, as the schema already requires.
+- The shipped schema rejects a recipe `title` of whitespace alone, on a recipe
+  and on a localization, following format 1.2's correction.
+- `FORMAT_VERSION` is `"1.2"`.
+- `normalize` reads an absent `basis` as `water`, and never takes the basis
+  from `method`. A recipe that states only `coffee` and `yield` is no longer
+  espresso. A yield-basis recipe states `basis: "yield"`.
+- `gearLabel` and the shipped authoring schema follow the format 1.2 gear
+  registry: its new entries and aliases, its six renamed ids, and its removal
+  of `toddy` and `wafo-basket`.
 
 ### Fixed
 
-- **A share-link payload with ASCII whitespace in it now decodes.** The
-  decoder re-padded the payload before the whitespace came out, so a line
-  break or a space usually left it padded to the wrong length and it was
-  reported as `malformed_base64`. Transport § Encoding now says a consumer
-  ignores ASCII whitespace, and the decoder removes it first. The standard
-  Base64 alphabet was already accepted.
-- **A payload with more `=` padding than it needs now decodes.** The
-  decoder re-padded on top of the padding already there, so a payload of a
-  whole number of quanta followed by `=` was `malformed_base64`. Trailing
-  `=` is now removed before the payload is re-padded.
-
-- **A measurement in a unit outside the Units vocabulary now reads as
-  absent.** `normalize` kept any `unit` string, so `{ "value": 250, "unit":
-  "g" }` came back as a measurement only the formatters blanked, and a
-  caller reading `water` or a step's `toWater` received a unit the format
-  does not define. The recipe chapter says a consumer MUST treat such a
-  measurement as absent, and `normalize` now returns `null` for it, as it
-  does for a measurement with no magnitude. A recipe card shows no target
-  for such a step instead of an empty placeholder.
+- `normalize` returns `null` for a measurement in a unit outside the Units
+  vocabulary, as for one with no magnitude.
+- A share-link payload with ASCII whitespace or extra `=` padding decodes.
+  It was `malformed_base64`.
 
 ## [1.2.0] — 2026-10-13
 

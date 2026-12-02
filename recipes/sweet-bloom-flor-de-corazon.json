@@ -1,0 +1,49 @@
+{
+  "coffeejson": "1.2",
+  "beans": [
+    {
+      "name": "Flor de Corazón",
+      "roaster": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "url": "https://sweetbloomcoffee.com/products/flor-de-corazon-2026",
+      "origin": {
+        "items": [
+          { "country": "MX", "region": "Oaxaca", "altitude": { "min": 1700, "max": 1900, "unit": "meter" } }
+        ]
+      },
+      "process": ["washed"],
+      "form": "bean",
+      "roaster_notes": ["plum", "pear", "honey"],
+      "description": "Flor de Corazón is named after a type of magnolia flower that grows endemically in the area of San Mateo Yoloxochitlán. The beauty and importance of this flower makes it a fitting name for a group that produces some of the best coffee Mexico has to offer!\n\nFresh off the grind the aromatics are sweet and hint towards ripe dark fruit. In the cup we are tasting everything from plum to pear, all wrapped up in a honey-like sweetness. One of our top lots this year from Mexico for sure - don't miss out!",
+      "lang": "en"
+    }
+  ],
+  "recipes": [
+    {
+      "title": "Sweet Bloom Flor de Corazón Origami Air",
+      "method": "pour_over",
+      "recommended": true,
+      "brewer": { "id": "origami", "variant": "AIR" },
+      "coffee": { "value": 18.5, "unit": "gram" },
+      "water": { "value": 305, "unit": "gram" },
+      "ratio": 16.5,
+      "grind": { "microns_approx": 1000 },
+      "finish_s": 145,
+      "notes": "The page prints T.D.S 1.27% and EXT 18.0%.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/flor-de-corazon-2026"
+    },
+    {
+      "title": "Sweet Bloom Flor de Corazón Espresso",
+      "method": "espresso",
+      "basis": "yield",
+      "recommended": true,
+      "coffee": { "value": 18.5, "unit": "gram" },
+      "yield": { "value": 36, "unit": "gram" },
+      "notes": "The page prints the brew time as 26-28s.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/flor-de-corazon-2026"
+    }
+  ]
+}

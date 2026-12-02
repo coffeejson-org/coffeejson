@@ -1,6 +1,5 @@
 # CoffeeJSON
 
-The open interchange format for coffee recipes and bean identity.
 Canonical home: **coffeejson.org**
 
 Read `CONTRIBUTING.md` first — the ground rules, the bar a new field clears, the
@@ -8,34 +7,15 @@ registry rules, and the checks. This file adds only what that one does not say.
 
 ## Layout
 
-- `docs/spec/` — the prose specification. **Authoritative.** Where the schema
-  disagrees with it, the schema is the bug.
-- `docs/schema/` — two variants of the JSON Schema. The runtime schema is
-  deliberately permissive and ignores members it does not recognize; the
-  authoring schema closes every object, so a typo fails loudly instead of
-  vanishing. Generators validate against **authoring**.
-- `fixtures/` — the conformance corpus, valid and invalid. `recipes/` — real
-  recipes transcribed from published sources, each naming its own.
-- `registries/` — curated data (gear, varietals, implementations, …), not spec.
-  An entry bumps no version.
-- `packages/core`, `packages/react` — the reference SDKs.
-- `apps/site` — coffeejson.org, a Vite multi-page site on GitHub Pages.
-- `plugins/` — the agent skills, shipped as a plugin. `plugins/AGENTS.md` is their guide.
+- `docs/schema/`: Generators validate against **authoring**.
+- Before you edit `plugins/`, read `plugins/AGENTS.md`.
 
 ## Toolchain
 
-Node 26 is pinned in `.node-version`; pnpm is pinned by `packageManager` in
-`package.json` and switches itself to that version. Biome formats and lints, and
-CI fails on a diff.
+pnpm switches itself to the version `packageManager` in `package.json` pins.
 
-    pnpm install
-    pnpm check     # format and lint, writing fixes
-    pnpm test      # schema, fixtures, corpus, doc examples, parity, doc links,
-                   # registries, scan vectors, agent skills
-    pnpm test:all  # the above plus every workspace suite
-
-`RELEASING.md` says how to cut a package release: versions, changelogs,
-publish order and tags.
+`RELEASING.md` says how to release the packages and the format: versions,
+changelogs, publish order and tags.
 
 ## Generated files — derived, not written
 
@@ -44,26 +24,22 @@ publish order and tags.
 `node tools/gen-authoring-schema.mjs`. Both are committed, and `pnpm test` fails
 on drift between them.
 
-`pnpm --filter coffeejson-site gen` writes, and `.gitignore` excludes,
-`apps/site/public/{sitemap.xml,llms.txt,llms-full.txt,agents.md,docs/,registries/,schema/,demo/}`,
+`pnpm --filter coffeejson-site gen` writes these ignored paths:
+`apps/site/public/{sitemap.xml,llms.txt,llms-full.txt,agents.md,docs/,registries/,schema/,spec/,demo/}`,
 `apps/site/{recipes,beans}/*/`, `apps/site/docs/`, and `packages/core/schema/`.
-Editing one of those is work the next build discards.
+The next build discards an edit to one of them.
 
 **A new document under `docs/` is unserved until it is registered** in
 `apps/site/tools/gen.mjs` (`SPEC_DOCS` / `GUIDE_DOCS`). Pages publishes
-`apps/site/dist`, so the repository's `docs/` is not reachable at the canonical
-host without that copy. Registered, it is served twice: as markdown at its own
-path, and as a page at that path without `.md`.
+`apps/site/dist`, not the repository's `docs/`. Registered, it is served twice:
+as markdown at its own path, and as a page at that path without `.md`.
 
 ## Adding a site page
 
 Four places, or it does not build: the shell at `apps/site/<name>/index.html`,
 the body at `apps/site/src/pages/<name>.ts`, an entry in `tools/prerender.ts`,
 and an input in `vite.config.ts`. Add the path to `INDEXABLE_PATHS` in
-`tools/gen.mjs` as well — that one array feeds both the sitemap and the check
-that robots.txt never blocks a URL the sitemap advertises. Also add the page's
-source files to `PAGE_SOURCES`. The sitemap `<lastmod>` comes from their git
-history.
+`tools/gen.mjs` as well. Also add the page's source files to `PAGE_SOURCES`.
 
 Three more lists are hardcoded, and a page missing from them ships with **no
 test failing** — so add the page to all three: `PAGES` in

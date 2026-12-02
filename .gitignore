@@ -28,6 +28,7 @@ apps/site/public/llms-full.txt
 apps/site/public/agents.md
 apps/site/public/docs/
 apps/site/public/registries/
+apps/site/public/spec/
 
 # apps/site corpus pages (one per document, written by `pnpm gen`;
 # the hand-written apps/site/recipes/index.html stays tracked)

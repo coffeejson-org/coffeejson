@@ -1,0 +1,25 @@
+{
+  "coffeejson": "1.2",
+  "beans": [
+    {
+      "name": "Augusto Castillo",
+      "roaster": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "url": "https://sweetbloomcoffee.com/products/augusto-castillo-26",
+      "origin": {
+        "items": [
+          {
+            "country": "GT",
+            "region": "Huehuetenango",
+            "producers": [{ "name": "Augusto Castillo", "role": "producer", "type": "person" }],
+            "altitude": { "value": 1800, "unit": "meter" }
+          }
+        ]
+      },
+      "process": ["washed"],
+      "form": "bean",
+      "roaster_notes": ["caramel", "mandarin", "nougat"],
+      "description": "We are happy once again to share a new crop lot from Augusto and his farm Colomba. We've known Augusto since 2018 and are honored to be able to share selections from him year after year.\n\nIf you've tried his coffee before you know there is always a deep sweetness that resonates from hot to cold. This year, expect loads of caramel, a lively mandarin-like acidity and a nougat finish. Need a sweet balanced coffee to brew pot after pot for family and friends this holiday season. Augusto is a great option!",
+      "lang": "en"
+    }
+  ]
+}

@@ -73,10 +73,9 @@ export const implementationsBody = (): string => `
   ${siteHeader("/implementations/")}
 
   <h1>How to implement CoffeeJSON</h1>
-  <p>Two functions: JSON in, your recipe type out, and back again. Required: a
-  title, a dose, and either the water or the ratio. A reader ignores the rest.</p>
-  <p>The <a href="${GUIDE}">integration guide</a> is the
-  checklist. This page is what you lean on while you work it.</p>
+  <p>Two functions: JSON in, your recipe type out, and back again. A recipe
+  requires a title, a dose, and the water, the ratio or the yield. Readers ignore the rest.</p>
+  <p>The <a href="${GUIDE}">integration guide</a> is the checklist.</p>
 
   <h2>Reference SDKs</h2>
   <table class="impl">
@@ -113,17 +112,16 @@ pip install coffeejson</code></pre>
   <a href="https://github.com/coffeejson-org/coffeejson/blob/main/fixtures/transport/scan-vectors.json" rel="noopener">scan vectors</a>
   — each a URL exactly as a scanner hands it over, with the document it must
   yield or the reason to refuse it.</p>
-  <p>The SDKs run them; so can yours. Rejection names come from the corpus, so
-  two implementations describe the same failure the same way. Document shapes
-  get the same treatment: a
-  <a href="https://github.com/coffeejson-org/coffeejson/tree/main/fixtures" rel="noopener">fixture corpus</a>,
-  each invalid document naming the rule it breaks.</p>
+  <p>The SDKs run them, and so can yours. Rejection names come from the corpus, so
+  every implementation names a failure alike. Each invalid document in the
+  <a href="https://github.com/coffeejson-org/coffeejson/tree/main/fixtures" rel="noopener">fixture corpus</a>
+  names the rule it breaks.</p>
 
   ${conformanceFigure()}
 
   <h2>When you have shipped it</h2>
-  <p>An implementation is anything that reads or writes CoffeeJSON — an app, a
-  service, a library, a machine. The two roles are independent.</p>
+  <p>An implementation reads or writes CoffeeJSON: an app, a service, a library or
+  a machine. The two roles are independent.</p>
   <p>Open a pull request adding yours to
   <a href="/registries/implementations.json"><code>registries/implementations.json</code></a>
   and it appears on <a href="/showcase/">the showcase</a>. No approval step,

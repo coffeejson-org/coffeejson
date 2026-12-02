@@ -1,5 +1,5 @@
 {
-  "coffeejson": "1.1",
+  "coffeejson": "1.2",
   "beans": [
     {
       "name": "Sermon",
@@ -45,6 +45,19 @@
       "water": { "value": 500, "unit": "gram" },
       "grind": { "size": "coarse" },
       "finish_s": 300,
+      "lang": "en",
+      "author": { "name": "Verve Coffee", "url": "https://www.vervecoffee.com", "type": "organization" },
+      "based_on": "https://www.vervecoffee.com/products/sermon"
+    },
+    {
+      "title": "Verve Sermon Espresso",
+      "method": "espresso",
+      "basis": "yield",
+      "recommended": true,
+      "coffee": { "min": 19.7, "max": 20, "unit": "gram" },
+      "yield": { "min": 28, "max": 32, "unit": "gram" },
+      "grind": { "size": "fine" },
+      "notes": "The page prints the time as 23-26 sec. and the ratio as N/A.",
       "lang": "en",
       "author": { "name": "Verve Coffee", "url": "https://www.vervecoffee.com", "type": "organization" },
       "based_on": "https://www.vervecoffee.com/products/sermon"

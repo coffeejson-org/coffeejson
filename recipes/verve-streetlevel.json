@@ -1,5 +1,5 @@
 {
-  "coffeejson": "1.1",
+  "coffeejson": "1.2",
   "beans": [
     {
       "name": "Streetlevel",
@@ -45,6 +45,19 @@
       "water": { "value": 500, "unit": "gram" },
       "grind": { "size": "medium" },
       "finish_s": 300,
+      "lang": "en",
+      "author": { "name": "Verve Coffee", "url": "https://www.vervecoffee.com", "type": "organization" },
+      "based_on": "https://www.vervecoffee.com/products/streetlevel"
+    },
+    {
+      "title": "Verve Streetlevel Espresso",
+      "method": "espresso",
+      "basis": "yield",
+      "recommended": true,
+      "coffee": { "min": 19.5, "max": 20.1, "unit": "gram" },
+      "yield": { "min": 27, "max": 32, "unit": "gram" },
+      "grind": { "size": "fine" },
+      "notes": "The page prints the time as 23-26 sec. and the ratio as N/A.",
       "lang": "en",
       "author": { "name": "Verve Coffee", "url": "https://www.vervecoffee.com", "type": "organization" },
       "based_on": "https://www.vervecoffee.com/products/streetlevel"

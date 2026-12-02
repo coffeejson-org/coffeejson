@@ -1,5 +1,5 @@
 {
-  "coffeejson": "1.1",
+  "coffeejson": "1.2",
   "beans": [
     {
       "name": "Buena Vista Dark Roast",
@@ -44,6 +44,19 @@
       "ratio": 15,
       "grind": { "size": "medium" },
       "finish_s": 270,
+      "lang": "en",
+      "author": { "name": "Verve Coffee", "url": "https://www.vervecoffee.com", "type": "organization" },
+      "based_on": "https://www.vervecoffee.com/products/buena-vista-dark-roast"
+    },
+    {
+      "title": "Verve Buena Vista Dark Roast Espresso",
+      "method": "espresso",
+      "basis": "yield",
+      "recommended": true,
+      "coffee": { "min": 18.7, "max": 19, "unit": "gram" },
+      "yield": { "min": 33, "max": 36, "unit": "gram" },
+      "grind": { "size": "fine" },
+      "notes": "The page prints the time as 23-27 sec. and the ratio as N/A.",
       "lang": "en",
       "author": { "name": "Verve Coffee", "url": "https://www.vervecoffee.com", "type": "organization" },
       "based_on": "https://www.vervecoffee.com/products/buena-vista-dark-roast"

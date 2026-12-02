@@ -12,191 +12,77 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Added
-
-- **[Transport § Printed on a bag](docs/transport.md#printed-on-a-bag)** — how
-  a producer chooses what a code printed on a coffee bag carries. A bag
-  document holds one coffee, and a recipe is optional. The code carries what
-  the label does not, so `description` and `roaster_notes` stay out of it. A
-  producer states `roast_date` only on a code printed for one batch, and
-  prints the self-contained, compressed form. This is guidance for producers
-  under the existing QR binding. No rule about documents changed, and every
-  reader that reads a share link already reads a bag.
-- Two scan vectors, `bag-bean-only` and `bag-recommended`, pin a bag with no
-  recipe and a bag with a recommended one.
-- **`scale` and `kettle` are [gear registry](docs/spec/06-vocabularies.md#gear-registry)
-  roles**, with ten scales and nine kettles. No recipe member takes either, so
-  a document has nowhere to state one. Registry data: nothing bumps.
-- **161 more gear entries in the existing roles, and 73 more varietals.** The
-  gear is 93 grinders, 66 brewers and two baskets, the first `drip` and
-  `capsule` brewers among them. Nine varietals already listed gain 11 aliases.
-  [Vocabularies](docs/spec/06-vocabularies.md#gear-registry) no longer says
-  `capsule` carries no entry, and lists five more `species` epithets.
-- 66 of the new entries are on a list that a contributor sent:
-  `1zpresso-diamond-a`, `1zpresso-j-max`, `1zpresso-j-ultra`,
-  `1zpresso-jx-pro`, `1zpresso-k-max`, `1zpresso-k-plus`, `1zpresso-q-air`,
-  `1zpresso-x-pro`, `1zpresso-x-ultra`, `baratza-forte-ap`,
-  `baratza-forte-bg`, `baratza-sette-30`, `baratza-vario-plus`,
-  `breville-barista-express-impress`, `breville-dose-control-pro`,
-  `breville-smart-grinder-pro`, `ceado-e37s`, `ceado-e5p`, `comandante-c60`,
-  `comandante-x25`, `cuisinart-dbm-8`, `delonghi-dedica-kg521`,
-  `delonghi-kg79`, `df64v`, `df83`, `eureka-drogheria`, `eureka-mignon-crono`,
-  `eureka-mignon-libra`, `eureka-mignon-silenzio`, `eureka-mignon-xl`,
-  `fiorenzato-allground-classic`, `hario-mini-slim-plus`, `hario-skerton-pro`,
-  `javapresse-manual`, `kafatek-monolith-conical`,
-  `kafatek-monolith-flat-max`, `kingrinder-k0`, `kingrinder-k2`,
-  `kingrinder-k4`, `kingrinder-k6`, `kingrinder-p0`, `kingrinder-p2`,
-  `mahlkonig-e65s`, `mahlkonig-guatemala`, `mahlkonig-x54`, `mazzer-mini`,
-  `mazzer-zm`, `option-o-lagom-casa`, `option-o-lagom-p100`,
-  `oxo-conical-burr`, `porlex-mini`, `porlex-tall`, `rancilio-rocky`,
-  `timemore-bricks-01s`, `timemore-chestnut-c5`, `timemore-chestnut-nano`,
-  `timemore-chestnut-s3`, `timemore-chestnut-s5-pro`,
-  `timemore-chestnut-slim`, `timemore-chestnut-x`, `timemore-millab-m01`,
-  `timemore-sculptor-064`, `timemore-sculptor-064s`, `varia-vs6`,
-  `wilfa-aroma` and `wilfa-uniform`.
-
-### Changed
-
-- **[Versioning § What you can rely on today](docs/spec/07-versioning.md#what-you-can-rely-on-today)
-  names `coffeejson-python`** among the reference implementations, versioned on
-  its own. Transport and the integration guide name it too. Wording only.
-- **[Vocabularies § Gear registry](docs/spec/06-vocabularies.md#gear-registry)
-  says the roles it names are the whole set.** A new one changes that section
-  and the registry check together, not the registry alone.
-- **Six published gear ids give way to ids that follow the name the maker
-  prints**, and each old id is an alias of its entry: `lelit-marax`
-  (`lelit-mara-x`), `mahlkonig-e80s` (`mahlkonig-e80`),
-  `slayer-espresso-single-group` (`slayer-single-group`),
-  `timemore-crystal-eye-b75` (`timemore-b75`), `timemore-chestnut-c3`
-  (`timemore-c3`) and `wafo-soe-spirit` (`wafo-spirit`). Labels and models
-  follow. A document that states an old id still names the same product.
-- **`hario-switch` gains the alias `hario-v60-switch`**, and the model of
-  `eureka-mignon-specialita` is `Mignon Specialità`, as its label already was.
-- **[Versioning § Registry governance](docs/spec/07-versioning.md#registry-governance)
-  says what happens to a published alias that names more than one product.** It
-  is removed, it does not move to another entry, and a consumer treats it as
-  an unknown id. [Vocabularies](docs/spec/06-vocabularies.md#gear-registry)
-  says so too.
-- **[Versioning § How the format changes](docs/spec/07-versioning.md#how-the-format-changes)
-  replaces § Evolving 1.x in place.** A minor adds, a minor may correct, and a
-  break waits for a major. The advice to record the minor a document was read
-  under is gone, because a minor no longer relocates a field.
-- **The [import checklist](docs/integration-guide.md#consuming--the-import-checklist)
-  says when `empty_document` applies.** It is for a document whose `beans`
-  and `recipes` are both empty. A valid document carrying only what a
-  consumer does not read is not empty, and the consumer reports that in a
-  message of its own. The error vocabulary is unchanged.
-- **The [import checklist](docs/integration-guide.md#consuming--the-import-checklist)
-  says how to use a grind `size`.** A user's own calibration of their grinder
-  stays in the app, and the app shows it beside the sender's grind. Guidance
-  only; no rule about documents changed.
-- **[Recipe § Water quantity](docs/spec/03-recipe.md#water-quantity) says
-  what a gram-only consumer does with a schedule in milliliters.** The
-  section let a consumer convert by its own model and forbade presenting the
-  result as the author's figure, but did not say what compliance looks like.
-  A consumer whose timer runs on a scale may convert, and shows each
-  converted value as converted. The import checklist says the same.
-  Guidance only; no rule about documents changed.
-- **[Transport § Encoding](docs/transport.md#encoding): a consumer reads
-  either Base64 alphabet and ignores ASCII whitespace in a payload.** The
-  rule said a payload outside the base64url alphabet was malformed, while
-  the reference TypeScript package accepted the standard alphabet. A link
-  that passes through a mail client, a chat app or text recognition comes
-  back wrapped or re-encoded, and a lenient reader loses nothing by reading
-  it. Any other character is still `malformed_base64`. Producers still emit
-  base64url without padding. Four scan vectors pin it:
-  `standard-alphabet`, `whitespace-in-payload`, `over-padded`, and
-  `stray-character`, which keeps a decoder that skips every unknown
-  character from passing.
+## [1.2] — 2026-12-01
 
 ### Corrected
 
-- **A recipe `title` of whitespace alone is invalid.** The
-  [recipe fields](docs/spec/03-recipe.md#fields) said a title is never
-  empty, and the schema's `minLength: 1` let `"   "` through, so a producer
-  passing the schema could publish a recipe with no visible name, and readers
-  split on whether to accept it. The schema now requires a character that is
-  not whitespace (`"pattern": "\\S"`) on `title` and on a localization's
-  `title`, which displays in its place. A reader treats an old document with
-  such a title as any invalid document. A lenient reader may instead skip that
-  recipe or show a placeholder, or for a blank localized title show the
-  recipe's own. Fixtures `title-blank` and `localizations-title-blank` pin the
-  rule.
+- A recipe `title`, and a localization's `title`, must hold a character that
+  is not whitespace ([Recipe § Fields](docs/spec/03-recipe.md#fields)). A
+  reader treats an old document with a blank title as invalid. A lenient
+  reader can instead skip that recipe or show a placeholder, and for a blank
+  localized title show the recipe's own. Fixtures: `title-blank` and
+  `localizations-title-blank`.
 
 ### Removed
 
-- **`toddy` and `wafo-basket` are no longer gear aliases.** `toddy` was an
-  alias of `toddy-cold-brew-system`, and the bare name is the company, which
-  prefixes its other brewers. `wafo-basket` was an alias of the entry that is
-  now `wafo-soe-spirit`, and the maker uses the phrase for its whole range.
-  Each now matches no entry, so a consumer treats it as an unknown id. No
-  document in the corpus uses either, and nothing bumps.
-- **`BM139` is no longer an alias of `Batian`** in the
-  [varietal registry](docs/spec/06-vocabularies.md#varietal-registry). The
-  alias was wrong:
-  [World Coffee Research](https://varieties.worldcoffeeresearch.org/varieties/bourbon-mayaguez-139)
-  gives `BM139` as the short name of Bourbon Mayaguez 139, a different
-  variety, and its
-  [Batian page](https://varieties.worldcoffeeresearch.org/varieties/batian)
-  does not use the code. The registry now maps `BM139` to no name, so a
-  consumer passes it through unchanged, and one that holds a copy of the alias
-  map drops the pair. No document changes, and nothing bumps. The two spec
-  passages that showed the code no longer do.
+- The gear aliases `toddy` and `wafo-basket`. A consumer treats each as an
+  unknown id.
+- The varietal alias `BM139`, which names Bourbon Mayaguez 139, not `Batian`.
+  A consumer passes it through unchanged.
+- Five corpus documents whose source page is gone:
+  `onibus-honduras-edgardo-tinoco`, `onibus-kenya-gatomboya`,
+  `saza-natsu-no-zeitaku`, `saza-kenya-natural` and
+  `dak-orange-county-costa-rica`.
+
+### Changed
+
+- `https://coffeejson.org/schema/1.0` and
+  `https://coffeejson.org/schema/authoring/1.0` serve the newest release, and
+  change only at a release.
+- A consumer reads either Base64 alphabet and ignores ASCII whitespace in a
+  share-link payload ([Transport § Encoding](docs/transport.md#encoding)).
+  Producers still emit base64url without padding.
+- Six gear ids follow the maker's name, and each old id is an alias of its
+  entry: `lelit-marax` (was `lelit-mara-x`), `mahlkonig-e80s`
+  (`mahlkonig-e80`), `slayer-espresso-single-group` (`slayer-single-group`),
+  `timemore-crystal-eye-b75` (`timemore-b75`), `timemore-chestnut-c3`
+  (`timemore-c3`) and `wafo-soe-spirit` (`wafo-spirit`).
+- An alias that names more than one product is removed, and a consumer treats
+  it as an unknown id
+  ([Registry governance](docs/spec/07-versioning.md#registry-governance)).
+- A minor adds or corrects, and a break waits for a major
+  ([How the format changes](docs/spec/07-versioning.md#how-the-format-changes)).
+  Versioning no longer asks a consumer to record the minor it read a
+  document under.
+- `empty_document` is for a document whose `beans` and `recipes` are both
+  empty ([import checklist](docs/integration-guide.md#consuming--the-import-checklist)).
+- A gram-only consumer can convert a schedule in milliliters, and shows each
+  converted value as converted
+  ([Recipe § Water quantity](docs/spec/03-recipe.md#water-quantity)).
+
+### Added
+
+- Each release from 1.2.0 on is frozen under its full version, as in
+  `https://coffeejson.org/spec/1.2.0/schema.json`
+  ([Released versions](docs/spec/07-versioning.md#released-versions)).
+- [Transport § Printed on a bag](docs/transport.md#printed-on-a-bag) says what
+  a code printed on a coffee bag carries. No rule changed.
+- The gear registry adds the `scale` and `kettle` roles and 180 entries. The
+  varietal registry adds 73 varietals and 11 aliases.
 
 ### Fixed
 
-- **`fellow-espresso-series-1` is a brewer, not a brewer and a grinder.** Its
-  maker sells the grinder separately. `recipes/onyx-monarch-fellow-series-1.json`
-  named it as the grinder too. The profile it transcribes gives a grind
-  recommendation of `#2` and names no grinder, so the recipe keeps `setting`
-  and drops `grinder`.
-- **[Versioning § What you can rely on today](docs/spec/07-versioning.md#what-you-can-rely-on-today)
-  named one version for all three reference packages**, and it had gone stale:
-  `@coffeejson/core` and `@coffeejson/react` release together on one number and
-  `coffeejson-swift` on its own. The row now says so instead of carrying a
-  number that the next package release would make false. Wording only.
-- **[Measurement object](docs/spec/03-recipe.md#measurement-object)'s `unit`
-  row named brew `water` as the only member that takes `milliliter`.** A
-  step's `to_water` takes it too, as Water quantity, Units and the schema
-  already said. The row now names both, and the harness checks it against
-  every member the schema lets state a volume. Wording only.
-- **`fixtures/valid/water-by-volume.json` had no steps**, though its row in
-  the fixture index says it carries per-pour targets in the same unit as its
-  water. It now states three pours as cumulative `to_water` in `milliliter`,
-  so a reader that drops a volume-stated pour schedule fails the corpus.
-- **The [vocabulary index](docs/spec/06-vocabularies.md#index) left out
-  members that use Units and the gear registry**: an addition's `amount` and
-  `temperature`, a tasting's `measured.yield`, and `recipe.basket`. Each row
-  now names every member by its full path, and the harness derives the list
-  from the schema. In the schema, `basis` says a water-basis recipe requires
-  `water` or `ratio`, as the recipe's own rule does, and the gear object names
-  baskets beside brewers and grinders. Wording only.
-- **[Transport § HTTP](docs/transport.md#http) said both reference
-  SDKs expose the envelope check on its own.** Only `@coffeejson/core` does,
-  as `checkEnvelope(value)`; the sentence now names that package alone.
-  Wording only.
-- **[Versioning § The published schema](docs/spec/07-versioning.md#the-published-schema)
-  listed three rules for the authoring schema**, and it has four. It also
-  rejects `brand` and `model` on gear whose `id` the registry carries, the
-  rule 1.1 added; the paragraph now names it. Wording only.
-- **The spec's example documents declared `"coffeejson": "1.0"`** while the
-  format is 1.1, so an exporter copied from them announced the older minor.
-  Every example in the specification and the README now declares `"1.1"`, and
-  the harness checks that each one declares the current version. The fixtures
-  keep `"1.0"` where they test a 1.0 document. Examples only.
-- **The [export checklist](docs/integration-guide.md#producing--the-export-checklist)
-  said nothing about gear.** Its first step now says to emit `id: "custom"`
-  with a `label` for gear the registry does not carry, rather than a slug of
-  the producer's own, and to omit `brand` and `model` beside a registered
-  slug. Its second step names the authoring schema's gear rule beside the
-  others. Wording only.
-- **[Envelope § `coffeejson`](docs/spec/02-envelope.md#coffeejson) never
-  said what a consumer reports for a marker outside MAJOR.MINOR.** The scan
-  vectors `bare-major`, `leading-zero-major` and `patch-component` already
-  expect `unsupported_version` for `"1"`, `"01.0"` and `"1.0.0"`, and the
-  schema's pattern refuses all three. The section and the guide's error table
-  now say so, and the import checklist tells an importer that reads only files
-  to run the version vectors too. Wording only.
+- A consumer MUST accept a newer minor of the same major. Envelope said SHOULD.
+- A marker outside MAJOR.MINOR, such as `"1"` or `"1.0.0"`, is
+  `unsupported_version` ([Envelope § `coffeejson`](docs/spec/02-envelope.md#coffeejson)).
+- A decompressed payload of exactly 8192 bytes is accepted, and a larger one
+  is refused ([Transport § Encoding](docs/transport.md#encoding)).
+- A pour is the difference from the nearest earlier step that carries
+  `to_water`, or from zero
+  ([Recipe § Cumulative water](docs/spec/03-recipe.md#cumulative-water)).
+- The smallest valid document is one empty bean
+  ([Envelope § Minimal valid document](docs/spec/02-envelope.md#minimal-valid-document)).
+- `fellow-espresso-series-1` is a brewer, not a grinder.
 
 ## [1.1] — 2026-09-11
 

@@ -1,10 +1,10 @@
 {
-  "coffeejson": "1.1",
+  "coffeejson": "1.2",
   "beans": [
     {
       "name": "Juice Box - Colombia",
       "roaster": { "name": "Dak Coffee Roasters", "url": "https://www.dakcoffeeroasters.com", "type": "organization" },
-      "url": "https://www.dakcoffeeroasters.com/shop/coffee/juice-box?roast=espresso",
+      "url": "https://www.dakcoffeeroasters.com/product/juice-box/",
       "origin": {
         "type": "single",
         "items": [

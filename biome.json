@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!apps/site/public"]
+    "includes": ["**", "!apps/site/public", "!spec"]
   },
   "formatter": {
     "indentStyle": "space",

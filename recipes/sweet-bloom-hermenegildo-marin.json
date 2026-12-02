@@ -1,0 +1,26 @@
+{
+  "coffeejson": "1.2",
+  "beans": [
+    {
+      "name": "Hermenegildo Marin",
+      "roaster": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "url": "https://sweetbloomcoffee.com/products/hermenegildo-marin-26",
+      "origin": {
+        "items": [
+          {
+            "country": "MX",
+            "region": "Oaxaca",
+            "producers": [{ "name": "Hermengildo Marin", "role": "producer", "type": "person" }],
+            "altitude": { "value": 1712, "unit": "meter" }
+          }
+        ]
+      },
+      "process": ["washed"],
+      "varietals": ["Typica"],
+      "form": "bean",
+      "roaster_notes": ["red grape", "apple", "toffee"],
+      "description": "When we first tasted Hermenegildo's coffee back in 2023, we knew right then, that his coffee was special. Now four years later we are happy to share with you another beautiful lot from his farm Arboles de Guajes.\n\nFresh off the grind the aromatics are toffee sweet. A resonating sweetness continues into the cup and is joined by flavors of red grape and crisp apple. Wrap all this up in a silky mouthfeel and you have one sweet and satisfying cup of coffee. Comfort coffee at its best!",
+      "lang": "en"
+    }
+  ]
+}

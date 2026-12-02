@@ -1,0 +1,54 @@
+{
+  "coffeejson": "1.2",
+  "beans": [
+    {
+      "name": "Jorge Rojas",
+      "roaster": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "url": "https://sweetbloomcoffee.com/products/jorge-rojas-sidra-26",
+      "origin": {
+        "items": [
+          {
+            "country": "CO",
+            "region": "Tolima",
+            "producers": [{ "name": "Jorge Rojas", "role": "producer", "type": "person" }],
+            "altitude": { "value": 2050, "unit": "meter" }
+          }
+        ]
+      },
+      "process": ["washed"],
+      "varietals": ["Sidra"],
+      "form": "bean",
+      "roaster_notes": ["cherry", "assam", "blackberry", "sugarcane"],
+      "description": "Jorge Rojas is an award winning producer with accolades such as a 3rd place finish in Colombia's Cup of Excellence. We've offered a number of lots from Jorge now, but this is the first sidra variety we've shared. Sidra, first discovered in Ecuador and expected to be a mutation between typica and bourbon, has close genetic ties to Ethiopian landraces. In general, this variety is know for its floral, stone fruit, and silky tea-like elegance. This lot is all of that and more!\n\nFresh off the grind the aromatics are sweet with notes of cherry. In the cup we are tasting everything from blackberry to Assam tea, all wrapped up in a deep sugarcane sweetness. Special coffee from a special producer. Enjoy!",
+      "lang": "en"
+    }
+  ],
+  "recipes": [
+    {
+      "title": "Sweet Bloom Jorge Rojas Origami Air",
+      "method": "pour_over",
+      "recommended": true,
+      "brewer": { "id": "origami", "variant": "AIR" },
+      "coffee": { "value": 16.5, "unit": "gram" },
+      "water": { "value": 305, "unit": "gram" },
+      "grind": { "microns_approx": 900 },
+      "finish_s": 135,
+      "notes": "The page prints the ratio as 1:16.5, which 16.5 g of coffee to 305 g of water does not give. It prints T.D.S 1.29% and EXT 18.8%.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/jorge-rojas-sidra-26"
+    },
+    {
+      "title": "Sweet Bloom Jorge Rojas Espresso",
+      "method": "espresso",
+      "basis": "yield",
+      "recommended": true,
+      "coffee": { "value": 18.5, "unit": "gram" },
+      "yield": { "value": 36, "unit": "gram" },
+      "notes": "The page prints the brew time as 21-23s.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/jorge-rojas-sidra-26"
+    }
+  ]
+}

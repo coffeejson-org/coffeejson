@@ -96,12 +96,6 @@ export const ALLOWED = [
   },
   {
     file: "docs/schema/coffeejson-1.0.schema.json",
-    text: "validated against the v1.0-defined values",
-    reason:
-      "stale, and moves with the next release that changes the schema's bytes",
-  },
-  {
-    file: "docs/schema/coffeejson-1.0.schema.json",
     text: "validates major version 1 (1.0, 1.1, ...)",
     reason: "names the range the major line covers",
   },

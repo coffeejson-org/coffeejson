@@ -9,7 +9,6 @@ import { esc } from "../lib/text.mjs";
 // is a weaker claim than a roaster shipping one, and must not read stronger.
 
 const REPO = "https://github.com/coffeejson-org/coffeejson";
-const GUIDE = `${REPO}/blob/main/docs/integration-guide.md`;
 const TRANSPORT = `${REPO}/blob/main/docs/transport.md`;
 const ISSUES = `${REPO}/issues`;
 
@@ -158,8 +157,7 @@ export const showcaseBody = (): string => `
   ${siteHeader("/showcase/")}
 
   <h1>Where CoffeeJSON fits</h1>
-  <p class="lede">One document — a title, a dose, a pour schedule, the bean. Here is what
-  it does once you have it.</p>
+  <p class="lede">One document holds a title, a dose, a pour schedule and the bean.</p>
 
   <ul class="ledger ledger--drawn">${SURFACES.map(surfaceRow).join("")}</ul>
   <p class="muted">Four of these run on this site today. The bag is the one nobody has
@@ -172,19 +170,13 @@ export const showcaseBody = (): string => `
   <a href="/implementations/">Add yourself to the registry</a> — no approval step.</p>
 
   <h2 class="pull">Implementing it</h2>
-  <p>More implementations are the whole point, and there is help getting there:
-  <strong>ask, and the importer and exporter get written for you</strong> — tested, with
-  an example, yours under Apache-2.0 either way. Feedback counts as much as adoption:
-  tell us what the format gets wrong and it changes.</p>
+  <p>More implementations are the goal.
+  <strong>Ask, and we write the importer and exporter for you</strong>, tested and with
+  an example. The code is yours under Apache-2.0 either way. Tell us what the format
+  gets wrong and it changes.</p>
   <div class="row">
     <a class="btn" href="/implementations/">See how to implement it</a>
     <a class="btn btn--ghost" href="${ISSUES}" rel="noopener">Ask for an integration</a>
   </div>
-
-  <nav class="row" aria-label="Related">
-    <a href="/implementations/">How to implement</a>
-    <a href="${GUIDE}" rel="noopener">Integration guide</a>
-    <a href="/">What CoffeeJSON is</a>
-  </nav>
 
   ${siteFooter(LICENSE_SITE, PACKAGES)}`;

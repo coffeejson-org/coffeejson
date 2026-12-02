@@ -1,0 +1,72 @@
+{
+  "coffeejson": "1.2",
+  "recipes": [
+    {
+      "title": "Sweet Bloom Origami Air S",
+      "description": "We use the Origami Air S brewer in our cafes for a great consistent cup. Use this recipe to bring the Sweet Bloom Cafe to your home.",
+      "method": "pour_over",
+      "brewer": { "id": "origami", "variant": "Air S" },
+      "coffee": { "value": 18, "unit": "gram" },
+      "water": { "value": 305, "unit": "gram" },
+      "grind": { "size": "medium_coarse" },
+      "steps": [
+        { "kind": "prep", "instruction": "Rinse the Origami filter to eliminate any paper taste. With the Origami Air you can use either a flat bottom or a cone shaped filter. To rinse, use about 200-300g of hot water. After it has drained, pour out the rinse water." },
+        { "kind": "prep", "instruction": "Weigh out 18g* of coffee, and grind it – the grind size should be medium coarse, about the consistency of granulated sugar" },
+        { "kind": "prep", "instruction": "Pour it into the rinsed filter, make sure you have the correct weight, and then zero your scale." },
+        { "kind": "bloom", "at_s": 0, "to_water": { "value": 75, "unit": "gram" }, "instruction": "Gently pour 75g of water just off the boil in a spiral pattern, from in to out, making sure to wet all the grounds. This pour should take about 7 seconds.", "action_duration_s": 7 },
+        { "kind": "wait", "instruction": "Let it bloom for 20 seconds" },
+        { "kind": "pour", "at_s": 20, "to_water": { "value": 150, "unit": "gram" }, "instruction": "At 20 seconds, heavy pour straight down the center to 150g. This pour should take about 10 seconds.", "action_duration_s": 10 },
+        { "kind": "pour", "at_s": 40, "to_water": { "value": 225, "unit": "gram" }, "instruction": "At 40 seconds, spiral pour from in to out up to 225g. This pour should take about 10 seconds.", "action_duration_s": 10 },
+        { "kind": "pour", "at_s": 65, "to_water": { "value": 305, "unit": "gram" }, "instruction": "At 1:05 seconds, spiral pour to your final weight of 305g. Again, this pour should take about 10 seconds to complete.", "action_duration_s": 10 },
+        { "kind": "drawdown", "instruction": "Your brew should finish draining between 2:00 – 2:30" }
+      ],
+      "notes": "Taste! If your coffee seems thin and sour – grind finer next time. If your coffee tastes bitter and dry – grind coarser.\n\n*We dial in each of our coffees for our cafes and then share that information under “Recommended Preparation” on the product pages for each coffee.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/pages/brew-guides"
+    },
+    {
+      "title": "Sweet Bloom Chemex 6-8 Cup",
+      "description": "We love the elegance of this 6-8 cup manual brewer and find it produces consistently fantastic cups of coffee for you and a couple of friends.",
+      "method": "pour_over",
+      "brewer": { "id": "chemex" },
+      "coffee": { "value": 52, "unit": "gram" },
+      "water": { "value": 890, "unit": "gram" },
+      "water_temp": { "value": 200, "unit": "fahrenheit" },
+      "ratio": 17,
+      "steps": [
+        { "kind": "prep", "instruction": "Place the Chemex filter in the brewer with the three layered thick side of the filter over the spout. Rinse the filter to eliminate any paper taste, then pour out the rinse water and seat the filter fully down in the Chemex" },
+        { "kind": "prep", "instruction": "Set the Chemex on your scale and zero. Add 52g of freshly ground coffee (grind should be medium to slightly coarse) and zero your scale again.(a ballpark ratio for most coffees is 1:17 – 52g coffee to 890g water)." },
+        { "kind": "pour", "at_s": 0, "to_water": { "value": 100, "unit": "gram" }, "instruction": "0:00-0:10: Quickly pour 100g of 200 degree water into the coffee grounds, spiraling from the center to the outside. Make sure all the grounds are wet. Wait until 20 seconds.", "action_duration_s": 10 },
+        { "kind": "pour", "at_s": 20, "to_water": { "value": 475, "unit": "gram" }, "instruction": "0:20-1:10: Pour to 475g total, spiraling from the center to the outside and back to center. Wait 10 seconds.", "action_duration_s": 50 },
+        { "kind": "pour", "at_s": 80, "to_water": { "value": 800, "unit": "gram" }, "instruction": "1:20-2:30: Pour to 800g total, straight down the center of the cone. Wait 10 seconds.", "action_duration_s": 70 },
+        { "kind": "pour", "at_s": 160, "to_water": { "value": 890, "unit": "gram" }, "instruction": "2:40-3:00: Pour around the sides of the Chemex 2-3 times. Stop when you reach 890g or when you run out of water.", "action_duration_s": 20 },
+        { "kind": "drawdown", "at_s": 180, "instruction": "3:00-4:00: Let it finish dripping. At 4 minutes pull your filter and grounds, give it a nice swirl and enjoy sharing your beautiful cup of coffee." }
+      ],
+      "finish_s": 240,
+      "notes": "The page prints the water as 200 degree with no unit.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/pages/brew-guides"
+    },
+    {
+      "title": "Sweet Bloom Hario Switch",
+      "description": "The Hario Switch is an easy to use, set it and forget it 1-2 cup manual brewer that produces a consistently beautiful brew every time.",
+      "method": "immersion",
+      "brewer": { "id": "hario-switch" },
+      "coffee": { "value": 20, "unit": "gram" },
+      "water": { "value": 300, "unit": "gram" },
+      "grind": { "size": "coarse" },
+      "steps": [
+        { "kind": "prep", "instruction": "Open the switch and rinse the filter to eliminate any paper taste. After the water has run through, pour out the rinse water." },
+        { "kind": "valve_close", "instruction": "Once the filter is rinsed, flip the switch up to block the water flow. Tare the scale, add 20g of ground coffee to the filter, tare the scale again." },
+        { "kind": "pour", "at_s": 0, "to_water": { "value": 300, "unit": "gram" }, "instruction": "Begin to pour. There really isn’t much technique here. Just incorporate all of the grounds with a steady swirling motion, and then continue to pour in the center of the bed until the brew weight equals 300g. This pour from start to finish should take about 30 seconds.", "action_duration_s": 30 },
+        { "kind": "valve_open", "instruction": "Wait for 5 minutes and then push the switch down to initiate the draw down stage. Draw down should take another 30-45 seconds." }
+      ],
+      "notes": "The recipe is super simple - one continuous 300g pour over 20g of coarsely ground coffee, let it sit for 5 minutes, and then hit the switch.\n\nstart with the coarsest grind setting on your grinder and then work backwards until you find your sweet spot.\n\naim for a 1:14 or 1:15 coffee to water ratio.\n\nGenerally it works better to use lower brew temps (around 196° F) for medium roasts like our Hometown blend, and higher brew temps (200°+) for our lightly roasted SOs.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/pages/brew-guides"
+    }
+  ]
+}

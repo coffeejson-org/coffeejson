@@ -1,10 +1,10 @@
 {
-  "coffeejson": "1.1",
+  "coffeejson": "1.2",
   "beans": [
     {
       "name": "コスタリカ 「【アルトス・デル・アベホナル】ディビーノ・ニーニョ ゲイシャ」 ハイロースト",
       "roaster": { "name": "HORIGUCHI COFFEE", "url": "https://kohikobo.com", "type": "organization" },
-      "url": "https://kohikobo.com/shopdetail/000000001699/",
+      "url": "https://web.archive.org/web/20260812181153/https://kohikobo.com/shopdetail/000000001699/",
       "origin": {
         "type": "single",
         "items": [

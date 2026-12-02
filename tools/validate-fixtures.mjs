@@ -13,17 +13,24 @@
 //   6. every path, section and manifest the agent skills in plugins/ name
 //      holds;
 //   7. the changelog declares the version bump that the documents need, the
-//      ones at the newest released format and the ones here.
+//      ones at the newest released format and the ones here;
+//   8. every release in spec/ holds the bytes that spec/SHA256SUMS recorded,
+//      and every format tag is a release in spec/ or one from before it.
 // Exits non-zero on any unexpected result.
 
+import { spawnSync } from "node:child_process";
 import {
   existsSync,
   globSync,
   lstatSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
+  rmSync,
   statSync,
+  writeFileSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
@@ -313,6 +320,194 @@ try {
 } catch (err) {
   fail("the newest released format can be read", err.message);
 }
+
+console.log(
+  "\nspec/ — each release is frozen once, and stays the bytes it was cut as",
+);
+const {
+  formatTags,
+  frozenFiles,
+  frozenFindings,
+  frozenTree,
+  readWorkingTree,
+  recordWith,
+  tagOf,
+  UNFROZEN,
+  versionOf,
+} = await import("./cut-spec.mjs");
+const {
+  cutFindings,
+  lostLines,
+  patchFindings,
+  releaseFindings,
+  tagFindings,
+  versionsOf,
+} = await import("./check-spec.mjs");
+let frozen = new Map();
+let releaseProblems;
+try {
+  frozen = frozenTree(root);
+  releaseProblems = releaseFindings(root);
+} catch (err) {
+  releaseProblems = [err.message];
+}
+for (const problem of releaseProblems) fail("frozen release", problem);
+if (releaseProblems.length === 0)
+  ok(
+    `${versionsOf(frozen).length} releases and ${frozen.size} files match spec/SHA256SUMS and the format tags`,
+  );
+// The list is closed: a release that joined it would never be frozen.
+[...UNFROZEN].flat().join(" ") ===
+"1.0 ec2033aa4031914614eb7d62129b38d8b3149df5 1.1 65b510ed197203294b38b30994339104025b8e31"
+  ? ok("no release but 1.0 and 1.1 is unfrozen")
+  : fail(
+      "no release but 1.0 and 1.1 is unfrozen",
+      [...UNFROZEN].flat().join(" "),
+    );
+const newestRelease = versionOf(
+  changelogNow.match(/^## \[(\d+\.\d+(?:\.\d+)?)\]/m)?.[1] ?? "",
+);
+const pending = formatTags(root).includes(tagOf(newestRelease))
+  ? undefined
+  : newestRelease;
+const untagged = versionsOf(frozen).filter(
+  (version) =>
+    version !== pending && !formatTags(root).includes(tagOf(version)),
+);
+untagged.length === 0
+  ? ok("each directory in spec/ is a tagged release, or the one being cut")
+  : fail(
+      "each directory in spec/ is a tagged release, or the one being cut",
+      untagged.join(", "),
+    );
+// A release that is not tagged yet can be cut again, so it is held to the tree.
+if (pending !== undefined) {
+  const stale = cutFindings(
+    pending,
+    "the working tree",
+    frozenFiles(pending, readWorkingTree(root)),
+    frozen,
+  );
+  stale.length === 0
+    ? ok(`spec/${pending}/ is what the working tree cuts to`)
+    : fail("the release being cut", stale.join("\n"));
+}
+const { releaseProbes } = await import("./probe-spec.mjs");
+try {
+  const probes = releaseProbes();
+  probes.length === 20
+    ? ok("20 release probes ran")
+    : fail("20 release probes ran", `${probes.length} ran`);
+  for (const { label, right, findings } of probes)
+    right
+      ? ok(`release probe: ${label}`)
+      : fail(`release probe: ${label}`, JSON.stringify(findings));
+} catch (err) {
+  fail("release probes", err.message);
+}
+const expectFindings = (label, want, findings) =>
+  findings.length === want
+    ? ok(`frozen probe: ${label}`)
+    : fail(`frozen probe: ${label}`, JSON.stringify(findings));
+const probeAt = (...tags) =>
+  new Map(tags.map(([tag, commit, cuts]) => [tag, { commit, cuts }]));
+const before = new Map([["9.7", "a"]]);
+const inTag = ["9.7", "a", false];
+for (const [label, want, at, versions] of [
+  ["an unfrozen tag and no directory", 0, [inTag], []],
+  ["an unfrozen tag, a frozen one", 0, [inTag, ["9.8", "b", true]], ["9.8.0"]],
+  ["an unfrozen tag that moved", 1, [["9.7", "b", false]], []],
+  ["an unfrozen tag that is gone", 1, [], []],
+  ["an unfrozen tag that holds the cut tool", 1, [["9.7", "a", true]], []],
+  ["an unfrozen release with a directory", 1, [inTag], ["9.7.0"]],
+  ["a patch tag of an unfrozen minor", 1, [inTag, ["9.7.1", "b", false]], []],
+  ["a tag with no cut", 1, [inTag, ["9.8", "b", true]], []],
+])
+  expectFindings(label, want, tagFindings(probeAt(...at), versions, before));
+expectFindings(
+  "a patch release with another rule",
+  1,
+  patchFindings(["9.8.0", "9.8.1"], (version) => version),
+);
+expectFindings(
+  "a patch release with the same rules",
+  0,
+  patchFindings(["9.8.0", "9.8.1"], () => ({})),
+);
+expectFindings(
+  "a patch release with none before it",
+  1,
+  patchFindings(["9.8.2"], (version) => (version === "9.8.2" ? {} : undefined)),
+);
+expectFindings("a recorded line that is gone", 1, lostLines("a\nb\n", "b\n"));
+const probeCut = new Map([["a.md", "text"]]);
+for (const [label, want, files] of [
+  ["a directory that is its cut", 0, [["9.8.0/a.md", "text"]]],
+  ["a directory that is not its cut", 1, [["9.8.0/a.md", "texT"]]],
+  [
+    "a file that no cut makes",
+    1,
+    [
+      ["9.8.0/a.md", "text"],
+      ["9.8.0/b.md", ""],
+    ],
+  ],
+])
+  expectFindings(
+    label,
+    want,
+    cutFindings("9.8.0", "tag 9.8", probeCut, new Map(files)),
+  );
+const probeId = (id) => `{ "$id": "https://coffeejson.org/spec/${id}" }`;
+const probeFrozen = new Map([
+  ["9.8.0/a.md", "text"],
+  ["9.8.0/schema.json", probeId("9.8.0/schema.json")],
+]);
+const probeRecord = recordWith(
+  "",
+  "9.8.0",
+  [...probeFrozen].map(([path, text]) => [path.slice(6), text]),
+);
+for (const [label, want, files, lines] of [
+  ["an unchanged release", 0, probeFrozen, probeRecord],
+  [
+    "a changed file",
+    1,
+    new Map([...probeFrozen, ["9.8.0/a.md", "texT"]]),
+    probeRecord,
+  ],
+  [
+    "a file with no line",
+    1,
+    new Map([...probeFrozen, ["9.8.0/b.md", ""]]),
+    probeRecord,
+  ],
+  ["a line with no file", 1, new Map([...probeFrozen].slice(1)), probeRecord],
+  [
+    "a file recorded twice",
+    1,
+    probeFrozen,
+    `${"0".repeat(64)}  9.8.0/a.md\n${probeRecord}`,
+  ],
+  [
+    "a schema that carries another $id",
+    1,
+    new Map([["9.8.0/schema.json", probeId("9.9.0/schema.json")]]),
+    recordWith("", "9.8.0", [["schema.json", probeId("9.9.0/schema.json")]]),
+  ],
+  [
+    "a cut that leaves an older version's lines as recorded",
+    1,
+    new Map([
+      ["9.7.0/a.md", "edited"],
+      ["9.8.0/a.md", "new"],
+    ]),
+    recordWith(recordWith("", "9.7.0", [["a.md", "cut"]]), "9.8.0", [
+      ["a.md", "new"],
+    ]),
+  ],
+])
+  expectFindings(label, want, frozenFindings(files, lines));
 
 // Each probe changes a copy of the schema under test, released as 9.8.
 const bumpProbe = ({ change, top, states, invalid = [], wasInvalid = [] }) => {
@@ -631,6 +826,28 @@ validateAuthoring(typoProbe)
       "validated, but watter_temp must be caught",
     )
   : ok("typo probe rejected by the authoring schema");
+
+// Run through the command, not the schema, because the skills name the command
+// and a flag it ignored would pass a misspelled key.
+const probeDir = mkdtempSync(join(tmpdir(), "coffeejson-"));
+const probeFile = join(probeDir, "typo.json");
+writeFileSync(probeFile, JSON.stringify(typoProbe));
+const lint = (...args) =>
+  spawnSync(process.execPath, [
+    join(root, "tools", "validate-doc.mjs"),
+    ...args,
+  ]).status;
+for (const [label, want, args] of [
+  ["validate:doc accepts the typo probe", 0, [probeFile]],
+  ["validate:doc --authoring rejects it", 1, ["--authoring", probeFile]],
+  [
+    "validate:doc --authoring accepts a valid document",
+    0,
+    ["--authoring", join(root, "fixtures", "valid", "minimal.json")],
+  ],
+])
+  lint(...args) === want ? ok(label) : fail(label, `expected exit ${want}`);
+rmSync(probeDir, { recursive: true });
 
 // The reserved vendor member is admitted by name at every depth, not only on the
 // top-level entities, because the runtime schema accepts it anywhere and a lint
@@ -1119,6 +1336,41 @@ const probeFiles = () =>
       }),
     ],
   ]);
+const { pluginVersionFinding } = await import("./check-plugin-version.mjs");
+for (const [label, want, state] of [
+  [
+    "a push that leaves the plugin alone",
+    0,
+    { changed: false, before: "1.3.1", after: "1.3.1" },
+  ],
+  [
+    "a push that changes the plugin and keeps its version",
+    1,
+    { changed: true, before: "1.3.1", after: "1.3.1" },
+  ],
+  [
+    "a push that changes the plugin and lowers its version",
+    1,
+    { changed: true, before: "1.3.1", after: "1.3.0" },
+  ],
+  [
+    "a push whose changes follow one raise",
+    0,
+    { changed: true, before: "1.3.1", after: "1.4.0" },
+  ],
+  ["a raise past nine", 0, { changed: true, before: "1.9.0", after: "1.10.0" }],
+  [
+    "a plugin new in this push",
+    0,
+    { changed: true, before: undefined, after: "0.1.0" },
+  ],
+])
+  (pluginVersionFinding(state) === null ? 0 : 1) === want
+    ? ok(`plugin version probe: ${label}`)
+    : fail(
+        `plugin version probe: ${label}`,
+        String(pluginVersionFinding(state)),
+      );
 const probeFindings = (seed = () => {}, options = {}) => {
   const files = probeFiles();
   seed(files);

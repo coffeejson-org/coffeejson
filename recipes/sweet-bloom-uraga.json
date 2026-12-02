@@ -1,0 +1,50 @@
+{
+  "coffeejson": "1.2",
+  "beans": [
+    {
+      "name": "Uraga",
+      "roaster": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "url": "https://sweetbloomcoffee.com/products/uraga",
+      "origin": {
+        "items": [
+          { "country": "ET", "region": "Guji", "altitude": { "min": 2150, "max": 2250, "unit": "meter" } }
+        ]
+      },
+      "process": ["natural"],
+      "varietals": ["Heirloom"],
+      "form": "bean",
+      "roaster_notes": ["guava", "raspberry", "milk chocolate"],
+      "description": "Natural processed coffees from Ethiopia, in general, have been arriving later than normal so we are excited to finally get one on our offering!\n\nThis gem comes from the Uraga Washing Station where ~ 850 smallholder farmers bring their harvest. We've always loved naturals from Ethiopia that exhibit tropical and berry notes while maintaining a clean cup and holding true to their terroir. This Uraga is just that.\n\nFresh off the grind the aromatics are sweet and tropical. In the cup we are tasting everything from guava to berry notes like raspberry, all wrapped up in a milk chocolate sweetness. If you love well balanced fruit forward coffees without intense ferment, look no further!",
+      "lang": "en"
+    }
+  ],
+  "recipes": [
+    {
+      "title": "Sweet Bloom Uraga Origami Air",
+      "method": "pour_over",
+      "recommended": true,
+      "brewer": { "id": "origami", "variant": "AIR" },
+      "coffee": { "value": 18.5, "unit": "gram" },
+      "water": { "value": 305, "unit": "gram" },
+      "ratio": 16.5,
+      "grind": { "microns_approx": 1200 },
+      "finish_s": 150,
+      "notes": "The page prints T.D.S 1.32%.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/uraga"
+    },
+    {
+      "title": "Sweet Bloom Uraga Espresso",
+      "method": "espresso",
+      "basis": "yield",
+      "recommended": true,
+      "coffee": { "value": 18.5, "unit": "gram" },
+      "yield": { "value": 36, "unit": "gram" },
+      "notes": "The page prints the brew time as 20-22s.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/uraga"
+    }
+  ]
+}

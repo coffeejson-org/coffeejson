@@ -34,10 +34,12 @@ test("a name written in another script takes the slug its document already used"
     beanPageSlug("サザコーヒー", "ゴールデンモカ", ["saza-golden-mocha"]),
   ).toBe("saza-golden-mocha");
   expect(
-    beanPageSlug("ONIBUS COFFEE", "ケニア / ガトンボヤ", [
-      "onibus-kenya-gatomboya",
-    ]),
-  ).toBe("onibus-kenya-gatomboya");
+    beanPageSlug(
+      "HORIGUCHI COFFEE",
+      "コロンビア 「ラ・クンブレ農園 ティピカ」 シティロースト",
+      ["horiguchi-colombia-la-cumbre-typica"],
+    ),
+  ).toBe("horiguchi-colombia-la-cumbre-typica");
 });
 
 test("a Latin name folds, and does not consult the document", () => {

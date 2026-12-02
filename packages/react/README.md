@@ -5,8 +5,8 @@ pure function components, no effects, no DOM access — `renderToStaticMarkup`
 works in any edge/worker runtime.
 
 The components render a document's **beans and recipes**. `normalize` also
-projects `tastings`, which no component here renders: a tasting card is the
-consumer's, and the projection is there to build it on.
+projects `tastings`, which no component here renders. A tasting card is yours to
+build.
 
 ## Install
 
@@ -14,9 +14,9 @@ consumer's, and the projection is there to build it on.
 npm install @coffeejson/react @coffeejson/core
 ```
 
-`react` is a peer dependency. This package's version is its own. It says
-nothing about the `coffeejson` version a document declares
-([Versioning](https://coffeejson.org/docs/spec/07-versioning.md)).
+`react` is a peer dependency. This package's version is its own, not the document's
+`coffeejson` version
+([Versioning](https://coffeejson.org/docs/spec/07-versioning.md#what-you-can-rely-on-today)).
 
 ```tsx
 import { CoffeeJSONView } from "@coffeejson/react";
@@ -65,7 +65,7 @@ Custom properties on `.cj-view`: `--cj-accent`, `--cj-fg`, `--cj-muted`,
 ### Per-fact targeting
 
 Every fact row also carries a stable `data-cj-fact` attribute, so a single fact
-can be hidden or restyled with CSS alone — no config needed:
+can be hidden or restyled with CSS alone:
 
 ```css
 [data-cj-fact="grind"] { display: none; }   /* hide just the grind row */
@@ -83,11 +83,6 @@ Every component (`CoffeeJSONView`, `RecipeCard`, `BeanCard`) takes an optional
 `config` prop. Omit it and nothing changes: all sections show, measurements
 render as authored, captions are English, and no extra classes are added.
 
-```tsx
-// Defaults — identical output to passing no config at all.
-<CoffeeJSONView doc={doc} config={{}} />
-```
-
 ### `show` — hide whole sections
 
 Coarse, section-level toggles. `dose`, `ratio`, and `waterTemp` always show;
@@ -101,13 +96,13 @@ there are no field-level toggles.
 
 ### `labels` — re-word captions
 
-Deep-merges over the built-in English captions, so you only specify what
-changes. See `@coffeejson/core`'s `LabelSet` for the full shape (`facts`, the
-`brew` timer strings, `beanFallback`, `badge`, and one table per closed
+Deep-merges over the built-in English captions, so you name only what changes.
+`LabelSet` in `@coffeejson/core` has the full shape: `facts`, the `brew` timer
+strings, `beanFallback`, `badge`, and one table per closed
 vocabulary: `methods`, `processes`, `stepKinds`, `roastLevels`, `grindSizes`,
 `filterMaterials`, `producerRoles`; plus `decodeErrors`, one sentence per decode
-reason, for a page that reports one, and `actions`, the controls of core's
-`<coffee-json>` element, which these cards do not draw).
+reason, and `actions`, the controls of core's `<coffee-json>` element, which
+these cards do not draw.
 
 ```tsx
 <RecipeCard recipe={recipe} config={{
@@ -116,9 +111,7 @@ reason, for a page that reports one, and `actions`, the controls of core's
 ```
 
 **A card never spells a token.** A closed vocabulary reaches the screen as a
-label — `light_medium` reads "Light-medium", never "light medium" — and each
-table is keyed by its vocabulary, so a token the format grows is a compile error
-rather than a slug on a card. Re-word or localize one by token; a table merges by
+label: `light_medium` reads "Light-medium", never "light medium". Re-word or localize one by token; a table merges by
 token, and you may name a token this build does not know.
 
 ```tsx
@@ -130,21 +123,18 @@ token, and you may name a token this build does not know.
 }} />
 ```
 
-An unrecognized token follows the spec's own fallback for its set: one that
+An unrecognized token follows the spec's fallback for its set. A set that
 defines `other` (`method`, step `kind`, `process`, filter material) shows the
-`other` label, and the two ordered scales — `roast_level`, grind `size`, which
-the spec says to ignore in favor of a more precise field — drop out of the row
-instead. `producerRoles` is the one open registry among them, so an unrecognized
-role shows as itself — the spec makes displaying it a MUST. A free-text field is
-never touched: `drying_method` is the roaster's own word and passes through
-exactly as written.
+`other` label. The two ordered scales, `roast_level` and grind `size`, drop out
+of the row. `producerRoles` is the one open registry among them, so an unrecognized
+role shows as itself — the spec makes displaying it a MUST. A free-text field such as
+`drying_method` passes through as written.
 
 ### `units` — convert measurements
 
 `"as-authored"` (default), `"metric"`, or `"imperial"`. Converts mass
-(gram⇄ounce), temperature (celsius⇄fahrenheit) and length (meter⇄foot, which
-is what a bag's altitude is stated in); every other unit passes through
-unchanged.
+(gram⇄ounce), temperature (celsius⇄fahrenheit) and length (meter⇄foot). Every
+other unit passes through unchanged.
 
 ```tsx
 <RecipeCard recipe={recipe} config={{ units: "metric" }} />
@@ -152,9 +142,8 @@ unchanged.
 
 ### `locale` — number formatting
 
-A BCP-47 tag (default `"en"`) that drives digit formatting for measurements
-via `Intl.NumberFormat`. Captions still come from `labels` — `locale` only
-affects digits.
+A BCP-47 tag (default `"en"`) that formats the digits of measurements via
+`Intl.NumberFormat`. Captions still come from `labels`.
 
 ```tsx
 <RecipeCard recipe={recipe} config={{ locale: "de" }} />
@@ -175,10 +164,9 @@ replacing it. Key names match the table above in camelCase (for example `card`,
 
 ### `components` — swap how a part renders
 
-When re-wording, hiding, class hooks, and CSS are not enough — you want a
-*different DOM* for a part — pass a replacement component. It receives the
-part's semantic props and owns its markup entirely (the default `cj-*` element
-is replaced, not wrapped; render `cj-*` classes yourself only if you want them).
+For a *different DOM* for a part, pass a replacement component. It receives the
+part's semantic props and owns its markup entirely. The default `cj-*` element
+is replaced, not wrapped, so add any `cj-*` classes yourself.
 
 ```tsx
 <CoffeeJSONView doc={doc} config={{
@@ -204,18 +192,17 @@ those — or the whole card — compose `RecipeCard`/`BeanCard`, or drop to
 
 A step with a `to_water` target renders its cumulative total in
 `cj-step-target`. When a recipe pours more than once, each targeted step also
-renders its own pour amount in `cj-step-delta` — the initial fill unsigned
-(`60 g`), later pours signed (`+120 g`), and `cj-step-delta--none` holding the
-column where an increment is not derivable (`—`) — as a sibling after
-`cj-step-body`, so a consumer can grid Pour · Total into aligned columns (the
+renders its own pour amount in `cj-step-delta`, as a sibling after
+`cj-step-body`. The initial fill is unsigned (`60 g`) and later pours are signed
+(`+120 g`). `cj-step-delta--none` holds the column where an increment is not
+derivable (`—`). A consumer can grid Pour · Total into aligned columns (the
 default skin lays them inline). A recipe that never pours twice grows no Pour
-column; there is no configuration knob.
+column.
 
 ## Brew timer
 
 `useBrewAlong(steps, finishS)` is the clock; the components render its state. It
-owns time-keeping *only* — wake-lock / vibrate / unload-guard stay with you (the
-package never touches `window`/`document`/`navigator`, so it stays SSR-safe).
+owns time-keeping *only* — wake-lock / vibrate / unload-guard stay with you.
 
 ```tsx
 import { BrewAlong, useBrewAlong } from "@coffeejson/react";
@@ -258,8 +245,8 @@ yourself — each takes `recipe` and the timer `state` (`<Countdown>` also
 
 ### The other components
 
-Three more components ship for arrangements `<BrewAlong>` does not cover. Each is
-pure and props-driven like the rest, and each takes the same optional `config`.
+Three more components cover arrangements `<BrewAlong>` does not. Each takes the
+optional `config`.
 
 | Component | Props | What it renders |
 |---|---|---|
@@ -282,9 +269,5 @@ const brew = useBrewAlong(recipe.steps, recipe.finishS);
 </>
 ```
 
-`<BrewAlong>` composes `<BrewControls variant="text">` for its own controls, so its
-`variants.controls` switches the whole strip between labeled buttons and icons.
-
 Style via the frozen `cj-brew*` / `cj-stepcard*` / `cj-countdown*` / `cj-timeline*`
-/ `cj-steplist*` / `cj-pourcounter*` classes — import the default skin or write your
-own, same as the cards.
+/ `cj-steplist*` / `cj-pourcounter*` classes.

@@ -1,10 +1,10 @@
 {
-  "coffeejson": "1.1",
+  "coffeejson": "1.2",
   "beans": [
     {
       "name": "MERCI FERNANDEZ GEISHA / PERU",
       "roaster": { "name": "FUGLEN COFFEE ROASTERS TOKYO", "url": "https://fuglencoffee.jp", "type": "organization" },
-      "url": "https://fuglencoffee.jp/products/merci-fernandez-peru-2",
+      "url": "https://fuglencoffee.jp/en/blogs/coffee-beans/merci-fernandez-peru-1",
       "origin": {
         "type": "single",
         "items": [

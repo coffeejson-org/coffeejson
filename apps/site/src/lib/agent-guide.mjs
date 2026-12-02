@@ -29,7 +29,7 @@ export const GUIDE = [
     blocks: [
       {
         p: [
-          "The short version of the spec, for a model asked to produce a coffee recipe as structured data. Every example below is validated against the published schema in CI, so it cannot drift.",
+          "The short version of the spec, for a model asked to emit a coffee recipe. CI validates every example against the published schema.",
         ],
       },
       {
@@ -78,7 +78,12 @@ export const GUIDE = [
       },
       {
         p: [
-          "Use the authoring schema, not the runtime one. The runtime schema is deliberately permissive — a consumer must ignore members it does not recognize, which means a misspelled key silently disappears instead of failing. The authoring schema sets ",
+          "Use the authoring schema, not the runtime one. The runtime schema is permissive. Per ",
+          {
+            text: "Versioning & conformance",
+            href: "/docs/spec/07-versioning/",
+          },
+          ", a consumer must ignore unknown members, so a misspelled key silently disappears instead of failing. The authoring schema sets ",
           { code: "additionalProperties: false" },
           ", so the same typo is a loud error while you can still fix it. The one exception is the reserved ",
           { code: "ext" },
@@ -103,44 +108,13 @@ export const GUIDE = [
   { heading: "Examples", blocks: [{ examples: true }] },
   { heading: "Mistakes models actually make", blocks: [{ pitfalls: true }] },
   {
-    heading: "Two rules worth repeating",
-    blocks: [
-      {
-        p: [
-          { strong: "Omit what you do not know." },
-          " A document that says less is correct; a document that invents a water temperature is wrong, and it is wrong in a way no validator can catch. If the source did not state it, leave it out.",
-        ],
-      },
-      {
-        p: [
-          { strong: "Unknown members are ignored, never rejected." },
-          " That is what makes the format safe to extend, and it is why you should never write a consumer that fails on a key it does not recognize. See ",
-          {
-            text: "Versioning & conformance",
-            href: "/docs/spec/07-versioning/",
-          },
-          ".",
-        ],
-      },
-    ],
-  },
-  {
     heading: "License and crawling",
     blocks: [
       {
         p: [
           "The spec prose, the schema, the fixtures, the registries, and the recipe corpus’s structure and transcription are ",
           { strong: "CC0" },
-          " — public domain. You may quote, reproduce, and build on them freely, with no attribution required and no conditions attached. Quoted roaster prose inside corpus documents remains the quoted source’s, carried as attributed quotation.",
-        ],
-      },
-      {
-        p: [
-          "Separately from the license, this website’s ",
-          { text: "robots.txt", href: "/robots.txt" },
-          " welcomes search indexing, AI retrieval and AI training, because the format is more useful the more widely tools and models know it. That is an access policy for ",
-          { em: "this server" },
-          ", not a license grant: quoted roaster prose in the corpus stays its source’s, and allowing a crawler does not change that.",
+          ", with no attribution required and no conditions attached. Quoted roaster prose inside corpus documents remains the quoted source’s.",
         ],
       },
     ],

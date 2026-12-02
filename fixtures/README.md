@@ -189,7 +189,9 @@ a stream that inflates past the size cap, and one whose checksum is
 damaged — so the corpus fails an implementation that reads only one form, tests
 the wrong byte, inflates unbounded, skips the checksum, accepts a major
 version it does not read, or gates on a version spelling the wire grammar does
-not define. Two vectors are printed bags
+not define. Four vectors sit on the size cap,
+plain and compressed: a document of exactly 8192 bytes, which imports, and one
+of 8193, which does not. Two vectors are printed bags
 ([Transport § Printed on a bag](../docs/transport.md#printed-on-a-bag)): one
 that carries a coffee and no recipe, and one that carries a recommended recipe.
 The harness runs every vector through the § Encoding algorithm, and an SDK

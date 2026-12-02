@@ -365,20 +365,6 @@
       }
     },
     {
-      "slug": "onibus-kenya-gatomboya",
-      "attribution": {
-        "source_label": "ONIBUS COFFEE — ケニア / ガトンボヤ product page",
-        "transcribed": "2026-07-24"
-      }
-    },
-    {
-      "slug": "onibus-honduras-edgardo-tinoco",
-      "attribution": {
-        "source_label": "ONIBUS COFFEE — ホンジュラス / エドガルド・ティノコ product page",
-        "transcribed": "2026-07-24"
-      }
-    },
-    {
       "slug": "onibus-drip-hot",
       "attribution": {
         "source_label": "ONIBUS COFFEE — ハンドドリップ　ホットコーヒーの淹れ方 brew guide",
@@ -512,27 +498,6 @@
       }
     },
     {
-      "slug": "saza-kenya-natural",
-      "attribution": {
-        "source_label": "サザコーヒー — ケニア ナチュラル product page",
-        "transcribed": "2026-07-24"
-      }
-    },
-    {
-      "slug": "saza-natsu-no-zeitaku",
-      "attribution": {
-        "source_label": "サザコーヒー — 夏の贅沢サザアイス product page",
-        "transcribed": "2026-07-24"
-      }
-    },
-    {
-      "slug": "dak-orange-county-costa-rica",
-      "attribution": {
-        "source_label": "Dak Coffee Roasters — Orange County - Costa Rica product page",
-        "transcribed": "2026-07-26"
-      }
-    },
-    {
       "slug": "dak-juice-box-colombia",
       "attribution": {
         "source_label": "Dak Coffee Roasters — Juice Box - Colombia product page",
@@ -558,6 +523,83 @@
       "attribution": {
         "source_label": "Hydrangea Coffee Roasters — Castillo - Elixir Washed - Finca Santa Monica product page",
         "transcribed": "2026-07-26"
+      }
+    },
+    {
+      "slug": "sweet-bloom-augusto-castillo",
+      "attribution": {
+        "source_label": "Sweet Bloom Coffee — Augusto Castillo product page",
+        "transcribed": "2026-12-01"
+      }
+    },
+    {
+      "slug": "sweet-bloom-brew-guides",
+      "attribution": {
+        "source_label": "Sweet Bloom Coffee — Brew Guides",
+        "transcribed": "2026-12-01"
+      }
+    },
+    {
+      "slug": "sweet-bloom-decaf",
+      "attribution": {
+        "source_label": "Sweet Bloom Coffee — Decaf product page",
+        "transcribed": "2026-12-01"
+      }
+    },
+    {
+      "slug": "sweet-bloom-flor-de-corazon",
+      "attribution": {
+        "source_label": "Sweet Bloom Coffee — Flor de Corazón product page, Brew It",
+        "transcribed": "2026-12-01"
+      }
+    },
+    {
+      "slug": "sweet-bloom-hermenegildo-marin",
+      "attribution": {
+        "source_label": "Sweet Bloom Coffee — Hermenegildo Marin product page",
+        "transcribed": "2026-12-01"
+      }
+    },
+    {
+      "slug": "sweet-bloom-hometown",
+      "attribution": {
+        "source_label": "Sweet Bloom Coffee — Hometown product page, Brew It",
+        "transcribed": "2026-12-01"
+      }
+    },
+    {
+      "slug": "sweet-bloom-jorge-rojas-sidra",
+      "attribution": {
+        "source_label": "Sweet Bloom Coffee — Jorge Rojas product page, Brew It",
+        "transcribed": "2026-12-01"
+      }
+    },
+    {
+      "slug": "sweet-bloom-los-chelazos",
+      "attribution": {
+        "source_label": "Sweet Bloom Coffee — Los Chelazos product page, Brew It",
+        "transcribed": "2026-12-01"
+      }
+    },
+    {
+      "slug": "sweet-bloom-uraga",
+      "attribution": {
+        "source_label": "Sweet Bloom Coffee — Uraga product page, Brew It",
+        "transcribed": "2026-12-01"
+      }
+    },
+    {
+      "slug": "sweet-bloom-winter-bloom",
+      "attribution": {
+        "source_label": "Sweet Bloom Coffee — Winter Bloom product page, Brew It",
+        "transcribed": "2026-12-01"
+      }
+    },
+    {
+      "slug": "sweet-bloom-wuri",
+      "attribution": {
+        "source_label": "Sweet Bloom Coffee — Wuri product page, Brew It",
+        "transcribed": "2026-12-01"
       }
     }
   ]

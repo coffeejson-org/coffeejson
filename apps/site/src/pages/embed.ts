@@ -138,9 +138,9 @@ export const embedBody = (): string => {
     <li>
       <h3>A roaster's product page</h3>
       <div>
-        <p>Sell the bag with the way you brew it. A shopper sees your dose,
-        ratio and pours before they buy, and the first cup at home tastes the
-        way you meant it to, not the way they guessed.</p>
+        <p>Sell the bag with your brew method. A shopper sees your dose,
+        ratio and pours before buying, and the first cup at home tastes as you
+        meant it.</p>
         ${card(USE_CASE_SLUGS.roaster)}
       </div>
     </li>
@@ -167,26 +167,9 @@ export const embedBody = (): string => {
     </li>
   </ul>
 
-  <h2 class="pull">Why four lines are enough</h2>
-  <ul class="ledger">
-    <li>
-      <h3>Nothing to keep running</h3>
-      <p>The whole recipe rides inside the four lines on your page. Nothing is
-      stored on a server, and there is no account to make or renew.</p>
-    </li>
-    <li>
-      <h3>In your words and your colors</h3>
-      <p>Name the buttons and captions in your page's language, show metric or
-      imperial, and restyle the card with CSS. The attributes below say how.</p>
-    </li>
-    <li>
-      <h3>Readable by search engines</h3>
-      <p>Tick the box and the page carries the recipe as schema.org data, so a
-      search engine reads the steps instead of guessing them from prose.</p>
-    </li>
-  </ul>
-
   <h2 class="pull">Attributes</h2>
+  <p>Name the buttons and captions in your page's language, show metric or
+  imperial, and restyle the card with CSS.</p>
   ${attributeTable()}
   <p>A page with script can set <code>labels</code> as an object on the
   element's property instead. The element fires <code>coffeejson-load</code>
@@ -199,7 +182,7 @@ export const embedBody = (): string => {
     <a class="btn btn--ghost btn--lg" href="/recipes/">Browse the recipes</a>
   </div>
 
-  <p class="muted">Every card on this page is drawn by the script the snippet
+  <p class="muted">Each card is drawn by the script the snippet
   loads, at version <code>${esc(ELEMENT_VERSION)}</code>, from the npm CDN. This
   site is demonstrating the element, not listing who uses it:
   <a href="/showcase/">the showcase</a> says what has shipped.</p>

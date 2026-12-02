@@ -140,10 +140,7 @@ export const landingBody = (): string => `
     <div class="mv-head">
       <h2>A recipe that travels</h2>
       <div>
-        <p>A recipe here is a file, not a picture of one. It rides inside a link, prints as a
-        QR code on a bag, and exports out of one app into the next — with the dose, the water,
-        the temperature and every timed pour still readable as numbers.</p>
-        <p>So a roaster can put the brew guide on the bag. A creator can publish a routine a
+        <p>A roaster can put the brew guide on the bag. A creator can publish a routine a
         timer follows, instead of a viewer pausing the video to write it down. And a library
         outlives whichever app made it — including this one.</p>
       </div>
@@ -152,8 +149,8 @@ export const landingBody = (): string => `
       <li>
         <h3>As a file</h3>
         <pre><code>${SAMPLE_TEXT.replace(/</g, "&lt;")}</code></pre>
-        <p class="muted">Everything past the three required fields is whatever you happen to
-        know — this one states its water both ways, as a weight and as a ratio.</p>
+        <p class="muted">Everything past the minimum is whatever you know. This one states
+        its water both ways, as a weight and as a ratio.</p>
         <div class="row"><a class="btn" href="${tryUrl}">Open it in the viewer</a>
           <a class="btn btn--ghost" href="/validator/">Validate your own</a></div>
       </li>
@@ -189,7 +186,7 @@ export const landingBody = (): string => `
     <p class="muted">Every pour schedule in the corpus, each drawn from its own steps and
     all to one scale — the longest brew is the full width, the largest the full height.
     ${timed.length} of the ${counts.recipes} recipes state one. More
-    implementers are wanted — <a href="https://github.com/coffeejson-org/coffeejson/issues" rel="noopener">tell
+    implementers are wanted. <a href="https://github.com/coffeejson-org/coffeejson/issues" rel="noopener">Tell
     us what you are building</a>, or where the format is wrong.</p>
     <p class="status"><strong>Early.</strong> CoffeeJSON ${FORMAT_VERSION} is settled in shape and still being polished —
     <a href="https://github.com/coffeejson-org/coffeejson/issues" rel="noopener">tell us
@@ -199,28 +196,25 @@ export const landingBody = (): string => `
   <div class="mv mv-split">
     <section>
       <h2>What it takes</h2>
-      <p>Two functions: JSON in, your recipe type out, and back again. Required: a title, a
-      dose, and either the water or the ratio. A reader ignores the rest — and is required
+      <p>Two functions: JSON in, your recipe type out, and back again. A recipe requires
+      a title, a dose, and the water, the ratio or the yield. A reader ignores the rest — and is required
       to, so what you write this month still reads next year.</p>
       <p>No account, no endpoint, no SDK you have to take.</p>
       <div class="row"><a class="btn" href="${GUIDE}" rel="noopener">Read the integration guide</a></div>
       <h3>What it doesn’t do</h3>
       <p>Dose, water, temperature and timing travel exactly; grind and espresso dialing still
-      need your gear. There’s no cup-score field yet — a score without its scale is worse
-      than no score.</p>
+      need your gear. There’s no cup-score field yet.</p>
     </section>
     <section>
       <h2>Why it’s safe to build on</h2>
-      <p>The shape of the format is answering bugs that already happened, in public trackers:
-      a value read in the wrong unit, a category compared as a display string, corruption
-      nothing validated for months. Hence canonical units, machine ids, and a schema to fail
-      against.</p>
+      <p>The format answers bugs that already happened, in public trackers: a value read in the
+      wrong unit, a category compared as a display string, corruption nothing validated for
+      months. So it has canonical units, machine ids, and a schema to fail against.</p>
       <ul class="guarantees">
         <li><strong>Forward-compatible reads</strong> — valid today, valid as the format grows.</li>
         <li><strong>Locale-neutral ids</strong> — every app renders its own language.</li>
         <li><strong>CC0</strong> spec, schema and corpus; <strong>Apache-2.0</strong>
           packages, patent grant included.</li>
-        <li><strong>Nothing to join.</strong> Disagree and you fork it — that’s the guarantee.</li>
       </ul>
     </section>
   </div>

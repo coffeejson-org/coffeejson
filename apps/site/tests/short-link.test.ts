@@ -71,7 +71,7 @@ describe("short corpus links", () => {
   });
 
   it("falls back to the card when the cards already carry the document whole", () => {
-    // 35 of the 48 recipe-bearing corpus documents hold one recipe, so the
+    // 34 of the 55 recipe-bearing corpus documents hold one recipe, so the
     // projection is the identity and `documents` holds no entry for them.
     const cards: CorpusEntry[] = [{ slug: "solo", payload: "ONLY" }];
     expect(payloadForShortLink(cards, {}, { slug: "solo", index: null })).toBe(

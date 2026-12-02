@@ -1,0 +1,21 @@
+{
+  "coffeejson": "1.2",
+  "beans": [
+    {
+      "name": "Decaf",
+      "roaster": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "url": "https://sweetbloomcoffee.com/products/decaf-colombia",
+      "origin": {
+        "items": [
+          { "country": "CO", "region": "Huila", "altitude": { "min": 4593, "max": 6233, "unit": "foot" } }
+        ]
+      },
+      "process": ["washed"],
+      "decaf": true,
+      "form": "bean",
+      "roaster_notes": ["cocoa", "orange", "raisin"],
+      "description": "Ethyl Acetate might sound a bit scary, but it is a naturally occurring compound found in many fruits.  It is also a by-product of fermenting sugar cane and just so happens to be an excellent solvent which binds to the caffeine molecule. In a nutshell, the green coffee is steamed, soaked in a solution of ethyl acetate which pulls out the caffeine, and then steamed again to remove any remaining ethyl acetate.\n\nThe results? Well, our decaf coffee tastes really good. So good that it would be hard to pick it out as tasting different than its caffeinated siblings. Enjoy.",
+      "lang": "en"
+    }
+  ]
+}

@@ -34,15 +34,20 @@ import {
 // The schema comes through the package, not a path into the repo, so these are
 // the offline, version-locked bytes any adopter gets.
 import runtimeSchema from "@coffeejson/core/schema" with { type: "json" };
-import authoringSchema from "@coffeejson/core/schema/authoring" with {
-  type: "json",
-};
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { Marked } from "marked";
 // The harness checks every cited `#fragment` against this slug rule, so the
 // pages take their heading ids from the same function rather than a second copy.
 import { anchorsOf, slug } from "../../../tools/check-doc-links.mjs";
+import { releaseFindings } from "../../../tools/check-spec.mjs";
+import {
+  formatTags,
+  frozenTags,
+  frozenTree,
+  readAtTag,
+  versionOf,
+} from "../../../tools/cut-spec.mjs";
 import { guideMarkdown } from "../src/lib/agent-guide.mjs";
 import { originStrip } from "../src/lib/bean-figure.mjs";
 // The footers are shared with the hand-written pages, so the license and
@@ -201,7 +206,10 @@ export const pageSources = (index = buildIndex(), beans = buildBeansIndex()) =>
   new Map([
     ...INDEXABLE_PATHS.map((p) => [`${SITE_URL}${p}`, PAGE_SOURCES[p]]),
     ...DOC_ENTRIES.map(([, p]) => [`${SITE_URL}${docPagePath(p)}`, [p]]),
-    [`${SITE_URL}${SPEC_INDEX_PATH}`, SPEC_DOCS.map(([, p]) => p)],
+    [
+      `${SITE_URL}${SPEC_INDEX_PATH}`,
+      [...SPEC_DOCS.map(([, p]) => p), "spec/SHA256SUMS"],
+    ],
     ...corpusPageSlugs(index).map((s) => [
       `${SITE_URL}${corpusPagePath(s)}`,
       [`recipes/${s}.json`],
@@ -301,9 +309,7 @@ export function buildSitemap(urls = indexableUrls(), lastmods = new Map()) {
 // of a spec goes stale silently.
 
 const SUMMARY =
-  "CoffeeJSON is an open, locale-neutral JSON format for sharing coffee recipes and bean identity. " +
-  "A recipe stops being a screenshot and becomes data any app can read, validate, and brew from. " +
-  "The spec prose and the JSON Schema are CC0 — public domain, no attribution required, no conditions.";
+  "CoffeeJSON is an open, locale-neutral JSON format for sharing coffee recipes and bean identity.";
 
 // title · path in the repo · one-line description. Order is reading order.
 const SPEC_DOCS = [
@@ -374,22 +380,22 @@ export const SKILLS_LINKS = [
   [
     "Agent skills",
     SKILLS_PATH,
-    "Three skills, one per relationship to the format, for a coding agent that reads `SKILL.md`. Install with `npx skills add coffeejson-org/coffeejson`, or as a Claude Code plugin",
+    "Three skills for a coding agent that reads `SKILL.md`. Install with `npx skills add coffeejson-org/coffeejson`, or as a Claude Code plugin",
   ],
   [
     "coffeejson-schema",
     `${SKILLS_PATH}/skills/coffeejson-schema`,
-    "Changing the format: validating the schema and its corpora, designing a field, rename or reshape, and landing it fixture-first",
+    "Changing the format: validating the schema and corpora, designing a field, renaming or reshaping, landing it fixture-first",
   ],
   [
     "coffeejson-integration",
     `${SKILLS_PATH}/skills/coffeejson-integration`,
-    "Adding CoffeeJSON to an app, service, site or script: intake and export checklists, the failure vocabulary, the version gate, the transport bindings, and proving conformance",
+    "Adding CoffeeJSON to an app, service, site or script: intake and export checklists, failure vocabulary, version gate, transport bindings, conformance proof",
   ],
   [
     "coffeejson-author",
     `${SKILLS_PATH}/skills/coffeejson-author`,
-    "Turning one published source into a document: faithful transcription, where each fact lands, the vocabularies and registries, and the authoring lint",
+    "Turning one published source into a document: faithful transcription, where each fact lands, vocabularies and registries, authoring lint",
   ],
 ];
 
@@ -523,7 +529,7 @@ export function buildLlmsTxt() {
     link(
       "Agent instructions",
       `${SITE_URL}/agents.md`,
-      "The canonical agent-facing description of this site: what it serves, how to emit and validate a document, and what the crawl policy asks",
+      "What this site serves, how to emit and validate a document, and what the crawl policy asks",
     ),
     "",
     "## Tools",
@@ -531,37 +537,37 @@ export function buildLlmsTxt() {
     link(
       "Validator",
       `${SITE_URL}/validator/`,
-      "Paste a document, URL, or file and check it against the schema — runs entirely in the browser",
+      "Check a pasted document, URL or file against the schema, in the browser",
     ),
     link(
       "Recipe directory",
       `${SITE_URL}/recipes/`,
-      "Transcribed real-world recipes as valid documents; each names and links its source. The same corpus by bag at ?view=beans — bean identity, roaster, origin, and the recipes brewed with it",
+      "Transcribed real recipes as valid documents, each linking its source. The same corpus by bag at ?view=beans, with bean identity, roaster, origin and recipes",
     ),
     link(
       "Generator",
       `${SITE_URL}/generate/`,
-      "Build a valid document from a form, then share it as a link, QR code, or file",
+      "Build a document from a form, then share it as a link, QR code or file",
     ),
     link(
       "For AI agents",
       `${SITE_URL}/agents/`,
-      "How to emit valid CoffeeJSON: a system-prompt snippet, worked examples, the mistakes models make, and the validate-and-fix loop",
+      "How to emit valid CoffeeJSON: a system prompt, examples, common mistakes, and the validate-and-fix loop",
     ),
     link(
       "Implementations",
       `${SITE_URL}/implementations/`,
-      "The reference SDKs for TypeScript, Swift and Python, the conformance corpus any implementation can run against its own code, and the self-declared registry of apps that read and write the format",
+      "Reference SDKs for TypeScript, Swift and Python, the conformance corpus, and the registry of apps that read and write the format",
     ),
     link(
       "Showcase",
       `${SITE_URL}/showcase/`,
-      "The five places a CoffeeJSON document goes — between two apps, on a bag of coffee as a QR code, inside a share link, on a web page as schema.org Recipe or Product, and as a plain file you keep — plus the software that reads and writes the format today",
+      "Where a document goes: between two apps, on a bag as a QR code, in a share link, on a web page as schema.org Recipe or Product, in a file. Also the software that reads and writes it",
     ),
     link(
       "Embed",
       `${SITE_URL}/embed/`,
-      "The <coffee-json> element: one script tag from the npm CDN and one element show a CoffeeJSON document as a card on any web page, with a copy-ready snippet for any corpus recipe or bag, and the element's attributes",
+      "The <coffee-json> element: a script tag and one element show a document as a card on any web page. Snippets for every corpus recipe and bag, and the attributes",
     ),
     "",
     "## Agent skills",
@@ -570,12 +576,9 @@ export function buildLlmsTxt() {
     "",
     "## Notes",
     "",
-    "- License: the spec prose, schema, fixtures, registries, and the corpus's structure and transcription are CC0 — no attribution required, no conditions. Quoted roaster prose inside corpus documents remains the quoted source's, carried with attribution. The SDK packages (@coffeejson/core, @coffeejson/react, coffeejson-swift, coffeejson-python) are Apache-2.0.",
-    "- Every document declares its version in the `coffeejson` key; compatibility rules are in the versioning chapter.",
+    "- License: CC0, with no attribution required, for the spec prose, schema, fixtures, registries, and the corpus's structure and transcription. Quoted roaster prose in corpus documents remains its source's. The SDK packages are Apache-2.0.",
     "- Units are explicit and canonical (grams, celsius, bar) — never inferred from locale.",
-    "- A whole recipe fits in a QR code. Documents travel as a file, as a share URL carrying the document in the query string, or as that URL printed as a QR — no server, no account, no lookup.",
-    "- What CoffeeJSON is not: it is not a control-profile format (pressure and flow curves over time belong to other formats), not a cupping-score format (no cup-score field exists — a score without its scale is worse than no score), and not a service. There is nothing to sign up for and no endpoint to call.",
-    "- Minimum valid document: the `coffeejson` version string, a recipe `title`, a `coffee` quantity, and either a `water` quantity or a ratio. A reader is required to ignore members it does not know, so documents stay readable as the format grows.",
+    "- Minimum valid document: the `coffeejson` version string and one element in `beans` or `recipes`. A recipe requires a `title`, a `coffee` quantity, and a `water` quantity or a `ratio`, or a `yield` when its `basis` is `yield`. A reader must ignore members it does not know.",
     "",
   ].join("\n");
 }
@@ -595,11 +598,11 @@ export function buildAgentsMd(guide = guideMarkdown(SITE_URL)) {
   return `${[
     "# Agent Instructions — CoffeeJSON",
     "",
-    `This document describes how AI agents can work with CoffeeJSON and its canonical site at ${SITE_URL}.`,
+    `This document describes how AI agents can work with CoffeeJSON at ${SITE_URL}.`,
     "",
     `> ${SUMMARY}`,
     "",
-    "There is no service here. No account, no key, no endpoint to call: every surface below is a plain unauthenticated GET of a static file, and the format artifacts are public domain.",
+    "There is no service here. No account, no key, no endpoint to call: every surface below is a plain unauthenticated GET of a static file.",
     "",
     "## What an agent does here",
     "",
@@ -613,22 +616,17 @@ export function buildAgentsMd(guide = guideMarkdown(SITE_URL)) {
     doc(
       "Schema",
       `${SITE_URL}/schema/1.0`,
-      "The normative runtime schema, served at its `$id`. Permissive by design: a reader ignores members it does not recognize.",
+      "The normative runtime schema, served at its `$id`. Permissive by design: a reader ignores unknown members.",
     ),
     doc(
       "Authoring schema",
       `${SITE_URL}/schema/authoring/1.0`,
-      "The strict variant. Closes every object apart from the reserved `ext`, so a typo fails loudly. **Generators validate against this one.**",
+      "The strict variant. Closes every object except the reserved `ext`, so a typo fails loudly. **Generators validate against this one.**",
     ),
     doc(
       "Specification",
       `${SITE_URL}/docs/spec/01-overview.md`,
       `Seven chapters, \`01-overview\` through \`07-versioning\`, served as markdown.`,
-    ),
-    doc(
-      "Specification, for a browser",
-      `${SITE_URL}${SPEC_INDEX_PATH}`,
-      "Every chapter and guide as an HTML page at its markdown path without `.md` — `/docs/spec/03-recipe/` beside `/docs/spec/03-recipe.md` — with the same section anchors.",
     ),
     doc(
       "Integration guide",
@@ -648,16 +646,16 @@ export function buildAgentsMd(guide = guideMarkdown(SITE_URL)) {
     doc(
       "Registries",
       `${SITE_URL}/registries/gear.json`,
-      "Curated open value sets. Also `varietals`, `addition-types`, `producer-roles`, and `implementations` — the self-declared list of software that reads and writes the format.",
+      "Curated open value sets. Also `varietals`, `addition-types`, `producer-roles` and `implementations`, which lists software that reads and writes the format.",
     ),
     doc("Sitemap", `${SITE_URL}/sitemap.xml`, "Every indexable page."),
     doc(
       "Crawl policy",
       `${SITE_URL}/robots.txt`,
-      "Search indexing, AI retrieval and AI training welcome. See the closing section.",
+      "Search indexing, AI retrieval and AI training welcome.",
     ),
     "",
-    `**Agent discovery:** this document (\`/agents.md\`) is the canonical agent-facing description of this site. ${SITE_URL}/agents/ renders the same guide for a reader with a browser.`,
+    `**Agent discovery:** this document (\`/agents.md\`) is the canonical agent-facing description of this site. ${SITE_URL}/agents/ renders it for browsers.`,
     "",
     "## The corpus",
     "",
@@ -889,6 +887,7 @@ const ROASTER_SLUG = {
   "Saint Frank": "saint-frank",
   "Sightglass Coffee": "sightglass",
   "Stumptown Coffee Roasters": "stumptown",
+  "Sweet Bloom Coffee": "sweet-bloom",
   "Tim Wendelboe": "tim-wendelboe",
   "Verve Coffee": "verve",
   サザコーヒー: "saza",
@@ -1639,6 +1638,19 @@ export function buildSpecIndexPage() {
   const inline = new Marked({ gfm: true });
   const item = ([t, p, d]) =>
     `<li><a href="${docPagePath(p)}">${esc(t)}</a> — ${inline.parseInline(d)}</li>`;
+  const releases = frozenTags(repo).map(versionOf);
+  const release = (version) =>
+    `<li>${version}: ${readdirSync(join(repo, "spec", version))
+      .filter((f) => /\.(json|md)$/.test(f))
+      .sort()
+      .map((f) => `<a href="/spec/${version}/${esc(f)}">${esc(f)}</a>`)
+      .join(", ")}</li>`;
+  const released =
+    releases.length === 0
+      ? ""
+      : `<h2 id="released-versions">Released versions</h2>
+      <p>Each release from 1.2.0 on is frozen: both schemas, the chapters, and the transport page.</p>
+      <ul>${releases.map(release).join("")}</ul>`;
   return docShell({
     title: "Specification — CoffeeJSON",
     description:
@@ -1651,6 +1663,7 @@ export function buildSpecIndexPage() {
       <ol>${SPEC_DOCS.map(item).join("")}</ol>
       <h2>Beside the specification</h2>
       <ul>${GUIDE_DOCS.map(item).join("")}</ul>
+      ${released}
       <p>Every page here is also served as markdown at the same path with
         <code>.md</code>, and the whole set as one file at
         <a href="/llms-full.txt">/llms-full.txt</a>. The machine-readable schema
@@ -1690,6 +1703,9 @@ const isMain =
   fileURLToPath(new URL(process.argv[1], "file://")) ===
     fileURLToPath(import.meta.url);
 if (isMain) {
+  // First, so that a build that stops anywhere leaves no release to publish.
+  rmSync(join(site, "public/spec"), { recursive: true, force: true });
+  rmSync(join(site, "public/schema"), { recursive: true, force: true });
   await (async () => {
     const index = buildIndex();
     mkdirSync(join(site, "src/generated"), { recursive: true });
@@ -1798,16 +1814,33 @@ if (isMain) {
     // unknown keys apart from the reserved `ext`, so a typo fails loudly instead
     // of being ignored by the open runtime schema.
     mkdirSync(join(site, "public/schema/authoring"), { recursive: true });
-    const schemaBytes = readFileSync(
-      join(repo, "docs/schema/coffeejson-1.0.schema.json"),
-    );
+    let tags = [];
+    let why = "";
+    try {
+      tags = formatTags(repo);
+    } catch (err) {
+      why = ` (${err.message.split("\n")[0]})`;
+    }
+    // `/schema/1.0` names the major line, so a later major's tag is not its source.
+    const newest = tags.find((tag) => tag.startsWith("1."));
+    if (newest === undefined)
+      die(
+        `no format tag in this checkout: fetch the tags and the full history${why}`,
+      );
+    // The deploy runs no harness, so a release that changed stops the build here.
+    const broken = releaseFindings(repo);
+    if (broken.length > 0) die(broken.join("\n"));
+    // From the newest format tag and not from the tree, which carries changes
+    // that no release has made yet.
+    const released = readAtTag(repo, newest);
+    const schemaBytes = released.read("docs/schema/coffeejson-1.0.schema.json");
     writeFileSync(join(site, "public/schema/1.0"), schemaBytes);
     writeFileSync(
       join(site, "public/schema/coffeejson-1.0.schema.json"),
       schemaBytes,
     );
-    const authoringBytes = readFileSync(
-      join(repo, "docs/schema/coffeejson-1.0.authoring.schema.json"),
+    const authoringBytes = released.read(
+      "docs/schema/coffeejson-1.0.authoring.schema.json",
     );
     writeFileSync(join(site, "public/schema/authoring/1.0"), authoringBytes);
     writeFileSync(
@@ -1815,20 +1848,39 @@ if (isMain) {
       authoringBytes,
     );
     console.log(
-      "gen: schema → public/schema/1.0 + /schema/authoring/1.0 (+ aliases)",
+      `gen: schema at tag ${newest} → public/schema/1.0 + /schema/authoring/1.0 (+ aliases)`,
     );
+
+    // A cut whose tag has not been pushed is not a release, and is not served.
+    const releases = frozenTags(repo).map(versionOf);
+    for (const [path, bytes] of frozenTree(repo)) {
+      if (!releases.includes(dirname(path))) continue;
+      const out = join(site, "public/spec", path);
+      mkdirSync(dirname(out), { recursive: true });
+      writeFileSync(out, bytes);
+    }
+    console.log(`gen: spec/ → public/spec/ (${releases.length} releases)`);
 
     // Every schema must resolve at the address it claims. A `$id` beneath a path
     // that is itself a file can never exist, and one that 404s sends a consumer
     // to a URL that never answers.
-    for (const { $id: id } of [runtimeSchema, authoringSchema]) {
-      if (!id?.startsWith(`${SITE_URL}/`))
-        die(`$id ${id} is not on ${SITE_URL}`);
-      const served = join(site, "public", id.slice(SITE_URL.length));
-      if (!existsSync(served))
-        die(`$id ${id} does not resolve — nothing served at ${served}`);
+    const servedSchemas = [
+      "schema/1.0",
+      "schema/authoring/1.0",
+      ...releases.flatMap((version) => [
+        `spec/${version}/schema.json`,
+        `spec/${version}/authoring.schema.json`,
+      ]),
+    ];
+    for (const path of servedSchemas) {
+      const { $id: id } = JSON.parse(
+        readFileSync(join(site, "public", path), "utf8"),
+      );
+      if (id !== `${SITE_URL}/${path}`) die(`/${path} carries the $id ${id}`);
     }
-    console.log("gen: verified both schemas resolve at their $id");
+    console.log(
+      `gen: verified ${servedSchemas.length} schemas are served at their $id`,
+    );
 
     // REPLACED, not written over. A slug that stops existing leaves a directory
     // vite discovers as an MPA input, publishing a page for a document the corpus

@@ -1,5 +1,5 @@
 {
-  "coffeejson": "1.1",
+  "coffeejson": "1.2",
   "beans": [
     {
       "name": "Aster",
@@ -44,6 +44,19 @@
       "ratio": 15,
       "grind": { "size": "medium" },
       "finish_s": 375,
+      "lang": "en",
+      "author": { "name": "Verve Coffee", "url": "https://www.vervecoffee.com", "type": "organization" },
+      "based_on": "https://www.vervecoffee.com/products/aster"
+    },
+    {
+      "title": "Verve Aster Espresso",
+      "method": "espresso",
+      "basis": "yield",
+      "recommended": true,
+      "coffee": { "min": 19.7, "max": 20, "unit": "gram" },
+      "yield": { "min": 27, "max": 32, "unit": "gram" },
+      "grind": { "size": "fine" },
+      "notes": "The page prints the time as 22-26 sec. and the ratio as N/A.",
       "lang": "en",
       "author": { "name": "Verve Coffee", "url": "https://www.vervecoffee.com", "type": "organization" },
       "based_on": "https://www.vervecoffee.com/products/aster"

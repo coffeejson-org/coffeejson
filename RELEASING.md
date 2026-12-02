@@ -1,9 +1,8 @@
-# Releasing a package
+# Releasing
 
 `@coffeejson/core` and `@coffeejson/react` version together, on semver, apart
 from the format ([Versioning](docs/spec/07-versioning.md#what-you-can-rely-on-today)).
-The format's own release is the root `CHANGELOG.md` and a `major.minor` tag
-such as `1.1`; this page is the packages, and the agent skills at the end.
+This page is the packages, then the format, and the agent skills at the end.
 
 ## Before the publish, in one commit
 
@@ -45,8 +44,33 @@ provenance attestation and no commit reference. The tag is the only record.
     git tag -a react-v<version> -m "@coffeejson/react <version>"
     git push origin main core-v<version> react-v<version>
 
+With a format release, push once instead, with the format tag
+([The format](#the-format)).
+
 Then start the next `## [Unreleased]` in `packages/core/CHANGELOG.md` with
 the first change that lands.
+
+## The format
+
+1. In the commit that closes the root `CHANGELOG.md` heading, run
+   `node tools/cut-spec.mjs <major.minor.patch>` after every other edit.
+   `pnpm test` fails until `spec/` holds what the documents say.
+2. Tag a commit that holds the cut: `1.2` for 1.2.0, `1.2.1` for a patch. Push
+   the tag and `main` in one push:
+
+       git tag -a 1.2 -m "CoffeeJSON 1.2"
+       git push --atomic origin main 1.2 <package tags>
+
+   The site serves `/spec/` and `/schema/1.0` from the format tags, and only a
+   push to `main` deploys it. After a tag pushed on its own, run
+   `gh workflow run deploy-pages.yml --ref main`.
+3. When the deploy ends, this prints nothing:
+
+       git show 1.2:docs/schema/coffeejson-1.0.schema.json > /tmp/cj-schema
+       curl -s https://coffeejson.org/schema/1.0 | cmp - /tmp/cj-schema
+
+   Do the same for `coffeejson-1.0.authoring.schema.json` and
+   `/schema/authoring/1.0`.
 
 ## The agent skills
 

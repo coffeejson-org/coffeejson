@@ -2,24 +2,18 @@
 
 A **Bean** describes the identity of a coffee: where it comes from, how it was
 processed, how it was roasted, and what the roaster says it tastes like. In
-v1.1 a Bean is a **top-level entity**, carried as an element of the `beans`
-array in the [document envelope](02-envelope.md). A one-element `beans` array
-shares a single coffee. A multi-element array carries a catalog of distinct
-coffees. Both are independent of any recipe. When a one-element `beans` array
-is co-located with `recipes`, those recipes are *for* that coffee. This is the
-[bag-to-brew](02-envelope.md#association-co-location) case: the coffee and the
-way to brew it in one document.
+v1.2 a Bean is a **top-level entity**, carried as an element of the `beans`
+array in the [document envelope](02-envelope.md). The envelope defines [one
+and several beans](02-envelope.md#single-vs-multiple-beans) and the
+[bag-to-brew](02-envelope.md#association-co-location) case.
 
-A **blend is one Bean**, a single element of `beans`. It is expressed as an
-[origin](#origin-object) of `type: "blend"` with several `items`, or with no
-`items` at all when the components are not published. A multi-element `beans`
-array is for several *distinct* coffees, never the components of a single
-blend.
+A **blend is one Bean**. Its [origin](#origin-object) has `type: "blend"` with
+several `items`, or with no `items` when the components are not published. A
+multi-element `beans` array is for several *distinct* coffees, never the
+components of a single blend.
 
-Every field is optional. A Bean can be as thin as a roaster name or as rich as
-a full origin record. It carries no inventory or personal state (principle 4,
-[Overview](01-overview.md)): no bag weight, no purchase date, no personal
-rating.
+Every field is optional. A Bean carries no inventory or personal state
+([Overview, principle 4](01-overview.md#how-the-data-is-modeled)).
 
 ```json
 {
@@ -85,24 +79,16 @@ rating.
 A Bean spans two of the format's three [provenance tiers](01-overview.md#how-the-data-is-modeled):
 
 - **Tier 2 — declared claims** (roaster claims): `origin` (including each
-  item's `name`, `process`, `harvest_time`, and blend `percentage`), `process`,
-  `drying_method`, `varietals`, `roast_level`, `roast_agtron`, `roast_date`,
-  `rest_days`, `production_roaster`, `decaf`, `form`, `preferred_extraction`,
-  `certifications`. These are normalized to factual, queryable forms (ISO
-  country codes, meters, the Agtron number, an ISO date). They remain
-  *claims* on the bag: normalized, not independently verified.
-  `certifications` in particular is a *stated* claim, never an independent
-  audit.
+  item's `name`, `process`, `harvest_time`, and blend `percentage`),
+  `process`, `drying_method`, `varietals`, `roast_level`, `roast_agtron`,
+  `roast_date`, `rest_days`, `production_roaster`, `decaf`, `form`,
+  `preferred_extraction`, `certifications`.
 - **Tier 3 — attributed subjective** (sensory): `roaster_notes` and
   `description`, always attributed to the roaster, never asserted as bare fact.
 
-`id`, `url`, `images`, and `lang` sit **outside** the tiers. They are reference
-metadata, not a fact, claim, or opinion *about the coffee*. `id` is a
-document-local handle so a recipe can point at this bean ([below](#id)).
-`url` is a pointer to the roaster's product page and `images` to its product
-photography. A consumer can follow them or ignore them. They assert nothing
-about the coffee's identity or taste. `lang` hints the language of the human
-text fields, as on the Recipe.
+`id`, `url`, `images`, and `lang` sit **outside** the tiers. They are
+reference metadata, not a fact, claim, or opinion *about the coffee*. A
+consumer can follow `url` and `images` or ignore them.
 
 A drinker's *personal* rating is Tier 3 too, but CoffeeJSON does **not** carry
 it (principle 4: that is personal state, not the coffee's identity).
@@ -110,60 +96,50 @@ it (principle 4: that is personal state, not the coffee's identity).
 ### `id`
 
 `id` exists for exactly one job: it lets a recipe in the **same document**
-name this bean via [`bean_ref`](03-recipe.md#bean_ref). It is necessary only
-when `beans` carries several coffees, because a single co-located bean needs
-no identifier (see [Envelope § Association](02-envelope.md#association-co-location)).
+name this bean via [`bean_ref`](03-recipe.md#bean_ref). See [Envelope §
+Association](02-envelope.md#association-co-location).
 
 - Any non-empty string is a valid `id`. A short slug (`"nano-challa"`) reads
-  well in a URL-embedded document, but no format is imposed.
+  well in a URL-embedded document.
 - Every `id` present **MUST** be unique within the document's `beans` array,
   compared **case-sensitively**. If several beans share an id, the document is
   malformed. A consumer **MUST NOT** fail, and **SHOULD** treat references to
   that id as unresolved.
-- An `id` is a **local label, not an identity**. It implies no registry and
-  no account, and it is not stable across documents. Two documents can reuse
-  the same string for different coffees. Anything that would only make sense
-  as a global key is inventory state and out of scope (principle 4,
-  [Overview](01-overview.md)).
+- An `id` is a **local label, not an identity**. It implies no registry and no
+  account, and it is not stable across documents. Two documents can reuse the
+  same string for different coffees.
 
 ### Roast level and Agtron
 
-`roast_level` is the categorical claim (`light` … `extra_dark`).
-`roast_agtron` is the measurable counterpart on the Agtron Gourmet scale. They
-are complementary, not redundant. A producer **MAY** emit either or both. When
-both are present and they disagree, a consumer **SHOULD** prefer
-`roast_agtron` for any numeric comparison and use `roast_level` for display.
-It **MUST NOT** reject the document.
+A producer **MAY** emit `roast_level`, `roast_agtron`, or both. When both are
+present and they disagree, a consumer **SHOULD** prefer `roast_agtron` for any
+numeric comparison and use `roast_level` for display. It **MUST NOT** reject
+the document.
 
-The six values follow the scale specialty coffee is sold and filtered with at
-retail. Marketplace facets run *Light / Light-Medium / Medium / Medium-Dark /
-Dark / Extra-Dark*. A roaster's own scale name ("Expressive Dark") is not
-normalized away. It stays in `description`, and `roast_level` carries the
-comparable category.
+The six values are in [Vocabularies §
+`roast_level`](06-vocabularies.md#roast_level). A roaster's own scale name
+("Expressive Dark") is not normalized away. It stays in `description`, and
+`roast_level` carries the comparable category.
 
-A roaster's own *number* is treated the same way, and the rule is stricter
-because the failure is silent. `roast_agtron` carries a value stated on the
-Agtron Gourmet scale and nothing else. A bounded house dial, or an
-Agtron-derived scale the roaster describes as adapted, is a different
-measurement in the same shape. A producer **MUST NOT** emit it in this field.
-The hazard is that such a number often falls *inside* 0–100 and so validates.
-No consumer can tell it from a Gourmet reading, and the two commonly disagree
-about which end of the scale is dark. Omit the field unless the source states
-the scale, and keep the roaster's figure in `description` in their words. A
-house number is comparable only within that one roaster's catalog, so
-nothing comparable is lost. Trade names ("Full City+"), house scale names, and
-marketplace tiers all resolve to `roast_level` by the roaster's own stated
-intent. This specification publishes no conversion table, because none is
-authoritative. Trade names have no governing body, roasters disagree, and
+A roaster's own *number* follows a stricter rule. `roast_agtron` carries a
+value stated on the Agtron Gourmet scale and nothing else. A bounded house
+dial, or an Agtron-derived scale the roaster describes as adapted, is a
+different measurement in the same shape. A producer **MUST NOT** emit it in
+this field. Such a number often falls *inside* 0–100 and so validates, and no
+consumer can tell it from a Gourmet reading. The two commonly disagree about
+which end of the scale is dark. Omit the field unless the source states the
+scale, and keep the roaster's figure in `description` in their words. Trade
+names ("Full City+"), house scale names, and marketplace tiers all resolve to
+`roast_level` by the roaster's own stated intent. This specification publishes
+no conversion table, because none is authoritative. Roasters disagree, and
 Agtron readings vary with sample preparation.
 
 ### Rest window
 
-Roasters publish when to drink a coffee, not only when it was roasted. Often it
-is a labeled field on every bag (`エイジング`, "aging"), sometimes a sentence
-("rest at least 14 days"). It is a brewing precondition, and it is not
-derivable from `roast_date`. How long a coffee needs to degas depends on the
-roast and the roaster's judgment, not on the calendar.
+Roasters publish a rest window in a labeled field (`エイジング`, "aging") or in a
+sentence ("rest at least 14 days"). It is a brewing precondition, and it is
+not derivable from `roast_date`. How long a coffee needs to degas depends on
+the roast and the roaster's judgment.
 
 ```json
 "rest_days": { "min": 14 }
@@ -173,58 +149,43 @@ roast and the roaster's judgment, not on the calendar.
 ```
 
 Both bounds are day counts from `roast_date`, and at least one **MUST** be
-present. `min` is the degassing period. Brew before it and the coffee is still
-outgassing. `max` is where the roaster stops recommending it. A roaster who
-states only one bound states only one. Nothing is inferred from the other end.
+present. `min` is the degassing period. `max` is where the roaster stops
+recommending it. When a roaster states only one bound, nothing is inferred
+from the other end.
 
-A roaster can publish a *peak* inside a wider limit ("best at 2–3 weeks,
-good within 2 months"). The bounds carry the recommended window, and the peak
-stays in `description`. The format carries the window the roaster stands
-behind, not a three-point curve.
+When a roaster publishes a *peak* inside a wider limit ("best at 2–3 weeks,
+good within 2 months"), the bounds carry the recommended window, and the peak
+stays in `description`.
 
-This is the coffee's own claim about itself, not a shelf life. It says nothing
-about a particular bag's age, which would be inventory state (principle 4).
+This is the coffee's own claim about itself, not a shelf life.
 
 ### Production roaster
 
-`production_roaster` names the roasting **machine** the coffee is produced on:
-`"Diedrich CR-70"`, `"Loring S70 Peregrine"`, `"Probat P25"`. Roasters
-increasingly print it beside process and drying method as production
-provenance. It is a Tier-2 declared claim and a **free string** (no
-machine registry). It is distinct from `roaster`, the company. A consumer
-shows it verbatim or ignores it.
+`production_roaster` is the roasting machine. It is distinct from `roaster`, the
+company. A consumer shows it verbatim or ignores it.
 
 ### Preferred extraction
 
-`preferred_extraction` states what the roaster **developed the roast for**:
-`espresso`, `filter`, or `omni` (both, on purpose). Roasters increasingly
-print it as a structured attribute ("Preferred Extraction: Espresso"), and
-bean-importing apps model the same concept (Beanconqueror's *bean roasting
-type*). It is a Tier-2 **declared claim about intent**, never a restriction.
-Any coffee can be brewed any way. It says nothing about which co-located
-recipe to prefer. That is the recipe's
-[`recommended`](03-recipe.md#recommended) flag. Unknown value → ignore the
-field. See
-[Vocabularies § `preferred_extraction`](06-vocabularies.md#preferred_extraction).
+`preferred_extraction` states what the roaster **developed the roast for**. It
+is a Tier-2 **declared claim about intent**, never a restriction. Any coffee
+can be brewed any way. It says nothing about which co-located recipe to
+prefer. That is the recipe's [`recommended`](03-recipe.md#recommended) flag.
+Unknown value → ignore the field. See [Vocabularies §
+`preferred_extraction`](06-vocabularies.md#preferred_extraction).
 
 ### Varietals
 
-`varietals` is an array of canonical varietal names or slugs, for example
-`Bourbon`, `Caturra`, `Catuai`, `Typica`, `Gesha`, `SL28`, `Heirloom`,
-`Pacamara`. A shared registry maps aliases and breeding codes (for example
-`CAT129` / `Nyika`, `H1`) to a canonical name. A consumer that does
-not recognize a value **MUST** pass it through unchanged rather than drop it.
-See [Vocabularies § Varietal registry](06-vocabularies.md#varietal-registry).
+`varietals` is an array of canonical varietal names or slugs. A consumer that
+does not recognize a value **MUST** pass it through unchanged rather than drop
+it. See [Vocabularies § Varietal
+registry](06-vocabularies.md#varietal-registry).
 
 ### Roaster notes
 
-`roaster_notes` are tasting descriptors **as claimed by the roaster**: a
-Tier-3 attributed claim, never a bare assertion that the coffee *is*
-blueberry. They are free strings. A later revision may align them to
-the Coffee Taster's Flavor Wheel lexicon, published by the Specialty Coffee
-Association and World Coffee Research (see [Versioning § Reserved
-extensions](07-versioning.md#reserved-extensions)). Until then, a consumer
-**MUST** accept arbitrary strings.
+`roaster_notes` are tasting descriptors **as claimed by the roaster**. They
+are free strings. A [reserved extension](07-versioning.md#reserved-extensions)
+may align them to a published lexicon. Until then, a consumer **MUST** accept
+arbitrary strings.
 
 `roaster_notes` is distinct from a structured cupping score, which is a
 reserved `tasting` extension and not part of the format.
@@ -232,42 +193,34 @@ reserved `tasting` extension and not part of the format.
 ### Description
 
 `description` carries the roaster's own prose about the coffee, the paragraph
-on the bag or product page, **as written**. Like `roaster_notes` it is Tier-3
-attributed text: the roaster's voice, never normalized, never asserted as
-fact. A consumer **SHOULD** show it attributed, because it is marketing prose,
-not a neutral summary. It **MUST NOT** parse it for structured data the
-document also carries elsewhere. `lang` hints its language. Structured facts
-(origin, process, notes) belong in their own fields, not only in the prose.
+on the bag or product page, **as written**. A consumer **SHOULD** show it
+attributed. It **MUST NOT** parse it for structured data the document also
+carries elsewhere. Structured facts (origin, process, notes) belong in their
+own fields, not only in the prose.
 
 ### Drying method
 
 `drying_method` records **how the coffee was dried** after processing, for
 example `raised_bed` (African / raised beds), `patio`, `covered_patio`,
 `mechanical` (guardiola / drum). It is distinct from `process`, the
-post-harvest ferment/wash decision. Two washed coffees can be patio-dried and
-raised-bed-dried, and roasters increasingly print it as structured provenance
-rather than prose. It is a **free string** with no controlled
-vocabulary. A consumer that does not recognize a value **MUST** pass it
-through unchanged. A later revision may introduce a `drying_method` registry,
-a data change rather than a version bump (see [Versioning § Registry
-governance](07-versioning.md#registry-governance)).
+post-harvest ferment/wash decision. It is a **free string**. A consumer that
+does not recognize a value **MUST** pass it through unchanged. See
+[Vocabularies § Drying method](06-vocabularies.md#drying-method).
 
 ### Certifications
 
 `certifications` is an array of **roaster-declared** certification or
 production-claim strings, for example `organic`, `fair_trade`,
-`rainforest_alliance`, `kosher`, `biodynamic`, `regenerative_organic`.
-They are **free strings**. A later vocabulary may normalize common claims. A
+`rainforest_alliance`, `kosher`, `biodynamic`, `regenerative_organic`. A
 certification here is a *stated claim on the bag* (Tier 2), never an
-independent audit. A consumer **MUST NOT** present it as verified, and
-**MUST** pass unknown values through unchanged.
+independent audit. A consumer **MUST NOT** present it as verified. For unknown
+values, see [Vocabularies §
+Certifications](06-vocabularies.md#certifications).
 
 ### Localizations
 
-The bilingual bag: a roaster who prints the same coffee in two languages
-carries the second in `localizations`, keyed by BCP-47 tag. A Bean
-localization carries `name`, `description`, and `roaster_notes`, the roaster's
-*wording*.
+A Bean localization carries `name`, `description`, and `roaster_notes`, the
+roaster's *wording*.
 
 ```json
 {
@@ -286,22 +239,13 @@ localization carries `name`, `description`, and `roaster_notes`, the roaster's
 ```
 
 The shared rules are stated once under [Recipe §
-Localizations](03-recipe.md#localizations) and apply here unchanged. Those
-are: `lang` required, only the publisher's own translation, BCP-47 lookup
-matching, and no non-text member in the authoring schema. What is specific
-to a Bean:
+Localizations](03-recipe.md#localizations) and apply here unchanged. What is
+specific to a Bean:
 
 - **The coffee's identity never varies.** `origin`, `process`, `varietals`,
-  `roast_level`, `altitude`, and dates never appear in a localization. None of
-  them change with the language the bag is printed in. A Yirgacheffe is grown
-  in the same place in every language.
+  `roast_level`, `altitude`, and dates never appear in a localization.
 - **`roaster_notes` is replaced whole, not matched item by item.** Descriptor
-  lists get rewritten in translation rather than mapped one-to-one. A roaster
-  who prints four notes in Japanese and three in English has published exactly
-  that. Pairing them by position would invent a correspondence they never
-  claimed. This is the one exception to the positional rule for a recipe's
-  `steps`. There, position *is* the correspondence: step 2 is step 2 in every
-  language.
+  lists get rewritten in translation rather than mapped one-to-one.
 
 ---
 
@@ -324,16 +268,12 @@ to a Bean:
 `type` is a convenience label. A consumer **SHOULD** derive the effective type
 from `items.length` when `type` is absent (one item → single, more → blend).
 
-Both can be omitted independently, and `type` alone is a complete statement.
-Blends routinely do not publish their component origins. A producer that knows
-only "this is a blend" **MUST** be able to say exactly that, as
-`{ "type": "blend" }`. It does not invent components or discard the fact.
-This is the one case where `type` is not derivable and so not redundant.
+Both can be omitted independently, and `type` alone is a complete statement. A
+producer that knows only "this is a blend" **MUST** be able to say exactly
+that, as `{ "type": "blend" }`. It does not invent components or discard the
+fact.
 
-An **empty** `items` array is invalid. Absent and empty would otherwise be two
-spellings of the same claim, and the honest one is absence. A producer that
-publishes no components has nothing to assert. It does not assert that there
-are none.
+An **empty** `items` array is invalid.
 
 ## OriginItem object
 
@@ -354,43 +294,29 @@ are none.
 | `percentage` | number | no | This component's share of a **blend**, `0`–`100`. Meaningful only when the origin has several `items`; omit for a single origin. |
 
 ¹ All fields are optional, but an item **SHOULD** carry at least `country`.
-An origin item with no country conveys little and is hard to localize.
 
-The exception is a source that names no country itself. A roaster who writes
-only "East Africa" has named a real growing region that spans several
-countries. An inferred code would assert a precision they did not, and a
-dropped component would turn a two-component blend into a single origin.
-Record what the source states, usually `region`. Accept that it renders in
-one language. **Never invent a `country` to satisfy this SHOULD.**
+The exception is a source that names no country itself. An inferred code would
+assert a precision the source did not. Record what the source states, usually
+`region`. Accept that it renders in one language. **Never invent a `country`
+to satisfy this SHOULD.**
 
-`region` carries the growing region **at whatever granularity the source
-states it**, and the variance runs in both directions. It is usually
-sub-national (`Guji`, `Huila`), sometimes supra-national (`East Africa`,
-`Central and South America`). Sometimes it is narrower than a country in a way
-that still names no country: an island (`Sumatra`) listed where the sibling
-components name states. All three are well-formed, and all three can appear
-without `country`. A consumer that groups by country will find items with no
-country for both reasons: the source was too broad, or too narrow. Both are
-faithful records, and neither is an error to repair.
+A `region` can also be narrower than a country and still name none, such as an
+island (`Sumatra`) listed where the sibling components name states. Any
+`region` can appear without `country`. A consumer that groups by country will
+find items with no country, because the source was too broad or too narrow.
+Neither is an error to repair.
 
-`country` uses [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1)
-codes (two uppercase letters). This is the one origin field that is fully
-factual and localizable. `ET` renders as "Ethiopia", "エチオピア", or "Etiópia"
-depending on the consumer's locale. See
-[Vocabularies § Country codes](06-vocabularies.md#country-codes).
+For `country`, see [Vocabularies § Country
+codes](06-vocabularies.md#country-codes).
 
 ### Who produced it
 
-A coffee's origin usually credits **more than one party**, and they are
-different kinds of thing. A roaster names a farmer *and* their farm, or a
-cooperative *and* the washing station that processed the lot. Sometimes a
-mill or an exporter is named as well. Sources that label their own fields
-make the distinction explicit. Japanese pages routinely print 生産者 (producer)
-beside 農園 (farm) as separate rows.
+A coffee's origin usually credits **more than one party**, of different kinds:
+a farmer *and* their farm, or a cooperative *and* the washing station that
+processed the lot. Sometimes a roaster names a mill or an exporter as well.
 
 So `producers` is an array of [Party](03-recipe.md#party-object) entries, each
-with an optional `role`. It is the same object a roaster or a recipe author
-is, so a consumer renders one with the code it already has:
+with an optional `role`:
 
 ```json
 "producers": [
@@ -401,18 +327,12 @@ is, so a consumer renders one with the code it already has:
 
 - **Order is the source's.** No entry is "primary". A consumer that shows one
   shows the first and **SHOULD** keep the rest reachable.
-- **`role` is omitted when the source does not label the party.** That is
-  common, and honest. An entry that is only `{ "name": "Finca Las Brisas" }`
-  says exactly what the page said, no more.
-- **`role` is an [open registry](06-vocabularies.md#producer-role)**, so a
-  supply chain that names a part this list does not cover needs no spec
-  revision. A consumer shows an unrecognized role beside the name rather than
-  drop the party.
+- **`role` is omitted when the source does not label the party.**
+- **`role` is an [open registry](06-vocabularies.md#producer-role).**
 
 ### Processes are a set
 
-`process` is a **list**, on the bean and on each origin item, because sources
-routinely state more than one and a single value cannot carry them:
+`process` is a **list**, on the bean and on each origin item:
 
 ```json
 "process": ["anaerobic", "honey"]
@@ -422,37 +342,25 @@ Two readings, one field:
 
 - **One coffee, several processes.** A bag that states "Double Anaerobic
   Honey" had an anaerobic fermentation *and* a honey drying. `honey` alone is
-  true but incomplete. The coffee becomes indistinguishable from a plain honey
-  in any search, which is exactly what the roaster was selling against.
-- **A blend, stated at bag level without assignment.** A roaster prints
-  "Process / Washed, Natural" for a three-origin blend. That says the bag
-  contains coffee of each, without saying which component is which. The
-  bag-level list is that claim exactly. The items stay silent rather than
-  invent an assignment.
+  true but incomplete.
+- **A blend, stated at bag level without assignment.** "Process / Washed,
+  Natural" on a three-origin blend says the bag contains coffee of each. The
+  items stay silent rather than invent an assignment.
 
-Both are true statements of the same shape, *these processes are present in
-this coffee*. Which reading applies is answered by the
-[origin](#origin-object), not by this field. A single element is the common
-case and needs no thought.
+Both state that *these processes are present in this coffee*. The
+[origin](#origin-object) answers which reading applies, not this field.
 
 **Order carries no meaning.** Publishers state the parts in whatever order
-they like, and it is rarely the order they happened in. One bag writes
-"Double Anaerobic Honey" (fermentation first). Another writes "ナチュラル、アナロビック"
-(drying first) for the same shape of coffee. A consumer **MUST NOT** read the
-first element as primary.
+they like. A consumer **MUST NOT** read the first element as primary.
 
 When a blend's components differ, a washed Colombia beside a natural Ethiopia,
 the difference belongs on the **item**. Item-level `process` and `varietals`
-state each component's own, and `name` carries the component's label. A blend
-that names eight varieties across four components has them on the
-components. A single bean-level list would assert an eight-variety mixture
-the roaster never claimed. Bean-level `process` remains the bag-level claim
-about the coffee as a whole. When both are present and disagree, the item is
-the more specific claim.
+state each component's own, and `name` carries the component's label.
+Bean-level `process` remains the bag-level claim about the coffee as a whole.
+When both are present and disagree, the item is the more specific claim.
 
-Components can also be stated at different **granularities**, because roasters
-describe them that way. Here one component is a country and its department.
-The other is a region the roaster names without naming a country:
+In this blend, one component is a country and its department. The other is a
+region the roaster names without naming a country:
 
 ```json
 "origin": { "type": "blend", "items": [
@@ -487,6 +395,7 @@ coffee origins are commonly listed as elevation bands.
 | `unit` | string | yes | Length unit identifier: `meter` or `foot`. |
 
 An Altitude object **MUST** contain `unit` and at least one of `value`, `min`,
-or `max`. Producers **SHOULD** emit `meter`. `foot` is allowed for sources
-that state elevation in feet. Consumers **MUST** convert any recognized
-altitude unit to their canonical store and localize display at the edges.
+or `max`. `value` **MUST NOT** appear together with `min` or `max`. Producers
+**SHOULD** emit `meter`. `foot` is allowed for sources that state elevation in
+feet. Consumers **MUST** convert any recognized altitude unit to their
+canonical store and localize display at the edges.

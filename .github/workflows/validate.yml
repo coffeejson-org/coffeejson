@@ -43,21 +43,20 @@ jobs:
   workspaces:
     runs-on: ubuntu-latest
     steps:
-      # The site tests read sitemap dates from git history, so fetch all of it.
+      # The site build reads sitemap dates from git history, and which releases
+      # to serve from the format tags, so fetch all of it.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # An installed plugin updates only when its version changes.
-      - name: A changed plugin carries a new version
-        run: |
-          last=$(git log -1 --format=%H -G'"version":' -- plugins/coffeejson/plugin.json)
-          git diff --quiet "$last" HEAD -- plugins/coffeejson ||
-            { echo "plugins/coffeejson changed after $last last set its version"; exit 1; }
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
           node-version: 26
           cache: pnpm
+      # An installed plugin updates only when its version rises, so a push that
+      # changes it raises the version once, against what was pushed before.
+      - name: A push that changes the plugin raises its version
+        run: node tools/check-plugin-version.mjs "${{ github.event.pull_request.base.sha || github.event.before }}"
       - run: pnpm install --frozen-lockfile
       - run: pnpm -r build
       - run: pnpm -r test

@@ -33,9 +33,8 @@ optional.
 | What a transcription is, and how one reaches the corpus | `recipes/README.md`; `CONTRIBUTING.md` |
 
 Validate against `docs/schema/coffeejson-1.0.authoring.schema.json`, not the
-runtime schema: the runtime one is permissive and a misspelled key disappears
-in silence; the authoring one closes every object. `references/validating.md`
-has the commands.
+runtime schema, which accepts a misspelled key in silence.
+`references/validating.md` has the commands.
 
 ## The source rules
 

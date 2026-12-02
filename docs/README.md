@@ -6,8 +6,6 @@ specification prose, the prose wins.
 
 ## Specification
 
-Read in order; each chapter is self-contained enough to cite on its own.
-
 1. [**Overview**](spec/01-overview.md) — scope, the three entities, design
    principles, and the conformance language (MUST / SHOULD / MAY).
 2. [**Document envelope**](spec/02-envelope.md) — the `coffeejson` version
@@ -26,10 +24,8 @@ Read in order; each chapter is self-contained enough to cite on its own.
 
 ## Transport binding
 
-- [**Transport**](transport.md) — a document as a file, inside a share URL,
-  or in a QR code. Normative for the binding only. The data model defines no
-  transport, and an implementation may ignore the binding entirely. Its share-URL
-  rules are executable as
+- [**Transport**](transport.md) — a document as a file, a share URL, or a QR
+  code. Normative for the binding only. Its share-URL rules are executable as
   [`fixtures/transport/scan-vectors.json`](../fixtures/README.md#transport).
 
 ## Guides (non-normative)
@@ -40,13 +36,12 @@ Read in order; each chapter is self-contained enough to cite on its own.
 ## Schema
 
 - [`schema/coffeejson-1.0.schema.json`](schema/coffeejson-1.0.schema.json) —
-  JSON Schema (Draft 2020-12). It permits unknown properties, because
-  consumers MUST ignore unknown fields
-  ([Overview § Forward compatibility](spec/01-overview.md#the-forward-compatibility-contract-summary)).
+  JSON Schema (Draft 2020-12). It permits unknown properties.
 - [`schema/coffeejson-1.0.authoring.schema.json`](schema/coffeejson-1.0.authoring.schema.json) —
   the strict, generated producer-lint variant
   ([Integration guide § Lint your output](integration-guide.md#producing--the-export-checklist)).
   Never an import gate.
-- [`../fixtures/`](../fixtures/README.md) — the conformance corpus. `pnpm test`
-  validates it, and every complete JSON example in these docs, against the
-  schema.
+- [`../spec/`](../spec/) — each release from 1.2.0 on, frozen: both schemas, the
+  chapters, and the transport page
+  ([Versioning § Released versions](spec/07-versioning.md#released-versions)).
+- [`../fixtures/`](../fixtures/README.md) — the conformance corpus.

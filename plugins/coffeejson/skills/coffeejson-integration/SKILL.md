@@ -51,8 +51,7 @@ A **proxy** is pass-through. **My own model with a CoffeeJSON attachment**
 is document as an attachment, or working set plus carried raw once you
 project columns out of it. **Raw CoffeeJSON objects** is wire types as the
 model. For a stateful app the recommendation is **working set plus carried
-raw**: the only row that keeps native query and edit without losing the
-fields you did not model.
+raw**.
 
 ## Route by task
 
