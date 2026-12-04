@@ -1176,6 +1176,7 @@ const linkedMd = new Map(
     join(root, "CHANGELOG.md"),
     join(root, "RELEASING.md"),
     join(root, "fixtures", "README.md"),
+    join(root, "registries", "README.md"),
     // The package READMEs are link targets from docs/, so their anchors are part
     // of the graph the docs rely on.
     join(root, "packages", "core", "README.md"),
