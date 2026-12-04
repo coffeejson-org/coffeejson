@@ -1,0 +1,233 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { parseArgs } from "node:util";
+import { deflateSync } from "node:zlib";
+import {
+  type DecodeResult,
+  decodeDocumentText,
+  decodePayload,
+  decodeScanned,
+  encodePayload,
+  MAX_PAYLOAD_BYTES,
+} from "@coffeejson/core";
+
+export interface Io {
+  out: (line: string) => void;
+  err: (line: string) => void;
+  readFile: (path: string) => Uint8Array;
+}
+
+const defaultIo: Io = {
+  out: (line) => process.stdout.write(`${line}\n`),
+  err: (line) => process.stderr.write(`${line}\n`),
+  readFile: (path) => readFileSync(path),
+};
+
+const USAGE = `usage: coffeejson <command> [options]
+
+Validate, decode and encode CoffeeJSON documents.
+
+commands:
+  validate <file> [--strict]   validate a document file against the schema
+                               (--strict: the authoring schema)
+  decode <url-or-payload>      print the document a share URL or a bare
+                               payload carries, unchanged
+  encode <file> [--compress] [--url] [--host <host>]
+                               encode a document file as a share payload
+                               (--url: a share URL; --host defaults to
+                               coffeejson.org)`;
+
+class UsageError extends Error {}
+
+const WRAPPER_KEYWORDS = new Set(["if", "propertyNames"]);
+const HAS_SCHEME = /^\s*[A-Za-z][A-Za-z0-9+.-]*:/;
+const UTF8_BOM = [0xef, 0xbb, 0xbf];
+
+interface Issue {
+  instancePath: string;
+  keyword: string;
+  message?: string;
+}
+type Validator = ((doc: unknown) => boolean) & { errors?: Issue[] | null };
+
+const require = createRequire(import.meta.url);
+const validators = new Map<boolean, Validator>();
+
+function validatorFor(strict: boolean): Validator {
+  let validate = validators.get(strict);
+  if (!validate) {
+    const Ajv2020 = require("ajv/dist/2020.js").default;
+    const addFormats = require("ajv-formats").default;
+    const ajv = new Ajv2020({ allErrors: true });
+    addFormats(ajv);
+    validate = ajv.compile(
+      require(
+        strict
+          ? "@coffeejson/core/schema/authoring"
+          : "@coffeejson/core/schema",
+      ),
+    ) as Validator;
+    validators.set(strict, validate);
+  }
+  return validate;
+}
+
+function readDocument(io: Io, path: string): DecodeResult {
+  let bytes = io.readFile(path);
+  if (UTF8_BOM.every((b, i) => bytes[i] === b)) bytes = bytes.subarray(3);
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return { ok: false, error: { kind: "not_utf8" } };
+  }
+  return decodeDocumentText(text);
+}
+
+function reportDecodeError(io: Io, result: DecodeResult & { ok: false }) {
+  const { kind, detail } = result.error;
+  io.err(`error: ${kind}${detail === undefined ? "" : ` (${detail})`}`);
+  return 1;
+}
+
+function pointerPath(instancePath: string): string {
+  const segments = instancePath
+    .split("/")
+    .slice(1)
+    .map((s) => s.replace(/~1/g, "/").replace(/~0/g, "~"));
+  return `/${segments.join("/")}`;
+}
+
+function validate(io: Io, file: string, strict: boolean): number {
+  const read = readDocument(io, file);
+  if (!read.ok) return reportDecodeError(io, read);
+  const check = validatorFor(strict);
+  // Not every ajv issue as ajv lists it: `if` and `propertyNames` only wrap an
+  // inner issue that is already listed, and ajv repeats one line per extra
+  // member. The Python CLI reports each failure once, and the two agree.
+  const lines = new Set(
+    (check(read.document) ? [] : (check.errors ?? []))
+      .filter((issue) => !WRAPPER_KEYWORDS.has(issue.keyword))
+      .map(
+        (issue) =>
+          `${pointerPath(issue.instancePath)}: ${issue.keyword}: ${issue.message ?? ""}`,
+      ),
+  );
+  const issues = [...lines];
+  for (const line of issues) io.out(line);
+  if (issues.length > 0) {
+    io.err(`${file}: ${issues.length} issue(s)`);
+    return 1;
+  }
+  io.out(`${file}: valid`);
+  return 0;
+}
+
+function decode(io: Io, input: string): number {
+  const result = HAS_SCHEME.test(input)
+    ? decodeScanned(input)
+    : decodePayload(input);
+  if (!result.ok) return reportDecodeError(io, result);
+  io.out(JSON.stringify(result.document, null, 2));
+  return 0;
+}
+
+function withoutNullMembers(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutNullMembers);
+  if (value !== null && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([, v]) => v !== null)
+        .map(([k, v]) => [k, withoutNullMembers(v)]),
+    );
+  return value;
+}
+
+function base64url(bytes: Uint8Array): string {
+  return Buffer.from(bytes)
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+export function payloadFor(doc: unknown, compress: boolean): string {
+  const plain = encodePayload(withoutNullMembers(doc));
+  const json = Buffer.from(plain, "base64url");
+  if (json.length > MAX_PAYLOAD_BYTES)
+    throw new Error(
+      `the document is ${json.length} bytes of JSON; a share payload carries at most ${MAX_PAYLOAD_BYTES}`,
+    );
+  return compress ? base64url(deflateSync(json, { level: 9 })) : plain;
+}
+
+function encode(
+  io: Io,
+  file: string,
+  options: { compress: boolean; url: boolean; host: string },
+): number {
+  const read = readDocument(io, file);
+  if (!read.ok) return reportDecodeError(io, read);
+  const payload = payloadFor(read.document, options.compress);
+  io.out(options.url ? `https://${options.host}/r?d=${payload}` : payload);
+  return 0;
+}
+
+function parse(args: string[], booleans: string[], strings: string[] = []) {
+  const options: Record<string, { type: "boolean" | "string" }> = {};
+  for (const name of booleans) options[name] = { type: "boolean" };
+  for (const name of strings) options[name] = { type: "string" };
+  try {
+    const { values, positionals } = parseArgs({
+      args,
+      options,
+      allowPositionals: true,
+    });
+    if (positionals.length !== 1)
+      throw new UsageError("expected exactly one argument");
+    return { values, arg: positionals[0] as string };
+  } catch (e) {
+    throw e instanceof UsageError ? e : new UsageError((e as Error).message);
+  }
+}
+
+export function run(argv: string[], io: Io = defaultIo): number {
+  const [command, ...rest] = argv;
+  try {
+    switch (command) {
+      case "validate": {
+        const { values, arg } = parse(rest, ["strict"]);
+        return validate(io, arg, values.strict === true);
+      }
+      case "decode":
+        return decode(io, parse(rest, []).arg);
+      case "encode": {
+        const { values, arg } = parse(rest, ["compress", "url"], ["host"]);
+        return encode(io, arg, {
+          compress: values.compress === true,
+          url: values.url === true,
+          host:
+            typeof values.host === "string" ? values.host : "coffeejson.org",
+        });
+      }
+      case "-h":
+      case "--help":
+        io.out(USAGE);
+        return 0;
+      default:
+        throw new UsageError(
+          command === undefined
+            ? "a command is required"
+            : `unknown command ${JSON.stringify(command)}`,
+        );
+    }
+  } catch (e) {
+    if (e instanceof UsageError) {
+      io.err(USAGE);
+      io.err(`coffeejson: error: ${e.message}`);
+      return 2;
+    }
+    io.err(`error: ${(e as Error).message}`);
+    return 1;
+  }
+}

@@ -1,0 +1,200 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { type Io, run } from "../src/cli.js";
+
+const repo = fileURLToPath(new URL("../../..", import.meta.url));
+const fixture = (...parts: string[]) => join(repo, "fixtures", ...parts);
+
+function cli(argv: string[], files: Record<string, Uint8Array | string> = {}) {
+  const out: string[] = [];
+  const err: string[] = [];
+  const io: Io = {
+    out: (line) => out.push(line),
+    err: (line) => err.push(line),
+    readFile: (path) => {
+      const inline = files[path];
+      if (inline === undefined) return readFileSync(path);
+      return typeof inline === "string" ? Buffer.from(inline) : inline;
+    },
+  };
+  const status = run(argv, io);
+  return { status, out: out.join("\n"), err: err.join("\n") };
+}
+
+describe("validate", () => {
+  it.each(readdirSync(fixture("valid")))(
+    "passes the valid fixture %s",
+    (name) => {
+      const r = cli(["validate", fixture("valid", name)]);
+      expect(r).toMatchObject({
+        status: 0,
+        out: `${fixture("valid", name)}: valid`,
+      });
+    },
+  );
+
+  it.each(readdirSync(fixture("invalid")))(
+    "fails the invalid fixture %s, by its decode kind or one line per issue",
+    (name) => {
+      const r = cli(["validate", fixture("invalid", name)]);
+      expect(r.status).toBe(1);
+      if (r.out === "") {
+        expect(r.err).toMatch(/^error: [a-z_]+( \(.*\))?$/);
+        return;
+      }
+      const lines = r.out.split("\n");
+      for (const line of lines) expect(line).toMatch(/^\/\S*: [\w ]+: /);
+      expect(r.err).toBe(
+        `${fixture("invalid", name)}: ${lines.length} issue(s)`,
+      );
+    },
+  );
+
+  it("checks the authoring schema with --strict, once per failed object", () => {
+    const file = fixture("valid", "forward-compat-unknown-fields.json");
+    expect(cli(["validate", file]).status).toBe(0);
+    const strict = cli(["validate", "--strict", file]);
+    expect(strict.status).toBe(1);
+    expect(strict.out).toBe(
+      "/recipes/0: additionalProperties: must NOT have additional properties",
+    );
+  });
+
+  it("reports a wrapped failure once, by the keyword that failed", () => {
+    const r = cli([
+      "validate",
+      fixture("invalid", "espresso-missing-yield.json"),
+    ]);
+    expect(r.out).toMatch(/^\/recipes\/0: required: /);
+    expect(r.out).not.toMatch(/: if: /);
+  });
+
+  it("reads a file that begins with a byte-order mark", () => {
+    const r = cli(["validate", fixture("transport", "bom-prefixed-file.json")]);
+    expect(r.status).toBe(0);
+  });
+
+  it("refuses a file that is not UTF-8 by its decode kind", () => {
+    const r = cli(["validate", "x.json"], {
+      "x.json": Uint8Array.from([0x7b, 0xff, 0x7d]),
+    });
+    expect(r).toMatchObject({ status: 1, err: "error: not_utf8" });
+  });
+
+  it("refuses JSON that is not a document by its decode kind", () => {
+    const r = cli(["validate", "x.json"], { "x.json": '{"title":"V60"}' });
+    expect(r).toMatchObject({ status: 1, err: "error: not_a_document" });
+  });
+
+  it("reports a missing file as an error, not a crash", () => {
+    const r = cli(["validate", join(repo, "no-such-file.json")]);
+    expect(r.status).toBe(1);
+    expect(r.err).toMatch(/^error: ENOENT/);
+  });
+});
+
+const vectors: {
+  name: string;
+  input: string;
+  expect: "document" | "reject";
+  kind?: string;
+  document?: unknown;
+}[] = JSON.parse(
+  readFileSync(fixture("transport", "scan-vectors.json"), "utf8"),
+).vectors;
+
+describe("decode", () => {
+  it.each(vectors.map((v) => [v.name, v] as const))(
+    "meets the scan vector %s",
+    (_, v) => {
+      const r = cli(["decode", v.input]);
+      if (v.expect === "document") {
+        expect(r.status).toBe(0);
+        expect(JSON.parse(r.out)).toEqual(v.document);
+      } else if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(v.input.trimStart())) {
+        expect(r.status).toBe(1);
+        expect(r.err).toMatch(new RegExp(`^error: ${v.kind}( |$)`));
+      } else {
+        // Text with no scheme is read as a bare payload, as the Python CLI reads it.
+        expect(r.status).toBe(1);
+        expect(r.err).toMatch(/^error: /);
+      }
+    },
+  );
+
+  it("reads a bare payload as well as a link", () => {
+    const link = vectors.find((v) => v.name === "own-host")!;
+    const payload = new URL(link.input).searchParams.get("d")!;
+    expect(cli(["decode", payload]).out).toBe(cli(["decode", link.input]).out);
+  });
+});
+
+describe("encode", () => {
+  const file = fixture("valid", "action-duration.json");
+  const doc = JSON.parse(readFileSync(file, "utf8"));
+
+  it.each([[[]], [["--compress"]]])(
+    "round-trips through decode %j",
+    (flags) => {
+      const encoded = cli(["encode", file, ...flags]);
+      expect(encoded.status).toBe(0);
+      expect(JSON.parse(cli(["decode", encoded.out]).out)).toEqual(doc);
+    },
+  );
+
+  it("writes a compressed payload as a zlib stream", () => {
+    const payload = cli(["encode", file, "--compress"]).out;
+    expect(Buffer.from(payload, "base64url")[0]).toBe(0x78);
+  });
+
+  it("prints a share URL on the given host", () => {
+    expect(cli(["encode", file, "--url"]).out).toMatch(
+      /^https:\/\/coffeejson\.org\/r\?d=[\w-]+$/,
+    );
+    expect(cli(["encode", file, "--url", "--host", "example.org"]).out).toMatch(
+      /^https:\/\/example\.org\/r\?d=/,
+    );
+  });
+
+  it("drops null members, since absence is the null", () => {
+    const r = cli(["encode", "x.json"], {
+      "x.json": '{"coffeejson":"1.2","recipes":[{"title":"V60","notes":null}]}',
+    });
+    expect(JSON.parse(cli(["decode", r.out]).out)).toEqual({
+      coffeejson: "1.2",
+      recipes: [{ title: "V60" }],
+    });
+  });
+
+  it("refuses a document a share payload cannot carry", () => {
+    const big = JSON.stringify({
+      coffeejson: "1.2",
+      recipes: [{ title: "x".repeat(9000) }],
+    });
+    const r = cli(["encode", "big.json"], { "big.json": big });
+    expect(r.status).toBe(1);
+    expect(r.err).toMatch(
+      /^error: the document is \d+ bytes of JSON; a share payload carries at most 8192$/,
+    );
+  });
+});
+
+describe("usage", () => {
+  it.each([
+    [[]],
+    [["brew"]],
+    [["validate"]],
+    [["validate", "a.json", "b.json"]],
+    [["encode", "a.json", "--zip"]],
+  ])("exits 2 on %j", (argv) => {
+    const r = cli(argv);
+    expect(r.status).toBe(2);
+    expect(r.err).toMatch(/^usage: coffeejson/);
+  });
+
+  it("prints help on --help", () => {
+    expect(cli(["--help"])).toMatchObject({ status: 0 });
+  });
+});

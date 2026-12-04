@@ -46,7 +46,7 @@ altitude, roast, roaster notes). Every field keeps **fact**, **claim**, and
 - [`recipes/`](recipes/README.md) — the recipe corpus: documents transcribed from roasters' own pages and guides.
 - [`registries/`](registries/) — gear, varietals, addition types, producer roles, and the self-declared implementations registry.
 - [`plugins/coffeejson`](plugins/coffeejson/README.md) — agent skills: changing the format, adding it to a product, turning a published source into a document.
-- [`packages/core`](packages/core/README.md) · [`packages/react`](packages/react/README.md) — the TypeScript SDKs (`@coffeejson/core`, `@coffeejson/react`). Apple platforms: `coffeejson-swift`. Python: `coffeejson-python`.
+- [`packages/core`](packages/core/README.md) · [`packages/react`](packages/react/README.md) — the TypeScript SDKs (`@coffeejson/core`, `@coffeejson/react`). [`packages/cli`](packages/cli/README.md) — the command line (`@coffeejson/cli`). Apple platforms: `coffeejson-swift`. Python: `coffeejson-python`.
 
 Install the agent skills with `npx skills add coffeejson-org/coffeejson`
 ([other routes](plugins/coffeejson/README.md#install)).

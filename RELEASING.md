@@ -50,6 +50,16 @@ With a format release, push once instead, with the format tag
 Then start the next `## [Unreleased]` in `packages/core/CHANGELOG.md` with
 the first change that lands.
 
+## The command line
+
+`@coffeejson/cli` has its own semver, apart from the format and the two
+packages, and depends on core as `workspace:^`. Publish it after core, in the
+same way: retitle `## [Unreleased]` in `packages/cli/CHANGELOG.md`, set
+`version` in `packages/cli/package.json`, then
+
+    pnpm --filter @coffeejson/cli publish
+    git tag -a cli-v<version> -m "@coffeejson/cli <version>"
+
 ## The format
 
 1. In the commit that closes the root `CHANGELOG.md` heading, run

@@ -1,0 +1,60 @@
+{
+  "name": "@coffeejson/cli",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "Command-line CoffeeJSON: validate a document, decode a share link, encode a document as a payload or link.",
+  "type": "module",
+  "keywords": [
+    "coffee",
+    "coffeejson",
+    "recipe",
+    "cli",
+    "json-schema",
+    "validate"
+  ],
+  "homepage": "https://coffeejson.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coffeejson-org/coffeejson.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/coffeejson-org/coffeejson/issues"
+  },
+  "bin": {
+    "coffeejson": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/cli.d.ts",
+      "import": "./dist/cli.js",
+      "default": "./dist/cli.js"
+    }
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "pnpm run build",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.build.json --noEmit",
+    "test": "pnpm run typecheck && vitest run"
+  },
+  "dependencies": {
+    "@coffeejson/core": "workspace:^",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.11"
+  }
+}
