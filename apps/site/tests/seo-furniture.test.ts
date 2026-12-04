@@ -21,6 +21,7 @@ const PAGES: [string, string][] = [
   ["recipes/index.html", "/recipes/"],
   ["generate/index.html", "/generate/"],
   ["agents/index.html", "/agents/"],
+  ["registries/index.html", "/registries/"],
   // The doc pages are generated, so the list comes from the generator's own.
   ...docPageUrls().map((u): [string, string] => {
     const path = u.slice(SITE_URL.length);

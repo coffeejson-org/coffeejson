@@ -50,6 +50,7 @@ export default defineConfig({
         agents: page("agents/index.html"),
         implementations: page("implementations/index.html"),
         showcase: page("showcase/index.html"),
+        registries: page("registries/index.html"),
         embed: page("embed/index.html"),
         beans: page("beans/index.html"),
         ...docPages,

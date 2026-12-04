@@ -6,6 +6,7 @@ import { agentsBody } from "../src/pages/agents";
 import { embedBody } from "../src/pages/embed";
 import { implementationsBody } from "../src/pages/implementations";
 import { landingBody } from "../src/pages/landing";
+import { registriesBody } from "../src/pages/registries";
 import { showcaseBody } from "../src/pages/showcase";
 
 // `gen.mjs` writes the corpus and bean pages as complete HTML. Left to assemble
@@ -28,6 +29,7 @@ export const PRERENDERED: Record<string, () => string> = {
   "embed/index.html": embedBody,
   "implementations/index.html": implementationsBody,
   "agents/index.html": agentsBody,
+  "registries/index.html": registriesBody,
   "beans/index.html": () => beansBody(),
   "recipes/index.html": () => recipesBody(filtersFromSearch("")),
 };

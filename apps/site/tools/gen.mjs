@@ -126,6 +126,7 @@ export const INDEXABLE_PATHS = [
   "/beans/",
   "/showcase/",
   "/embed/",
+  "/registries/",
 ];
 export const indexableUrls = () =>
   INDEXABLE_PATHS.map((p) => `${SITE_URL}${p}`);
@@ -173,6 +174,11 @@ export const PAGE_SOURCES = {
     "apps/site/src/lib/agent-guide.mjs",
     "apps/site/src/lib/agent-examples.mjs",
     "apps/site/src/lib/copy-blocks.ts",
+  ],
+  "/registries/": [
+    "apps/site/registries/index.html",
+    "apps/site/src/pages/registries.ts",
+    "registries",
   ],
   "/implementations/": [
     "apps/site/implementations/index.html",

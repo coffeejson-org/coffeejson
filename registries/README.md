@@ -10,7 +10,7 @@ registry** of coffee variety names with their aliases.
 | [`gear.json`](gear.json) | Brewing equipment: a stable kebab-case `id`, a neutral `label`, its `roles`, a `category` for a brewer, and `brand` and `model` where unambiguous | <https://coffeejson.org/registries/gear.json> |
 | [`varietals.json`](varietals.json) | Coffee variety names: the canonical `name`, its `kind`, its `species`, and the `aliases` and breeding codes it absorbs | <https://coffeejson.org/registries/varietals.json> |
 | [`addition-types.json`](addition-types.json) | Recommended values for `recipe.additions[].type` | <https://coffeejson.org/registries/addition-types.json> |
-| [`producer-roles.json`](producer-roles.json) | Recommended values for a party's `role` in an origin | <https://coffeejson.org/registries/producer-roles.json> |
+| [`producer-roles.json`](producer-roles.json) | Recommended values for `producers[].role` | <https://coffeejson.org/registries/producer-roles.json> |
 | [`implementations.json`](implementations.json) | Software that reads or writes CoffeeJSON, each entry self-declared | <https://coffeejson.org/registries/implementations.json> |
 
 Each file is one JSON object: a `$comment` that states its rules, and one array

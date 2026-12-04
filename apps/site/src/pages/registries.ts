@@ -1,0 +1,101 @@
+import additionTypes from "../../../../registries/addition-types.json";
+import gear from "../../../../registries/gear.json";
+import implementations from "../../../../registries/implementations.json";
+import producerRoles from "../../../../registries/producer-roles.json";
+import varietals from "../../../../registries/varietals.json";
+import { LICENSE_CORPUS, siteFooter } from "../lib/footer.mjs";
+import { siteHeader } from "../lib/site-header.mjs";
+
+const REPO = "https://github.com/coffeejson-org/coffeejson";
+const VOCABULARIES = "/docs/spec/06-vocabularies/";
+
+const FILES = [
+  {
+    file: "gear.json",
+    count: gear.gear.length,
+    noun: ["entry", "entries"],
+    what: "Brewers, grinders, baskets, scales and kettles: a stable kebab-case <code>id</code>, a neutral <code>label</code>, its <code>roles</code>, a <code>category</code> for a brewer, and <code>brand</code> and <code>model</code> where unambiguous.",
+    section: `${VOCABULARIES}#gear-registry`,
+  },
+  {
+    file: "varietals.json",
+    count: varietals.varietals.length,
+    noun: ["name", "names"],
+    what: "Coffee variety names: the canonical <code>name</code>, its <code>kind</code>, its <code>species</code>, and the <code>aliases</code> and breeding codes it absorbs.",
+    section: `${VOCABULARIES}#varietal-registry`,
+  },
+  {
+    file: "addition-types.json",
+    count: additionTypes.addition_types.length,
+    noun: ["value", "values"],
+    what: "Recommended values for <code>recipe.additions[].type</code>.",
+    section: `${VOCABULARIES}#addition-type`,
+  },
+  {
+    file: "producer-roles.json",
+    count: producerRoles.producer_roles.length,
+    noun: ["value", "values"],
+    what: "Recommended values for <code>producers[].role</code>.",
+    section: `${VOCABULARIES}#producer-role`,
+  },
+  {
+    file: "implementations.json",
+    count: implementations.implementations.length,
+    noun: ["entry", "entries"],
+    what: "Software that reads or writes CoffeeJSON, each entry self-declared.",
+    section: "/showcase/",
+  },
+];
+
+const rows = (): string =>
+  FILES.map(
+    (f) => `
+      <tr>
+        <th scope="row" data-label="File"><a href="/registries/${f.file}"><code>${f.file}</code></a></th>
+        <td data-label="What it lists">${f.what} <a href="${f.section}">Fields</a>.</td>
+        <td data-label="Size">${f.count} ${f.noun[f.count === 1 ? 0 : 1]}</td>
+      </tr>`,
+  ).join("");
+
+/** The registries body. Prerendered — see the note on `landingBody`. */
+export const registriesBody = (): string => `
+  ${siteHeader("/registries/")}
+
+  <h1>The registries</h1>
+  <p>Curated lists that a CoffeeJSON document points into, served as JSON. The
+  gear and varietal registries are useful on their own: coffee equipment with ids
+  that do not change, and coffee variety names with the synonyms and breeding
+  codes they absorb.</p>
+
+  <table class="impl">
+    <thead><tr><th scope="col">File</th><th scope="col">What it lists</th><th scope="col">Size</th></tr></thead>
+    <tbody>${rows()}
+    </tbody>
+  </table>
+
+  <p>Each file is one JSON object: a <code>$comment</code> that states its rules,
+  and one array of entries. The files on this site are the
+  <a href="${REPO}/tree/main/registries" rel="noopener">repository's</a> as of the
+  last deploy.</p>
+
+  <h2>Using the data</h2>
+  <p>A published gear <code>id</code> or variety <code>name</code> is not renamed.
+  A misspelled id gets an alias, and a published alias that names more than one
+  product is removed
+  (<a href="/docs/spec/07-versioning/#registry-governance">registry governance</a>).
+  Adding an entry bumps no version of the format; pin a commit of the repository
+  to hold a fixed copy.</p>
+  <p>Neither list is complete. A document can name gear the registry lacks with
+  <code>id: "custom"</code> and a <code>label</code>, and a reader passes an
+  unknown variety name through as written.</p>
+
+  <h2>License</h2>
+  <p>CC0 1.0 Universal: no attribution required. The gear registry names products
+  by their makers' brand and model names; CC0 covers the data, not those marks.</p>
+
+  <h2>Adding an entry</h2>
+  <p>Open a pull request against the file. The
+  <a href="${REPO}/blob/main/CONTRIBUTING.md#registry-entries" rel="noopener">contributing guide</a>
+  has the house rules.</p>
+
+  ${siteFooter(LICENSE_CORPUS)}`;

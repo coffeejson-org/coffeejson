@@ -55,6 +55,11 @@ export const ALLOWED = [
     reason: "the license's own version, not the format's",
   },
   {
+    file: "apps/site/src/pages/registries.ts",
+    text: "CC0 1.0 Universal",
+    reason: "the license's own version, not the format's",
+  },
+  {
     file: "docs/spec/02-envelope.md",
     text: "A document that uses a member added in 1.1, such as `variant`",
     reason: "says which minor added a member, which no later minor changes",

@@ -3,6 +3,7 @@ import { agentsBody } from "../src/pages/agents";
 import { embedBody } from "../src/pages/embed";
 import { implementationsBody } from "../src/pages/implementations";
 import { landingBody } from "../src/pages/landing";
+import { registriesBody } from "../src/pages/registries";
 import { showcaseBody } from "../src/pages/showcase";
 import { docPageUrls, SERVED_MD, SITE_URL } from "../tools/gen.mjs";
 
@@ -17,6 +18,7 @@ const pages: [string, () => string][] = [
   ["/showcase/", showcaseBody],
   ["/agents/", agentsBody],
   ["/embed/", embedBody],
+  ["/registries/", registriesBody],
 ];
 
 const served = new Set([
