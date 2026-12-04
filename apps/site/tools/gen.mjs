@@ -134,7 +134,8 @@ export const indexableUrls = () =>
 /**
  * The source paths of each hand-written page. A directory includes all files
  * under it. A page's `<lastmod>` is the date of the last commit to one of these
- * paths. Shared parts, such as the header and the footer, do not count.
+ * paths, and for a corpus document the last commit that changed what it
+ * renders. Shared parts, such as the header and the footer, do not count.
  */
 export const PAGE_SOURCES = {
   "/": [
@@ -226,18 +227,86 @@ export const pageSources = (index = buildIndex(), beans = buildBeansIndex()) =>
     ]),
   ]);
 
+const CORPUS_DOC = /^recipes\/(?!catalog\.json$)[^/]+\.json$/;
+
 /**
- * Parses `git log --name-only --format=@%ct` into path → the newest commit
- * time, in Unix seconds.
+ * What the pages render of a corpus document: its projection and its JSON-LD.
+ * The envelope's version string is in neither, so a commit restating it is not
+ * a change to any page.
  */
-export function parseGitLog(log) {
-  const times = new Map();
+export function renderedContent(text) {
+  if (text === null) return null;
+  try {
+    const doc = JSON.parse(text);
+    return JSON.stringify([
+      normalize(doc),
+      (doc.recipes ?? []).map((_, i) => recipeJsonLd(doc, i)),
+      (doc.beans ?? []).map((_, i) => beanJsonLd(doc, i)),
+    ]);
+  } catch {
+    return text;
+  }
+}
+
+/**
+ * Parses `git log --name-only --format="@%ct %H"` into path → the newest commit
+ * time, in Unix seconds. Given `read`, which returns the file at each
+ * `<rev>:<path>` or null, a corpus document's time is instead that of the
+ * newest commit whose parent rendered differently from the newest version.
+ */
+export function parseGitLog(log, read) {
+  const history = new Map();
   let time = 0;
+  let commit = "";
   for (const line of log.split("\n")) {
-    if (line.startsWith("@")) time = Number(line.slice(1));
-    else if (line) times.set(line, Math.max(times.get(line) ?? 0, time));
+    if (line.startsWith("@")) {
+      const [t, c = ""] = line.slice(1).split(" ");
+      time = Number(t);
+      commit = c;
+    } else if (line) {
+      if (!history.has(line)) history.set(line, []);
+      history.get(line).push({ time, commit });
+    }
+  }
+  const docs = read
+    ? [...history].filter(([path]) => CORPUS_DOC.test(path))
+    : [];
+  const files = read?.(
+    docs.flatMap(([path, commits]) => [
+      `${commits[0].commit}:${path}`,
+      ...commits.map((c) => `${c.commit}^:${path}`),
+    ]),
+  );
+  const times = new Map();
+  for (const [path, commits] of history)
+    times.set(path, Math.max(...commits.map((c) => c.time)));
+  for (const [path, commits] of docs) {
+    const now = renderedContent(files.get(`${commits[0].commit}:${path}`));
+    const changed = commits.find(
+      (c) => renderedContent(files.get(`${c.commit}^:${path}`)) !== now,
+    );
+    times.set(path, (changed ?? commits.at(-1)).time);
   }
   return times;
+}
+
+/** Each `<rev>:<path>` → that file's text, or null where it does not exist. */
+function gitFiles(git, revs) {
+  const out = git(["cat-file", "--batch"], `${revs.join("\n")}\n`);
+  const files = new Map();
+  let at = 0;
+  for (const rev of revs) {
+    const end = out.indexOf(10, at);
+    const size = out.toString("utf8", at, end).match(/^\S+ blob (\d+)$/)?.[1];
+    at = end + 1;
+    if (size === undefined) {
+      files.set(rev, null);
+      continue;
+    }
+    files.set(rev, out.toString("utf8", at, at + Number(size)));
+    at += Number(size) + 1;
+  }
+  return files;
 }
 
 /**
@@ -246,13 +315,14 @@ export function parseGitLog(log) {
  * get the same date. Search engines ignore dates like that.
  */
 export function lastCommitTimes(cwd = repo) {
-  const git = (...args) =>
+  const run = (args, input) =>
     execFileSync("git", args, {
       cwd,
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-      stdio: ["ignore", "pipe", "ignore"],
+      input,
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: [input === undefined ? "ignore" : "pipe", "pipe", "ignore"],
     });
+  const git = (...args) => run(args).toString("utf8");
   try {
     if (git("rev-parse", "--is-shallow-repository").trim() === "true")
       return null;
@@ -266,8 +336,9 @@ export function lastCommitTimes(cwd = repo) {
         "--first-parent",
         "--diff-merges=first-parent",
         "--name-only",
-        "--format=@%ct",
+        "--format=@%ct %H",
       ),
+      (revs) => gitFiles(run, revs),
     );
   } catch {
     return null;
@@ -974,6 +1045,13 @@ const roastOf = (nb, withDate) =>
     .filter(Boolean)
     .join(" · ");
 
+// A bean with no roaster name or no name has no key, so it contributes no card.
+// Cannot happen in the corpus today; the guard keeps the projection total.
+const beanKeyOf = (b) =>
+  b?.roaster?.name && b?.name
+    ? `${slugify(b.roaster.name)}/${slugify(b.name)}`
+    : null;
+
 export function buildBeansIndex(corpus = readCorpus()) {
   /** key → { instances: [{ bean, order, transcribed }], recipes: [] } */
   const byKey = new Map();
@@ -982,17 +1060,10 @@ export function buildBeansIndex(corpus = readCorpus()) {
       byKey.set(key, { key, instances: [], recipes: [], documents: [] });
     return byKey.get(key);
   };
-  // A bean with no roaster name or no name has no key, so it contributes no card.
-  // Cannot happen in the corpus today; the guard keeps the projection total.
-  const keyOf = (b) =>
-    b?.roaster?.name && b?.name
-      ? `${slugify(b.roaster.name)}/${slugify(b.name)}`
-      : null;
-
   corpus.forEach(({ entry, doc }, order) => {
-    const beans = (doc.beans ?? []).filter((b) => keyOf(b));
+    const beans = (doc.beans ?? []).filter((b) => beanKeyOf(b));
     for (const bean of beans) {
-      slot(keyOf(bean)).instances.push({
+      slot(beanKeyOf(bean)).instances.push({
         bean,
         order,
         coffeejson: doc.coffeejson,
@@ -1001,7 +1072,7 @@ export function buildBeansIndex(corpus = readCorpus()) {
       // The UNION of the documents that describe the bag. An extracted bean has no
       // `author`/`based_on` of its own, so without this a bean page credits nobody
       // while its own recipe pages credit their sources.
-      slot(keyOf(bean)).documents.push({
+      slot(beanKeyOf(bean)).documents.push({
         slug: entry.slug,
         source_label: entry.attribution?.source_label ?? "",
         transcribed: entry.attribution?.transcribed ?? "",
@@ -1022,7 +1093,7 @@ export function buildBeansIndex(corpus = readCorpus()) {
         title: r.title,
         methodLabel: method(r.method),
       };
-      for (const bean of targets) slot(keyOf(bean)).recipes.push(member);
+      for (const bean of targets) slot(beanKeyOf(bean)).recipes.push(member);
     }
   });
 
@@ -1226,7 +1297,7 @@ const curveOf = (n) => {
     : "";
 };
 
-const beanHtml = (b) => {
+const beanHtml = (b, page) => {
   if (!b) return "";
   const nb = projectBean(b);
   const roasterName = nb?.roaster?.name ?? "";
@@ -1238,7 +1309,11 @@ const beanHtml = (b) => {
     roastOf(nb, false),
   ].filter(Boolean);
   return `<section class="card bean-card"><h2>The bag</h2>
-    <p><strong>${esc(nb?.name ?? "")}</strong>${who ? ` — ${who}` : ""}</p>
+    <p><strong>${
+      page
+        ? `<a href="${esc(page)}">${esc(nb?.name ?? "")}</a>`
+        : esc(nb?.name ?? "")
+    }</strong>${who ? ` — ${who}` : ""}</p>
     ${originList(originsOf(nb))}
     ${rest.length ? `<p>${roastMark(nb?.roastLevel)} ${esc(rest.join(" · "))}</p>` : ""}
     ${
@@ -1298,7 +1373,17 @@ export function corpusPageMeta(entry, doc) {
   };
 }
 
-export function buildCorpusPage(entry, doc) {
+/** The page of the bag this document describes, where the build writes one. */
+const beanPageOf = (beans, docSlug, bean) => {
+  const key = beanKeyOf(bean);
+  const page = beans.find(
+    (b) =>
+      b.key === key && b.slug && b.documents.some((d) => d.slug === docSlug),
+  );
+  return page ? beanPagePath(page.slug) : null;
+};
+
+export function buildCorpusPage(entry, doc, beans = []) {
   const url = `${SITE_URL}${corpusPagePath(entry.slug)}`;
   const { title, description } = corpusPageMeta(entry, doc);
   const recipes = doc.recipes ?? [];
@@ -1378,7 +1463,7 @@ export function buildCorpusPage(entry, doc) {
       </div>
       ${sections}
       ${multi ? wholeSlot : ""}
-      ${beanHtml(doc.beans?.[0])}
+      ${beanHtml(doc.beans?.[0], beanPageOf(beans, entry.slug, doc.beans?.[0]))}
       ${related}
       ${siteFooter(LICENSE_CORPUS, QUOTED_PROSE, CORRECTIONS)}
     </main>
@@ -1539,6 +1624,7 @@ export function buildBeanPages(beans = buildBeansIndex(), index = []) {
 export function buildCorpusPages(
   corpus = readCorpus(),
   index = buildIndex(corpus),
+  beans = buildBeansIndex(corpus),
 ) {
   // A bean-only document has no card, so it gets no page.
   const carded = new Set(index.map((e) => e.slug));
@@ -1547,7 +1633,7 @@ export function buildCorpusPages(
     .map(({ entry, doc }) => ({
       slug: entry.slug,
       path: corpusPagePath(entry.slug),
-      html: buildCorpusPage(entry, doc),
+      html: buildCorpusPage(entry, doc, beans),
     }));
 }
 
@@ -1905,7 +1991,7 @@ if (isMain) {
 
     // One page per corpus document, written into the source tree because vite's
     // MPA input needs real files. Gitignored — `pnpm gen` is their only author.
-    const pages = buildCorpusPages();
+    const pages = buildCorpusPages(undefined, index, beans);
     for (const p of pages) {
       mkdirSync(join(site, "recipes", p.slug), { recursive: true });
       writeFileSync(join(site, "recipes", p.slug, "index.html"), p.html);

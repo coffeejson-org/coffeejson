@@ -29,8 +29,17 @@ export declare function pageSources(
   index?: readonly IndexEntry[],
   beans?: readonly BeanEntry[],
 ): Map<string, readonly string[]>;
-/** Parses `git log --name-only --format=@%ct` into path → newest commit time (Unix seconds). */
-export declare function parseGitLog(log: string): Map<string, number>;
+/** A corpus document's projection and JSON-LD, as one comparable string; null for no file. */
+export declare function renderedContent(text: string | null): string | null;
+/**
+ * Parses `git log --name-only --format="@%ct %H"` into path → newest commit time
+ * (Unix seconds). With `read`, a corpus document dates from the newest commit that
+ * changed what it renders.
+ */
+export declare function parseGitLog(
+  log: string,
+  read?: (revs: string[]) => Map<string, string | null>,
+): Map<string, number>;
 /** The commit time of each path. `null` for a shallow clone or when git fails. */
 export declare function lastCommitTimes(
   cwd?: string,
@@ -77,13 +86,16 @@ export declare function corpusPageMeta(
   entry: CorpusDoc["entry"],
   doc: unknown,
 ): { title: string; description: string };
+/** `beans` supplies the bag's page, which "The bag" links where one is built. */
 export declare function buildCorpusPage(
   entry: CorpusDoc["entry"],
   doc: unknown,
+  beans?: readonly BeanEntry[],
 ): string;
 export declare function buildCorpusPages(
   corpus?: readonly CorpusDoc[],
   index?: readonly IndexEntry[],
+  beans?: readonly BeanEntry[],
 ): CorpusPage[];
 
 /**
@@ -105,6 +117,7 @@ export declare function buildBeanPage(bean: BeanEntry): string;
 /** Throws on a slug collision rather than letting one page overwrite another. */
 export declare function buildBeanPages(
   beans?: readonly BeanEntry[],
+  index?: readonly IndexEntry[],
 ): CorpusPage[];
 
 /** Blob-URL base for repo paths the site does not serve. */

@@ -36,3 +36,15 @@ test("every /docs href on a prerendered page names a file the site serves", () =
     expect(unserved, path).toEqual([]);
   }
 });
+
+test("the home page links the documentation, Transport and every spec chapter", () => {
+  const hrefs = new Set(
+    [...landingBody().matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!),
+  );
+  const chapters = docPageUrls()
+    .map((u) => u.slice(SITE_URL.length))
+    .filter((p) => /^\/docs\/spec\/\d/.test(p));
+  expect(chapters).toHaveLength(7);
+  for (const p of ["/docs/", "/docs/transport/", ...chapters])
+    expect(hrefs.has(p), p).toBe(true);
+});

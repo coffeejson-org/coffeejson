@@ -39,6 +39,16 @@ const tryUrl = `/r/?d=${samplePayload}`;
 const GUIDE =
   "https://github.com/coffeejson-org/coffeejson/blob/main/docs/integration-guide.md";
 
+const SPEC_CHAPTERS = [
+  ["Overview", "01-overview"],
+  ["Envelope", "02-envelope"],
+  ["Recipe", "03-recipe"],
+  ["Bean", "04-bean"],
+  ["Tasting", "05-tasting"],
+  ["vocabularies", "06-vocabularies"],
+  ["versioning", "07-versioning"],
+];
+
 /** How much faster than the recipe the landing page plays it. */
 export const PLAYBACK_SPEED = 15;
 
@@ -230,10 +240,11 @@ export const landingBody = (): string => `
     <h2>Read the spec</h2>
     <ul class="shelf wide">
       <li><a href="${GUIDE}" rel="noopener">Integration guide</a><span>The consumer and producer checklists</span></li>
-      <li><a href="${SPEC_URL}">Specification</a><span>Envelope, Recipe, Bean, Tasting, vocabularies</span></li>
+      <li><a href="${SPEC_URL}">Specification</a><span>${SPEC_CHAPTERS.map(([name, path]) => `<a href="${SPEC_URL}${path}/">${name}</a>`).join(", ")}</span></li>
       <li><a href="/schema/1.0">JSON Schema</a><span>Draft 2020-12</span></li>
-      <li><a href="https://github.com/coffeejson-org/coffeejson/blob/main/docs/transport.md" rel="noopener">Transport</a><span>File, share URL, QR</span></li>
+      <li><a href="/docs/transport/">Transport</a><span>File, share URL, QR</span></li>
       <li><a href="https://github.com/coffeejson-org/coffeejson/tree/main/fixtures" rel="noopener">Fixture corpus</a><span>Valid and invalid, checked in CI</span></li>
+      <li><a href="/docs/">All documentation</a><span>Each page also as markdown</span></li>
     </ul>
   </section>
 

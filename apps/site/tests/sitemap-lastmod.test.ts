@@ -52,6 +52,73 @@ describe("a page's lastmod", () => {
   });
 });
 
+describe("a corpus document's date", () => {
+  // Newest first. `c3` restates the format version, `c2` changes a source link
+  // the page prints, and `c1` adds the file in the root commit.
+  const doc = (version: string, url: string) =>
+    JSON.stringify({
+      coffeejson: version,
+      recipes: [
+        {
+          title: "Bloom and pour",
+          method: "pour_over",
+          coffee: { value: 15, unit: "gram" },
+          author: { name: "A" },
+          based_on: url,
+        },
+      ],
+    });
+  const files = new Map([
+    ["c3:recipes/a.json", doc("1.2", "https://b.test/")],
+    ["c3^:recipes/a.json", doc("1.1", "https://b.test/")],
+    ["c2:recipes/a.json", doc("1.1", "https://b.test/")],
+    ["c2^:recipes/a.json", doc("1.1", "https://a.test/")],
+    ["c1:recipes/a.json", doc("1.1", "https://a.test/")],
+  ]);
+  const read = (revs: string[]) =>
+    new Map(revs.map((r) => [r, files.get(r) ?? null]));
+  const log = [
+    "@1788998400 c3", // 2026-09-10
+    "recipes/a.json",
+    "recipes/catalog.json",
+    "",
+    "@1788220800 c2", // 2026-09-01
+    "recipes/a.json",
+    "",
+    "@1787011200 c1", // 2026-08-18
+    "recipes/a.json",
+  ].join("\n");
+  const times = parseGitLog(log, read);
+
+  it("skips a commit that leaves what its pages render unchanged", () => {
+    expect(lastmodOf(["recipes/a.json"], times)).toBe("2026-09-01");
+  });
+
+  it("is the newest commit to any other path, as before", () => {
+    expect(lastmodOf(["recipes/catalog.json"], times)).toBe("2026-09-10");
+  });
+
+  it("is the commit that added the document when nothing since changed it", () => {
+    const added = parseGitLog(
+      [
+        "@1788998400 c3",
+        "recipes/a.json",
+        "",
+        "@1787011200 c1",
+        "recipes/a.json",
+      ].join("\n"),
+      (revs) =>
+        new Map(
+          revs.map((r) => [
+            r,
+            r === "c1^:recipes/a.json" ? null : doc("1.1", "https://a.test/"),
+          ]),
+        ),
+    );
+    expect(lastmodOf(["recipes/a.json"], added)).toBe("2026-08-18");
+  });
+});
+
 describe("the sitemap's lastmod", () => {
   afterEach(() => vi.useRealTimers());
 

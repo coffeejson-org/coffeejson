@@ -1,10 +1,13 @@
 import { readdirSync } from "node:fs";
-import { expect, test } from "vitest";
+import { describe, expect, it, test } from "vitest";
 import beans from "../src/generated/beans-index.json";
 import {
   beanPagePath,
   beanPageSlug,
   buildBeanPages,
+  buildCorpusPages,
+  buildIndex,
+  corpusPagePath,
   corpusPageSlugs,
   INDEXABLE_PATHS,
 } from "../tools/gen.mjs";
@@ -137,4 +140,38 @@ test("no generated page directory outlives the document or bag it was written fo
       .sort();
   expect(dirs("recipes")).toEqual(corpusPageSlugs().sort());
   expect(dirs("beans")).toEqual(beans.map((b) => b.slug!).sort());
+});
+
+describe("a recipe page and the page of its bag", () => {
+  const index = buildIndex();
+  const recipePages = buildCorpusPages(undefined, index, beans);
+  const beanPages = buildBeanPages(beans, index);
+  const recipeHtml = new Map(recipePages.map((p) => [p.slug, p.html]));
+  const beanHtml = new Map(beanPages.map((p) => [p.slug, p.html]));
+  const pairs = beans.flatMap((b) =>
+    b.documents
+      .filter((d) => recipeHtml.has(d.slug))
+      .map((d) => [d.slug, b.slug!] as const),
+  );
+
+  it("exist — otherwise the links below are untested", () => {
+    expect(pairs.length).toBeGreaterThan(0);
+  });
+
+  it.each(pairs)("/recipes/%s/ and /beans/%s/ link each other", (r, b) => {
+    expect(recipeHtml.get(r)).toContain(`href="${beanPagePath(b)}"`);
+    expect(beanHtml.get(b)).toContain(`href="${corpusPagePath(r)}"`);
+  });
+
+  it("never link a recipe or bean page that is not built", () => {
+    const built = new Set([
+      ...recipePages.map((p) => p.path),
+      ...beanPages.map((p) => p.path),
+    ]);
+    for (const p of [...recipePages, ...beanPages])
+      for (const [, href] of p.html.matchAll(
+        /href="(\/(?:recipes|beans)\/[^/"?#]+\/)"/g,
+      ))
+        expect(built.has(href!), `${p.path} → ${href}`).toBe(true);
+  });
 });

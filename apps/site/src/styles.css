@@ -2086,7 +2086,7 @@ main > .card,
   color: var(--fg);
 }
 
-/* The spec's five documents as a shelf: a row of spines, not a second list. */
+/* The spec's documents as a shelf: a row of spines, not a second list. */
 .shelf {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
