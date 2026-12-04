@@ -4,7 +4,7 @@
     {
       "name": "013 RUDDER BLEND Medium Dark",
       "roaster": { "name": "PHILOCOFFEA", "url": "https://philocoffea.com", "type": "organization" },
-      "url": "https://philocoffea.com/?pid=127474243",
+      "url": "https://web.archive.org/web/20260814035735/https://philocoffea.com/?pid=127474243",
       "origin": {
         "type": "blend",
         "items": [
@@ -67,7 +67,7 @@
       "notes": "3:30に落ち切り。豆は中粗挽き、コマンダンテC40 MK4で27〜33クリック前後と指定されている。012 RUDDER BLEND Mediumと注湯スケジュールは同一で、湯温だけが88℃に対し85℃と異なる。",
       "lang": "ja",
       "author": { "name": "PHILOCOFFEA", "url": "https://philocoffea.com", "type": "organization" },
-      "based_on": "https://philocoffea.com/?pid=127474243"
+      "based_on": "https://web.archive.org/web/20260814035735/https://philocoffea.com/?pid=127474243"
     }
   ]
 }

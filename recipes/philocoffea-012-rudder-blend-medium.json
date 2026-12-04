@@ -4,7 +4,7 @@
     {
       "name": "012 RUDDER BLEND Medium",
       "roaster": { "name": "PHILOCOFFEA", "url": "https://philocoffea.com", "type": "organization" },
-      "url": "https://philocoffea.com/?pid=127473841",
+      "url": "https://web.archive.org/web/20260512000412/https://philocoffea.com/?pid=127473841",
       "origin": {
         "type": "blend",
         "items": [
@@ -67,7 +67,7 @@
       "notes": "3:30に落ち切り。豆は中粗挽き、コマンダンテC40 MK4で27〜33クリック前後と指定されている。",
       "lang": "ja",
       "author": { "name": "PHILOCOFFEA", "url": "https://philocoffea.com", "type": "organization" },
-      "based_on": "https://philocoffea.com/?pid=127473841"
+      "based_on": "https://philocoffea.com/products/127473841"
     }
   ]
 }
