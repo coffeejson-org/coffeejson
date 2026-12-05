@@ -84,6 +84,12 @@ From a checkout of this repository, `pnpm install && pnpm -r build` produces
   `@coffeejson/core/schema` is the runtime schema and
   `@coffeejson/core/schema/authoring` the strict authoring variant. The
   package includes no validator. Bring a draft-2020-12 one.
+- **Gear registry** — `@coffeejson/core/registries/gear.json` is the gear
+  registry as of this release, with its dated `version`. No schema lists gear
+  ids, so `gearRegistryIssues(document, registry)` is the lint that looks them
+  up: it reports `brand` or `model` beside a gear `id` the registry carries,
+  and leaves an `id` it lacks alone. Pass it a newer copy of the file to check
+  against that one.
 - **`safeUrl`** — scheme allowlist (`https:`, `http:`, `mailto:`) for anything
   that becomes an `href`.
 - **Vocabularies** — the format's closed sets, [below](#vocabularies).

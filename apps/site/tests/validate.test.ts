@@ -146,6 +146,19 @@ describe("what a note actually says", () => {
     for (const i of required) expect(i.message).not.toMatch(/: \w+$/);
   });
 
+  test("brand beside a registered gear id is drawn out by the lint, and an unregistered id is not", () => {
+    const branded = recipe({ brewer: { id: "hario-v60", brand: "Hario" } });
+    expect(validateDocument(branded)).toEqual([]);
+    expect(lintDocument(branded).map((i) => i.path)).toEqual([
+      "/recipes/0/brewer",
+    ]);
+    expect(
+      lintDocument(
+        recipe({ brewer: { id: "not-a-product", brand: "Nobody" } }),
+      ),
+    ).toEqual([]);
+  });
+
   // The same document twice, differing only in the minor it states. At 1.0 the
   // member is a typo this build can judge; at 1.7 it is a field this build has
   // never heard of, and calling it a typo would be false.

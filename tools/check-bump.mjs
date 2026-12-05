@@ -66,9 +66,7 @@ export function constraints(schema, under) {
 }
 
 const compile = (schema) => schemaCompiler().compile(schema);
-// A stub, because an entry in the gear registry bumps nothing.
-const closed = (schema) =>
-  compile(buildAuthoringSchema(schema, ["any-gear-id"]));
+const closed = (schema) => compile(buildAuthoringSchema(schema));
 
 /** `released` and `now` are trees: a schema, and `valid` and `invalid` as `[name, document]` pairs. */
 export function bumpFindings(released, now, changelog) {

@@ -1,6 +1,6 @@
 # Versioning & conformance
 
-This chapter is part of CoffeeJSON v1.2.
+This chapter is part of CoffeeJSON v1.3.
 
 ## What you can rely on today
 
@@ -9,7 +9,7 @@ The rules in this chapter govern the format, not its SDKs. A document's
 
 | Surface | Status | What that means for you |
 |---|---|---|
-| The wire format (`coffeejson: "1.2"`) | **Early** | The shape is settled and validated against a fixture corpus. It changes only as [How the format changes](#how-the-format-changes) says. |
+| The wire format (`coffeejson: "1.3"`) | **Early** | The shape is settled and validated against a fixture corpus. It changes only as [How the format changes](#how-the-format-changes) says. |
 | The JSON Schema at its `$id` | **Stable address** | `https://coffeejson.org/schema/1.0` keeps resolving. Each 1.x release re-publishes it in place ([The published schema](#the-published-schema)). |
 | `@coffeejson/core`, `@coffeejson/react`, `coffeejson-swift`, `coffeejson-python` | **Semver, versioned apart from the format** | Reference implementations that track the format. `@coffeejson/core` and `@coffeejson/react` release together on one number, and `coffeejson-swift` and `coffeejson-python` each on its own. A breaking API change is a major bump. A format change ships as a package release. Each package states its own coverage in its README. |
 
@@ -76,7 +76,7 @@ rules](06-vocabularies.md) govern import.
 An **authoring variant**
 ([`coffeejson-1.0.authoring.schema.json`](../schema/coffeejson-1.0.authoring.schema.json))
 is generated from this schema and published at
-`https://coffeejson.org/schema/authoring/1.0`. It adds four rules:
+`https://coffeejson.org/schema/authoring/1.0`. It adds three rules:
 
 - It closes every object except the reserved [`ext`](#reserved-extensions)
   member, which a [localization](03-recipe.md#localizations) refuses too. The
@@ -86,13 +86,19 @@ is generated from this schema and published at
   document carries more than one bean. A second bean stops
   [co-location](02-envelope.md#association-co-location), so a recipe without
   `bean_ref` becomes unlinked.
-- It rejects `brand` and `model` on a [Gear object](03-recipe.md#gear-object)
-  whose `id` the gear registry carried when the release was cut. A producer
-  **SHOULD** omit both beside a known `id`, because the registry is
-  authoritative for both.
 
-The runtime schema accepts a document that breaks any of the four. The authoring
-variant is a strict producer lint, never a conformance or import gate.
+The runtime schema accepts a document that breaks any of the three. The
+authoring variant is a strict producer lint, never a conformance or import gate.
+
+**No schema lists gear ids.** Whether a [Gear object](03-recipe.md#gear-object)'s
+`id` is in the [gear registry](06-vocabularies.md#gear-registry) is a lookup in
+`registries/gear.json`, which the tools make: `@coffeejson/core`'s
+`gearRegistryIssues` and `coffeejson validate --strict` report `brand` or
+`model` beside an `id` or alias the file carries. A producer **SHOULD** omit
+both beside a known `id`, because the registry is authoritative for both. An
+`id` the file lacks is not reported, so a document may name gear a newer
+registry carries. Like the authoring variant, the lookup is a producer lint,
+never a conformance or import gate.
 
 ### Released versions
 
@@ -161,6 +167,11 @@ A consumer decides support by the **major** component of `coffeejson`:
 
 A consumer **MUST NOT** silently misinterpret a newer major version as if it
 were its own.
+
+A consumer tells what a document carries by whether each member is present,
+never by the version it declares. The version says which rules the document was
+written under, and a document may declare a later minor than any member it uses
+requires ([Envelope § `coffeejson`](02-envelope.md#coffeejson)).
 
 ## Media type
 
@@ -263,9 +274,14 @@ from the canonical host). These rules govern them:
   version. Producers and
   consumers that have not yet synced the registry fall back per the
   vocabulary's rule.
+- **The gear registry is versioned by date.** `registries/gear.json` carries
+  `version`, the date of its last change. A newer registry is a newer file: the
+  `coffeejson` version and the schemas do not move with it.
 - **Ids are stable.** A published slug never changes its meaning, and a
-  removed slug is never used again. A correction for a misspelled or misnamed
-  slug adds the right slug and keeps the old one as its alias. A per-variant
+  removed slug is never used again. A label is display text and may change.
+  The entry keeps its `id` and lists its earlier labels in `former_labels`,
+  newest first. A correction for a misspelled or misnamed slug adds the right
+  slug and keeps the old one as its alias. A per-variant
   slug folded into its family is removed. It does not become an alias
   of the family slug, because the family slug does not identify the variant
   ([Gear registry](06-vocabularies.md#gear-registry)). A published alias names

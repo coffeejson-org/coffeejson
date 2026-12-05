@@ -1,12 +1,12 @@
-# CoffeeJSON v1.2 — Overview
+# CoffeeJSON v1.3 — Overview
 
 CoffeeJSON is a JSON document format for a coffee **brew** and the **coffee**
 it was made from. A document travels between applications, languages, and
 locales without loss. A recipe in a screenshot, a blog post, or one
 app's private database is hard to use anywhere else.
 
-This text is version **1.2.0** of the specification. A document declares
-`"1.2"`, because the wire value carries the major and the minor only
+This text is version **1.3.0** of the specification. A document declares
+`"1.3"`, because the wire value carries the major and the minor only
 ([Envelope § `coffeejson`](02-envelope.md#coffeejson)). The format is early
 ([Versioning § What you can rely on today](07-versioning.md#what-you-can-rely-on-today)).
 Reserved areas for future growth are named in

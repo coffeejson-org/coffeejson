@@ -3,6 +3,13 @@
 Changes to `@coffeejson/react`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
+## [1.4.0] — 2026-12-04
+
+### Changed
+
+- Requires `@coffeejson/core` `^1.4.0`, for format 1.3. The components did not
+  change.
+
 ## [1.3.0] — 2026-12-01
 
 ### Changed

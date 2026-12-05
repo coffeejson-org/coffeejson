@@ -74,7 +74,8 @@ export const registriesBody = (): string => `
   </table>
 
   <p>Each file is one JSON object: a <code>$comment</code> that states its rules,
-  and one array of entries. The files on this site are the
+  and one array of entries. <code>gear.json</code> also states its
+  <code>version</code>, the date of its last change. The files on this site are the
   <a href="${REPO}/tree/main/registries" rel="noopener">repository's</a> as of the
   last deploy.</p>
 
@@ -83,7 +84,8 @@ export const registriesBody = (): string => `
   A misspelled id gets an alias, and a published alias that names more than one
   product is removed
   (<a href="/docs/spec/07-versioning/#registry-governance">registry governance</a>).
-  Adding an entry bumps no version of the format; pin a commit of the repository
+  Adding an entry bumps no version of the format, and no schema lists gear ids:
+  to take a newer gear list, replace the file. Pin a commit of the repository
   to hold a fixed copy.</p>
   <p>Neither list is complete. A document can name gear the registry lacks with
   <code>id: "custom"</code> and a <code>label</code>, and a reader passes an

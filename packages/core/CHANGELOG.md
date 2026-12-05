@@ -3,6 +3,24 @@
 Changes to `@coffeejson/core`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
+## [1.4.0] — 2026-12-04
+
+### Added
+
+- `gearRegistryIssues(document, registry)` reports `brand` or `model` beside a
+  gear `id` the registry carries, with the types
+  `GearRegistry`, `GearRegistryEntry` and `GearRegistryIssue`.
+- `@coffeejson/core/registries/gear.json` ships the gear registry, with its
+  dated `version`.
+
+### Changed
+
+- `FORMAT_VERSION` is `"1.3"`. Format 1.3 adds the optional `.coffeejson`
+  file extension, and moves the gear lookup out of the schemas.
+- The shipped authoring schema lists no gear ids, and no longer rejects
+  `brand` or `model` beside a registered id. `gearRegistryIssues` reports
+  that instead.
+
 ## [1.3.0] — 2026-12-01
 
 ### Changed

@@ -32,6 +32,12 @@ export {
   vocabularyLabel,
 } from "./format.js";
 export { GEAR_LABELS, gearLabelsFor } from "./gear-labels.js";
+export type {
+  GearRegistry,
+  GearRegistryEntry,
+  GearRegistryIssue,
+} from "./gear-registry.js";
+export { gearRegistryIssues } from "./gear-registry.js";
 export { beanJsonLd, documentJsonLd, recipeJsonLd } from "./jsonld.js";
 export type { LabelSet, PartialLabels } from "./labels.js";
 export { defaultLabels, mergeLabels } from "./labels.js";

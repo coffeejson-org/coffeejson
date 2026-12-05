@@ -15,14 +15,14 @@ QR code, and it arrives intact: dose, water, temperature, grind, and pour
 schedule, in the reader's own units and language. Small enough to fit inside a
 QR code. Public domain.
 
-- **Status:** 1.2, early ([what you can rely on today](docs/spec/07-versioning.md#what-you-can-rely-on-today)). Implementations and field reports wanted.
+- **Status:** 1.3, early ([what you can rely on today](docs/spec/07-versioning.md#what-you-can-rely-on-today)). Implementations and field reports wanted.
 - **Spec:** [`docs/`](docs/README.md) · **Schema:** [`docs/schema/coffeejson-1.0.schema.json`](docs/schema/coffeejson-1.0.schema.json) · **Site:** [coffeejson.org](https://coffeejson.org)
 
 A small recipe document — a title and two measurements:
 
 ```json
 {
-  "coffeejson": "1.2",
+  "coffeejson": "1.3",
   "recipes": [
     {
       "title": "Everyday V60",

@@ -3,7 +3,7 @@
 //
 // JSON Schema validates each member against its own rules. It cannot compare
 // two siblings, so a document can satisfy every rule and still say something
-// that cannot be true. This format has two such cases.
+// that cannot be true. This format has three such cases.
 //
 //   1. `ratio` against `coffee` and `water`. Recipe § Ratio makes the
 //      measurements authoritative and the ratio a convenience, so a document
@@ -17,7 +17,11 @@
 //      ordered them. `{min: 30, max: 15, unit: "gram"}` validates, and so does
 //      `rest_days: {min: 30, max: 14}`, which carries no unit at all.
 //
-// Neither is a value the forward-compatibility contract asks anyone to
+//   3. Each step's `to_water` against the recipe's `water`. Recipe § Cumulative
+//      water makes both halves a SHOULD, since water can arrive outside the
+//      pours, so a miss is a warning and never a failure.
+//
+// Neither of the first two is a value the forward-compatibility contract asks anyone to
 // tolerate — that contract covers members and vocabulary values a consumer
 // does not recognize, not arithmetic that cannot hold.
 
@@ -52,6 +56,25 @@ function grams(measure, key) {
   return null; // milliliter: Water quantity declines to define the conversion, and so does this
 }
 
+/**
+ * The low and high end of a quantity in one unit both sides share: grams for a
+ * mass, the unit itself otherwise. Null when the two cannot be compared.
+ */
+function span(measure, unit) {
+  const pick = (key) =>
+    unit === "gram"
+      ? grams(measure, key)
+      : measure?.unit === unit
+        ? measure[key]
+        : null;
+  const value = pick("value");
+  const low = value ?? pick("min");
+  const high = value ?? pick("max");
+  return typeof low === "number" && typeof high === "number"
+    ? [low, high]
+    : null;
+}
+
 /** Every object carrying a `min`/`max` window, with the path that found it. Unit-bearing or not. */
 function* windows(node, path) {
   if (!node || typeof node !== "object") return;
@@ -68,6 +91,8 @@ function* windows(node, path) {
 export function consistencyFindings(file, doc) {
   const findings = [];
   const add = (label, error) => findings.push({ label, error: error ?? null });
+  const warn = (label, error) =>
+    findings.push({ label, error, level: "warning" });
   const exemption = EXEMPT.get(file);
 
   for (const [path, w] of windows(doc, "")) {
@@ -107,6 +132,35 @@ export function consistencyFindings(file, doc) {
           `so this states a number no consumer shows.`,
       );
     }
+  }
+
+  for (const [i, r] of (doc?.recipes ?? []).entries()) {
+    const steps = Array.isArray(r?.steps) ? r.steps : [];
+    const pours = steps
+      .map((s, j) => [j, s?.to_water])
+      .filter(([, m]) => m && typeof m === "object");
+    if (!r?.water || pours.length === 0) continue;
+    const unit =
+      grams(r.water, "value") !== null || grams(r.water, "min") !== null
+        ? "gram"
+        : r.water.unit;
+    const water = span(r.water, unit);
+    const reads = pours.map(([j, m]) => [j, span(m, unit)]);
+    if (!water || reads.some(([, s]) => s === null)) continue;
+    const [, waterHigh] = water;
+    const fmt = (n) => `${Math.round(n * 10) / 10} ${unit}`;
+    const over = reads.filter(([, [low]]) => low > waterHigh + 1e-6);
+    for (const [j, [low]] of over)
+      warn(
+        `${file} recipes[${i}].steps[${j}].to_water`,
+        `${fmt(low)} is above the recipe's water, ${fmt(waterHigh)}. Recipe § Cumulative water: no step SHOULD pour past it.`,
+      );
+    const [, [, lastHigh]] = reads.at(-1);
+    if (lastHigh < water[0] - 1e-6)
+      warn(
+        `${file} recipes[${i}] step water`,
+        `the last pour ends at ${fmt(lastHigh)}, short of the recipe's water, ${fmt(water[0])}. Recipe § Cumulative water: it SHOULD reach it, unless water arrives outside the pours or the recipe stops at its bloom.`,
+      );
   }
 
   if (!findings.length) add(file, null);

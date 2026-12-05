@@ -59,6 +59,13 @@ const ok = (label) => {
   checked++;
   console.log(`  ok  ${label}`);
 };
+let warnings = 0;
+const warn = (label, detail) => {
+  checked++;
+  warnings++;
+  console.error(`warn  ${label}`);
+  if (detail) console.error(detail.replace(/^/gm, "      "));
+};
 const fail = (label, detail) => {
   checked++;
   failures++;
@@ -759,6 +766,43 @@ readFileSync(AUTHORING_SCHEMA_PATH, "utf8") === renderAuthoringSchema(runtime)
       "regenerate: node tools/gen-authoring-schema.mjs",
     );
 const validateAuthoring = ajv.compile(buildAuthoringSchema(runtime));
+
+// Whether an id is in the registry is a lookup against registries/gear.json, so
+// no rule of the schema names one, and a registry change leaves the schema alone.
+JSON.stringify(validateAuthoring.schema.$defs.gear).includes('"enum"')
+  ? fail(
+      "authoring schema lists no gear id",
+      "$defs.gear carries an enum: the registry is the list",
+    )
+  : ok("authoring schema lists no gear id");
+for (const [what, brewer] of [
+  [
+    "an id no registry has yet carried",
+    { id: "brand-new-dripper", label: "Brand New Dripper" },
+  ],
+  [
+    "a registered id with brand and model",
+    { id: "hario-v60", brand: "Hario", model: "V60" },
+  ],
+]) {
+  const doc = {
+    coffeejson: "1.0",
+    recipes: [
+      {
+        title: "x",
+        coffee: { value: 15, unit: "gram" },
+        water: { value: 250, unit: "gram" },
+        brewer,
+      },
+    ],
+  };
+  validateAuthoring(doc)
+    ? ok(`authoring probe: ${what} passes the bare authoring schema`)
+    : fail(
+        `authoring probe: ${what} passes the bare authoring schema`,
+        JSON.stringify(validateAuthoring.errors),
+      );
+}
 
 // The bundled gear labels are generated, and no other check compares them to the
 // registry. A stale map renders the old name — or a raw slug for a new entry.
@@ -1660,6 +1704,85 @@ registryFindings(gearRegistry, refutedAlias, proseDocs.vocabularies, []).some(
       "registry probe: BM139 listed as Batian is caught",
       "seeded alias produced no finding",
     );
+// The lookup a producer runs, run over this repository's own documents. It is
+// where `brand` and `model` beside a registered id are caught, since the
+// authoring schema lists no gear.
+const { gearRegistryIssues } = await import("../packages/core/dist/index.js");
+const lookupFailures = registryDocs.flatMap(({ label, doc }) =>
+  gearRegistryIssues(doc, gearRegistry).map(
+    (issue) => `${label} ${issue.path}: ${issue.message}`,
+  ),
+);
+lookupFailures.length
+  ? fail("gear lookup over the repo's documents", lookupFailures.join("; "))
+  : ok("gear lookup over the repo's documents");
+const describedEntry = {
+  id: "probe-dripper",
+  label: "Probe Dripper",
+  roles: ["brewer"],
+  category: "dripper",
+  former_labels: ["Probe Dripper Classic", "Probe Cone"],
+  names: {
+    ja: {
+      name: "プローブドリッパー",
+      source: "https://example.com/ja/dripper",
+    },
+  },
+};
+const described = (entry, version = gearRegistry.version) => ({
+  ...(version === null ? {} : { version }),
+  gear: [...gearRegistry.gear, entry],
+});
+registryFindings(
+  described(describedEntry),
+  varietalRegistry,
+  proseDocs.vocabularies,
+  [],
+)
+  .filter((f) => f.label === "gear probe-dripper" || f.label === "gear version")
+  .every((f) => f.error === null)
+  ? ok("registry probe: version, former_labels and names in their shape pass")
+  : fail(
+      "registry probe: version, former_labels and names in their shape pass",
+      "a well-formed entry drew a finding",
+    );
+for (const [what, entry, version] of [
+  ["a version that is not a date", describedEntry, "2026-02-30"],
+  ["a missing version", describedEntry, null],
+  ["an empty former_labels", { ...describedEntry, former_labels: [] }],
+  [
+    "former_labels repeating the current label",
+    { ...describedEntry, former_labels: ["Probe Dripper"] },
+  ],
+  ["an empty names", { ...describedEntry, names: {} }],
+  [
+    "a names key that is no language tag",
+    { ...describedEntry, names: { "japanese!": describedEntry.names.ja } },
+  ],
+  [
+    "a name without its source",
+    { ...describedEntry, names: { ja: { name: "プローブ" } } },
+  ],
+  [
+    "a name whose source is no https page",
+    { ...describedEntry, names: { ja: { name: "プローブ", source: "maker" } } },
+  ],
+])
+  registryFindings(
+    described(entry, version),
+    varietalRegistry,
+    proseDocs.vocabularies,
+    [],
+  ).some(
+    (f) =>
+      (f.label === "gear probe-dripper" || f.label === "gear version") &&
+      f.error !== null,
+  )
+    ? ok(`registry probe: ${what} is caught`)
+    : fail(
+        `registry probe: ${what} is caught`,
+        "seeded value produced no finding",
+      );
 const driftedTokens = TOKEN_REGISTRIES.map((r, i) =>
   i === 0
     ? { ...r, data: { ...r.data, [r.key]: [...r.data[r.key], "ghost-token"] } }
@@ -1736,11 +1859,15 @@ const consistencyDocs = [
   ...recipeFiles,
 ];
 for (const f of consistencyDocs)
-  for (const { label, error } of consistencyFindings(
+  for (const { label, error, level } of consistencyFindings(
     relative(root, f),
     JSON.parse(readFileSync(f, "utf8")),
   ))
-    error ? fail(label, error) : ok(label);
+    error
+      ? level === "warning"
+        ? warn(label, error)
+        : fail(label, error)
+      : ok(label);
 
 consistencyFindings("probe", {
   recipes: [
@@ -1805,6 +1932,46 @@ consistencyFindings("probe", {
       "consistency probe: a cross-unit mass ratio is still compared",
       "seeded document produced no finding",
     );
+const pours = (unit, water, ...to) => ({
+  recipes: [
+    {
+      coffee: { value: 15, unit: "gram" },
+      water: { value: water, unit },
+      steps: to.map((value) => ({ to_water: { value, unit } })),
+    },
+  ],
+});
+for (const [what, doc, expect] of [
+  ["a pour above the recipe's water", pours("gram", 250, 50, 260), "above"],
+  ["a schedule that stops short", pours("gram", 250, 50, 150), "short of"],
+  [
+    "a short milliliter schedule",
+    pours("milliliter", 225, 50, 150),
+    "short of",
+  ],
+  ["a schedule that reaches the water", pours("gram", 250, 50, 250), null],
+  [
+    "a milliliter schedule that reaches it",
+    pours("milliliter", 225, 225),
+    null,
+  ],
+]) {
+  const warned = consistencyFindings("probe", doc).filter(
+    (f) => f.level === "warning",
+  );
+  (
+    expect === null
+      ? warned.length === 0
+      : warned.length === 1 && warned[0].error.includes(expect)
+  )
+    ? ok(
+        `consistency probe: ${what} is ${expect === null ? "quiet" : "a warning"}`,
+      )
+    : fail(
+        `consistency probe: ${what} is ${expect === null ? "quiet" : "a warning"}`,
+        JSON.stringify(warned),
+      );
+}
 
 console.log(
   "\ntransport scan vectors — the § Accepting-links-from-any-host contract, executed",
@@ -2020,6 +2187,6 @@ if (bomDoc) {
 }
 
 console.log(
-  `\n${checked} checks, ${failures} failure(s), ${skipped} non-document block(s) skipped`,
+  `\n${checked} checks, ${failures} failure(s), ${warnings ? `${warnings} warning(s), ` : ""}${skipped} non-document block(s) skipped`,
 );
 process.exit(failures ? 1 : 0);

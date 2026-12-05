@@ -73,9 +73,10 @@ function ValidationResult({ outcome }: { outcome: Outcome | null }) {
             <strong>{plural(outcome.lint.length, "authoring note")}.</strong>{" "}
             The document is valid and every consumer must ignore what these
             name. They are what the stricter{" "}
-            <a href="/schema/authoring/1.0">authoring schema</a> catches for
-            whoever produced it, most often a typo'd member that would otherwise
-            be dropped in silence.
+            <a href="/schema/authoring/1.0">authoring schema</a> and the{" "}
+            <a href="/registries/gear.json">gear registry</a> catch for whoever
+            produced it, most often a typo'd member that would otherwise be
+            dropped in silence.
           </p>
           <ul>
             {outcome.lint.map((i, k) => (

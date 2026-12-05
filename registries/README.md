@@ -7,14 +7,15 @@ registry** of coffee variety names with their aliases.
 
 | File | What it lists | Served at |
 |---|---|---|
-| [`gear.json`](gear.json) | Brewing equipment: a stable kebab-case `id`, a neutral `label`, its `roles`, a `category` for a brewer, and `brand` and `model` where unambiguous | <https://coffeejson.org/registries/gear.json> |
+| [`gear.json`](gear.json) | Brewing equipment: a stable kebab-case `id`, a neutral `label`, its `roles`, a `category` for a brewer, `brand` and `model` where unambiguous, and the file's dated `version` | <https://coffeejson.org/registries/gear.json> |
 | [`varietals.json`](varietals.json) | Coffee variety names: the canonical `name`, its `kind`, its `species`, and the `aliases` and breeding codes it absorbs | <https://coffeejson.org/registries/varietals.json> |
 | [`addition-types.json`](addition-types.json) | Recommended values for `recipe.additions[].type` | <https://coffeejson.org/registries/addition-types.json> |
 | [`producer-roles.json`](producer-roles.json) | Recommended values for `producers[].role` | <https://coffeejson.org/registries/producer-roles.json> |
 | [`implementations.json`](implementations.json) | Software that reads or writes CoffeeJSON, each entry self-declared | <https://coffeejson.org/registries/implementations.json> |
 
 Each file is one JSON object: a `$comment` that states its rules, and one array
-of entries. The served copy is this directory as of the site's last deploy.
+of entries. `gear.json` also states its `version`, the date of its last change.
+The served copy is this directory as of the site's last deploy.
 
 ## Using the gear and varietal data
 
@@ -27,8 +28,16 @@ of entries. The served copy is this directory as of the site's last deploy.
   misspelled id gets an alias, and a published alias that names more than one
   product is removed
   ([Versioning § Registry governance](../docs/spec/07-versioning.md#registry-governance)).
-- **Versions.** Adding an entry bumps no version of the format. Pin a commit of
-  this repository to hold a fixed copy.
+- **Names.** A gear `id` never changes and a `label` may. An entry whose
+  label changed lists the earlier ones in `former_labels`, newest first.
+  `names` maps a BCP-47 language tag to `{ "name", "source" }`: the name the
+  maker itself publishes in that language, and the page that prints it. It is
+  never a translation. Show `names[locale].name` where there is one, else
+  `label`.
+- **Versions.** Adding an entry bumps no version of the format, and no schema
+  lists gear ids. To take a newer gear registry, replace the file, and read its
+  `version` to tell which one you hold. Pin a commit of this repository to hold
+  a fixed copy.
 
 ## License
 
@@ -39,4 +48,4 @@ brand and model names; CC0 covers the data, not those marks.
 ## Adding an entry
 
 A pull request against the file. [Contributing § Registry entries](../CONTRIBUTING.md#registry-entries)
-gives the house rules and the two generated files a gear change regenerates.
+gives the house rules, and what a gear change regenerates.

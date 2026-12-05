@@ -16,7 +16,7 @@ Installed, the command is `coffeejson`.
 
 | Command | What it does | Exit status |
 |---|---|---|
-| `validate <file> [--strict]` | Checks the file against the [published schema](https://coffeejson.org/schema/1.0), or the [authoring schema](https://coffeejson.org/schema/authoring/1.0) with `--strict`. Prints one `<path>: <keyword>: <message>` line per issue, or `<file>: valid` | 0 valid, 1 issues |
+| `validate <file> [--strict]` | Checks the file against the [published schema](https://coffeejson.org/schema/1.0), or with `--strict` the [authoring schema](https://coffeejson.org/schema/authoring/1.0) and the [gear registry](https://coffeejson.org/registries/gear.json), which rejects `brand` or `model` beside a gear `id` it carries. Prints one `<path>: <keyword>: <message>` line per issue, or `<file>: valid` | 0 valid, 1 issues |
 | `decode <url-or-payload>` | Prints the document a share URL or a bare payload carries, as JSON. Text with a scheme is read as a scanned link, by the [transport binding](https://coffeejson.org/docs/transport/)'s rules; text without one as a payload | 0 decoded, 1 refused |
 | `encode <file> [--compress] [--url] [--host <host>]` | Prints the file as a share payload: base64url of the compact JSON, zlib-compressed with `--compress`. `--url` prints `https://<host>/r?d=<payload>`, host `coffeejson.org` by default | 0 encoded, 1 refused |
 
@@ -32,7 +32,8 @@ a newer minor version can fail it and still be valid to read
 ([Versioning](https://coffeejson.org/docs/spec/07-versioning/#the-published-schema)).
 
 The commands and their output match the Python package's
-`python -m coffeejson`, apart from each issue's message text.
+`python -m coffeejson`, apart from each issue's message text and the gear
+registry lookup, which only this command makes.
 
 ## License
 

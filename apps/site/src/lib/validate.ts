@@ -1,4 +1,9 @@
-import { FORMAT_VERSION } from "@coffeejson/core";
+import {
+  FORMAT_VERSION,
+  type GearRegistry,
+  gearRegistryIssues,
+} from "@coffeejson/core";
+import gearRegistry from "@coffeejson/core/registries/gear.json";
 import schema from "@coffeejson/core/schema";
 import authoringSchema from "@coffeejson/core/schema/authoring";
 import Ajv2020 from "ajv/dist/2020.js";
@@ -122,5 +127,8 @@ export function validateDocument(doc: unknown): ValidationIssue[] {
  */
 export function lintDocument(doc: unknown): ValidationIssue[] {
   if (!lintable(doc)) return [];
-  return validateAuthoring(doc) ? [] : issuesFrom(validateAuthoring);
+  return [
+    ...(validateAuthoring(doc) ? [] : issuesFrom(validateAuthoring)),
+    ...gearRegistryIssues(doc, gearRegistry as GearRegistry),
+  ];
 }

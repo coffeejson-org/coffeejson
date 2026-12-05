@@ -1,7 +1,7 @@
 # Recipe
 
 A **Recipe** describes the parameters of a brew. It is the primary entity of
-CoffeeJSON v1.2. See [Envelope § Fields](02-envelope.md#fields) for how a
+CoffeeJSON v1.3. See [Envelope § Fields](02-envelope.md#fields) for how a
 document carries it.
 
 ```json
@@ -114,7 +114,7 @@ sets it, because espresso states what lands **in the cup**.
 
 ```json
 {
-  "coffeejson": "1.2",
+  "coffeejson": "1.3",
   "recipes": [
     {
       "title": "Roaster's espresso",
@@ -229,7 +229,7 @@ recipe's name, they are the properties search-engine rich results require.
 
 ```json
 {
-  "coffeejson": "1.2",
+  "coffeejson": "1.3",
   "recipes": [
     {
       "title": "4:6 Method",
@@ -342,7 +342,7 @@ the addition and its `note`, and shows no mass.
 
 ```json
 {
-  "coffeejson": "1.2",
+  "coffeejson": "1.3",
   "recipes": [
     {
       "title": "Tetsu Kasuya 4:6 Iced",
@@ -525,7 +525,7 @@ One shape for any piece of equipment: a grinder, a brewer, or a basket.
 | `brand` | string | no | Normalized brand, for example `Hario`. |
 | `model` | string | no | Normalized model, for example `V60`. |
 | `variant` | string | no | The maker's own variant designation for this instance, as printed — a size (`02`, `185`, `MDN-41`), a material (`ceramic`), a generation (`Gen 2`). Free text, never an enum: the varying axis differs per family, so no closed list fits the next one. Same call `grind.setting` makes. |
-| `label` | string | no | Display string / fallback. Required when `id` is `"custom"`, and schema-enforced there, since there is no registry entry to localize. |
+| `label` | string | no | The name to display. Required when `id` is `"custom"`, and schema-enforced there, since there is no registry entry to localize. Beside a registry `id` a producer **SHOULD** write it as well (below). |
 
 Consumer behavior:
 
@@ -534,6 +534,10 @@ Consumer behavior:
   the registry cannot supply it.
 - With a known `id`, a producer **SHOULD** omit `brand` and `model`: the
   registry is authoritative for both.
+- With a known `id`, a producer **SHOULD** write `label` too: the name its
+  source gives the thing, or else the registry entry's `label`. A consumer
+  whose copy of the registry lacks the `id`, or that holds none, then still
+  shows a name.
 - For `id: "custom"`, a consumer shows the producer's `label` verbatim, and
   **SHOULD** render `variant` beside it when the label does not already name
   it.
@@ -542,8 +546,9 @@ Consumer behavior:
   **SHOULD** render `variant` beside a stated `label` that does not already name
   it, and **MUST NOT** fail on an unrecognized `id`.
 
-For the known slugs, see [Vocabularies § Gear
-registry](06-vocabularies.md#gear-registry).
+A consumer matches gear on `id` alone, stores the document's own text beside
+it, and picks a name when it displays one ([Vocabularies § Gear
+registry](06-vocabularies.md#gear-registry), which also lists the known slugs).
 
 ---
 
@@ -637,6 +642,12 @@ it was given.
 the cumulative target and, if it likes, the per-pour amount (the difference
 from the nearest earlier step that carries `to_water`, or from zero when none
 does).
+
+A producer **SHOULD** keep every step's `to_water` at or below the recipe's
+`water`, and **SHOULD** make the last step that carries `to_water` reach it.
+Neither is a **MUST**, because a recipe may add water outside its pours
+(bypass or dilution water, ice in the server) and a bloom-only recipe stops
+short. A consumer shows the numbers it was given.
 
 ### The data-guard rule
 

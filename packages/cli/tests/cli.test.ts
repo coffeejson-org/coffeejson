@@ -62,6 +62,51 @@ describe("validate", () => {
     );
   });
 
+  const gearDoc = (brewer: object) =>
+    JSON.stringify({
+      coffeejson: "1.3",
+      recipes: [
+        {
+          title: "T",
+          coffee: { value: 15, unit: "gram" },
+          water: { value: 250, unit: "gram" },
+          brewer,
+        },
+      ],
+    });
+
+  it("passes an unregistered gear id with --strict, with or without brand and model", () => {
+    for (const brewer of [
+      { id: "not-a-product" },
+      { id: "modbar-av", label: "Modbar AV", brand: "Modbar", model: "AV" },
+    ]) {
+      const files = { "x.json": gearDoc(brewer) };
+      expect(cli(["validate", "x.json"], files).status).toBe(0);
+      expect(cli(["validate", "--strict", "x.json"], files).status).toBe(0);
+    }
+  });
+
+  it("reports brand beside a registered gear id with --strict", () => {
+    const strict = cli(["validate", "--strict", "x.json"], {
+      "x.json": gearDoc({ id: "hario-v60", brand: "Hario" }),
+    });
+    expect(strict.status).toBe(1);
+    expect(strict.out).toBe(
+      '/recipes/0/brewer: registry: brand and model belong to gear the registry lacks, and the registry supplies them for "hario-v60"',
+    );
+  });
+
+  it("passes a registered id with its label, and custom gear, with --strict", () => {
+    for (const brewer of [
+      { id: "hario-v60", label: "Hario V60" },
+      { id: "custom", label: "Modbar AV", brand: "Modbar", model: "AV" },
+    ])
+      expect(
+        cli(["validate", "--strict", "x.json"], { "x.json": gearDoc(brewer) })
+          .status,
+      ).toBe(0);
+  });
+
   it("reports a wrapped failure once, by the keyword that failed", () => {
     const r = cli([
       "validate",

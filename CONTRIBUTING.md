@@ -37,13 +37,17 @@ A gear entry carries a kebab-case `id`, its `roles`, a `category` if it is a
 brewer, a neutral label, and brand/model where unambiguous; a varietal entry
 carries the canonical name and the aliases and breeding codes it absorbs.
 
-A change to `registries/gear.json` also changes two generated files, which
-`pnpm test` checks for drift. Regenerate both and commit them with the entry:
+A change to `registries/gear.json` sets its `version` to the date of the
+change. It also changes one generated file, which `pnpm test` checks for drift.
+Regenerate it and commit it with the entry:
 
 ```
 node tools/gen-gear-labels.mjs
-node tools/gen-authoring-schema.mjs
 ```
+
+A label that changes keeps its `id`, and the old label goes first in the
+entry's `former_labels`. A `names` entry is the maker's own published name in
+that language, with the page that prints it as `source`, never a translation.
 
 ## Running the checks
 

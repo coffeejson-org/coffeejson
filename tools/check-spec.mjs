@@ -98,7 +98,7 @@ export const versionsOf = (files) => [
 /** The schema's rules: no `$id`, no wording, and no gear id list, which is the registry's and bumps nothing. */
 function rulesOf(text, name, gearIds) {
   const { $id, ...schema } = JSON.parse(text);
-  // The authoring schema lists the registry's gear ids, and registry data bumps nothing.
+  // An authoring schema cut before 1.3 lists the registry's gear ids, and registry data bumps nothing.
   if (name === "authoring.schema.json" && gearIds !== undefined)
     for (const rule of schema.$defs?.gear?.allOf ?? []) {
       const ids = rule.if?.properties?.id?.enum;

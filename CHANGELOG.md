@@ -10,7 +10,7 @@ A correction is listed under **Corrected**, and a breaking change waits for a
 major ([How the format changes](docs/spec/07-versioning.md#how-the-format-changes)).
 The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.3] — 2026-12-04
 
 ### Added
 
@@ -18,12 +18,42 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   types a file by its extension. `.json` stays canonical, a consumer accepts
   both, and neither changes the document
   ([Versioning § File extension](docs/spec/07-versioning.md#file-extension)).
+- The gear registry file states its `version`, the date of its last change. An
+  entry may carry `former_labels`, the labels it had before, and `names`, the
+  name its maker publishes in a language with the page that prints it. No
+  entry carries `names` in this release
+  ([Vocabularies § Gear registry](docs/spec/06-vocabularies.md#gear-registry)).
+- A producer SHOULD write `label` beside a registry gear `id`, so a consumer
+  whose registry lacks the `id` still shows a name
+  ([Recipe § Gear object](docs/spec/03-recipe.md#gear-object)).
+- A consumer stores a gear `id` with the document's text beside it, picks a
+  name when it shows one, and SHOULD NOT compare a stored `label` with the
+  registry's, because a label may change and an `id` never does
+  ([Vocabularies § Gear registry](docs/spec/06-vocabularies.md#gear-registry)).
+- A producer SHOULD keep every step's `to_water` at or below the recipe's
+  `water`, and SHOULD make the last step that carries `to_water` reach it. It
+  is no MUST, because a recipe may add water outside its pours and a
+  bloom-only recipe stops short
+  ([Recipe § Cumulative water](docs/spec/03-recipe.md#cumulative-water)).
 
 ### Changed
 
+- The authoring schema lists no gear ids. `@coffeejson/core` and
+  `coffeejson validate --strict` look a gear `id` up in
+  `registries/gear.json` and report `brand` or `model` beside one it carries,
+  so a new registry entry changes no schema. Every document valid before stays
+  valid, and `--strict` accepts what it accepted before
+  ([Versioning § The published schema](docs/spec/07-versioning.md#the-published-schema)).
 - `application/vnd.coffeejson+json` is submitted to IANA for registration in
   the vendor tree and is under review
   ([Versioning § Media type](docs/spec/07-versioning.md#media-type)).
+
+### Fixed
+
+- A consumer tells what a document carries by whether each member is present,
+  never by the version it declares, because a document may declare a later
+  minor than its members require
+  ([Versioning § The version gate](docs/spec/07-versioning.md#the-version-gate)).
 
 ## [1.2] — 2026-12-01
 

@@ -2,7 +2,7 @@
 
 A **Bean** describes the identity of a coffee: where it comes from, how it was
 processed, how it was roasted, and what the roaster says it tastes like. In
-v1.2 a Bean is a **top-level entity**, carried as an element of the `beans`
+v1.3 a Bean is a **top-level entity**, carried as an element of the `beans`
 array in the [document envelope](02-envelope.md). The envelope defines [one
 and several beans](02-envelope.md#single-vs-multiple-beans) and the
 [bag-to-brew](02-envelope.md#association-co-location) case.

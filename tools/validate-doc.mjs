@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Validates one JSON document against the runtime schema, or against the strict
-// authoring schema with `--authoring`.
+// authoring schema and the gear registry with `--authoring`.
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
@@ -24,11 +24,22 @@ const validate = compileSchema(
   values.authoring ? AUTHORING_SCHEMA_PATH : SCHEMA_PATH,
 );
 const doc = JSON.parse(readFileSync(file, "utf8"));
-if (validate(doc)) {
+const issues = validate(doc)
+  ? []
+  : (validate.errors ?? []).map((e) => [e.instancePath || "/", e.message]);
+if (values.authoring) {
+  const { gearRegistryIssues } = await import("../packages/core/dist/index.js");
+  const registry = JSON.parse(
+    readFileSync(new URL("../registries/gear.json", import.meta.url), "utf8"),
+  );
+  for (const issue of gearRegistryIssues(doc, registry))
+    issues.push([issue.path, issue.message]);
+}
+if (issues.length === 0) {
   console.log(`ok  ${file}`);
 } else {
   console.error(`FAIL  ${file}`);
-  for (const e of validate.errors ?? [])
-    console.error(`      ${e.instancePath || "/"} ${e.message}`);
+  for (const [path, message] of issues)
+    console.error(`      ${path} ${message}`);
   process.exit(1);
 }

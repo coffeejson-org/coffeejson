@@ -8,6 +8,8 @@ import {
   decodePayload,
   decodeScanned,
   encodePayload,
+  type GearRegistry,
+  gearRegistryIssues,
   MAX_PAYLOAD_BYTES,
 } from "@coffeejson/core";
 
@@ -29,7 +31,8 @@ Validate, decode and encode CoffeeJSON documents.
 
 commands:
   validate <file> [--strict]   validate a document file against the schema
-                               (--strict: the authoring schema)
+                               (--strict: the authoring schema, and no
+                               brand or model beside a registered gear id)
   decode <url-or-payload>      print the document a share URL or a bare
                                payload carries, unchanged
   encode <file> [--compress] [--url] [--host <host>]
@@ -113,6 +116,12 @@ function validate(io: Io, file: string, strict: boolean): number {
           `${pointerPath(issue.instancePath)}: ${issue.keyword}: ${issue.message ?? ""}`,
       ),
   );
+  if (strict)
+    for (const issue of gearRegistryIssues(
+      read.document,
+      require("@coffeejson/core/registries/gear.json") as GearRegistry,
+    ))
+      lines.add(`${issue.path}: registry: ${issue.message}`);
   const issues = [...lines];
   for (const line of issues) io.out(line);
   if (issues.length > 0) {

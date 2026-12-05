@@ -38,6 +38,65 @@ const VARIETAL_KINDS = new Set([
 ]);
 // The botanical epithet the name is sold as; `a-x-b` for a true interspecific cross.
 const SPECIES_EPITHET = /^[a-z]+(-x-[a-z]+)?$/;
+// The schema's `lang` grammar, so a `names` key is a tag a document could carry.
+const LANGUAGE_TAG =
+  /^(?:(?:[A-Za-z]{2,3}(?:-[A-Za-z]{3}){0,3})(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*(?:-[0-9A-WY-Za-wy-z](?:-[A-Za-z0-9]{2,8})+)*(?:-[Xx](?:-[A-Za-z0-9]{1,8})+)?|[Xx](?:-[A-Za-z0-9]{1,8})+)$/;
+
+/** A calendar date as `YYYY-MM-DD`, which `2026-02-30` is not. */
+function isDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+    return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+const isText = (value) => typeof value === "string" && value.trim() !== "";
+
+/** What is wrong with an entry's `former_labels` and `names`, both optional. */
+function displayProblems(entry) {
+  const problems = [];
+  if ("former_labels" in entry) {
+    const former = entry.former_labels;
+    if (!Array.isArray(former) || former.length === 0)
+      problems.push("former_labels is a non-empty array, or omitted");
+    else {
+      if (!former.every(isText))
+        problems.push("former_labels holds non-empty strings only");
+      if (new Set(former).size !== former.length)
+        problems.push("former_labels lists a label twice");
+      if (former.includes(entry.label))
+        problems.push("former_labels repeats the current label");
+    }
+  }
+  if ("names" in entry) {
+    const names = entry.names;
+    if (
+      names === null ||
+      typeof names !== "object" ||
+      Array.isArray(names) ||
+      Object.keys(names).length === 0
+    )
+      problems.push("names is a non-empty object, or omitted");
+    else
+      for (const [tag, value] of Object.entries(names)) {
+        if (!LANGUAGE_TAG.test(tag))
+          problems.push(`names key "${tag}" is not a BCP-47 language tag`);
+        const keys =
+          value !== null && typeof value === "object" && !Array.isArray(value)
+            ? Object.keys(value).sort().join(",")
+            : "";
+        if (keys !== "name,source" || !isText(value.name))
+          problems.push(
+            `names["${tag}"] is { "name", "source" } with a non-empty name`,
+          );
+        else if (!/^https:\/\/\S+$/.test(value.source))
+          problems.push(
+            `names["${tag}"].source is the https page that prints the name`,
+          );
+      }
+  }
+  return problems;
+}
 
 // Refused as a pairing, not as a string: BM139 is World Coffee Research's short
 // name for Bourbon Mayaguez 139, so only reading it as Batian is wrong.
@@ -133,6 +192,12 @@ export function registryFindings(
   const add = (label, error) => findings.push({ label, error: error ?? null });
 
   const gear = gearRegistry.gear ?? [];
+  add(
+    "gear version",
+    isDate(gearRegistry.version)
+      ? null
+      : `version is the date of the file's last change, as YYYY-MM-DD, not ${JSON.stringify(gearRegistry.version)}`,
+  );
   const gearIds = new Set();
   const gearAliases = new Set();
   for (const entry of gear) {
@@ -177,6 +242,7 @@ export function registryFindings(
         problems.push(`duplicate alias "${alias}"`);
       gearAliases.add(alias);
     }
+    problems.push(...displayProblems(entry));
     add(
       `gear ${entry.id ?? "<no id>"}`,
       problems.length ? problems.join("; ") : null,

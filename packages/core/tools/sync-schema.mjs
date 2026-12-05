@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// The published schema files, copied into the package so `@coffeejson/core/schema`
-// resolves offline and version-locked. `docs/schema/` is the source; this copy is
-// generated on every build and test run, so it cannot drift.
+// The published schema files and the gear registry, copied into the package so
+// `@coffeejson/core/schema` and `@coffeejson/core/registries/gear.json` resolve
+// offline and version-locked. `docs/schema/` and `registries/` are the source;
+// this copy is generated on every build and test run, so it cannot drift.
 
 import { copyFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -18,3 +19,8 @@ export const SCHEMA_FILES = [
 mkdirSync(join(pkg, "schema"), { recursive: true });
 for (const file of SCHEMA_FILES)
   copyFileSync(join(repo, "docs", "schema", file), join(pkg, "schema", file));
+mkdirSync(join(pkg, "registries"), { recursive: true });
+copyFileSync(
+  join(repo, "registries", "gear.json"),
+  join(pkg, "registries", "gear.json"),
+);

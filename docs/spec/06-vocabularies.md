@@ -4,7 +4,7 @@ CoffeeJSON is [locale-neutral on the
 wire](01-overview.md#how-the-data-is-modeled). This document is the single
 home for every controlled vocabulary.
 
-This chapter is part of CoffeeJSON v1.2.
+This chapter is part of CoffeeJSON v1.3.
 
 Three kinds appear here:
 
@@ -348,8 +348,15 @@ slugs. **Non-exhaustive by design.** `id: "custom"` plus a `label` always
 works, so missing coverage never blocks a share. The canonical list is
 [`registries/gear.json`](https://coffeejson.org/registries/gear.json). Each
 entry carries a neutral `label`, its `roles`, a `category` where it brews, and
-`brand`/`model` where unambiguous. `"custom"` is the reserved escape hatch and
-not an entry.
+`brand`/`model` where unambiguous, and may carry `aliases`, `former_labels`
+and `names`. `"custom"` is the reserved escape hatch and not an entry.
+
+**The file is the list.** No schema enumerates gear ids. Whether an `id` is in
+the registry is a lookup against this file
+([Versioning § The published schema](07-versioning.md#the-published-schema)).
+The file carries `version`, the date of its last change as `YYYY-MM-DD`, and
+any change to an entry moves it. A consumer takes a newer registry by replacing
+the file.
 
 **`roles` says what part an entry plays; `category` says how it brews.**
 
@@ -415,6 +422,28 @@ Gear object](03-recipe.md#gear-object).
 With a known `id`, `label` still carries what the source itself called the
 thing, in its own language (`"ドリッパー01（V60）"`). A consumer **MAY** show that as
 provenance beside its own label.
+
+**An `id` is identity, and a name is display.** An `id` never changes
+([Versioning § Registry governance](07-versioning.md#registry-governance)), and
+an entry's `label` may. A consumer **SHOULD** store a Gear object's `id` and
+what the document said beside it, and **SHOULD** pick the name it shows at the
+time it shows it, from the registry it holds then. It **SHOULD NOT** compare a
+stored `label` with the registry's: one that differs is the document's own,
+not a stale copy, and a consumer that re-emits the Gear object **SHOULD** emit
+the `label` it stored, unchanged.
+
+**Names are the maker's own.** An entry's `names` maps a BCP-47 language tag
+to `{ "name", "source" }`: `name` is the name the maker itself publishes for the
+product in that language, and `source` is the `https` page that prints it. A
+name is never a translation, so an entry whose maker publishes one name has no
+`names`. A consumer showing an entry's name **SHOULD** show
+`names[<locale>].name` where the entry has one for the reader's locale, and
+`label` otherwise.
+
+`former_labels` lists the labels an entry had before, newest first. A consumer
+that stored a name and no `id` **MAY** match that name against an entry's
+`label` and `former_labels` to recover the `id`, and stores the `id` from then
+on.
 
 The roles named above are the whole set, which this repository's registry
 check enforces. A new role changes this section and that check together, not

@@ -4,14 +4,14 @@ A CoffeeJSON document is a JSON object with a single version marker plus three
 OPTIONAL array collections: `beans`, `recipes` and `tastings`. **At least one**
 of `beans` or `recipes` must be present and non-empty.
 
-This chapter is part of CoffeeJSON v1.2.
+This chapter is part of CoffeeJSON v1.3.
 
 ```json
-{ "coffeejson": "1.2", "recipes": [ /* one or more Recipe */ ] }
+{ "coffeejson": "1.3", "recipes": [ /* one or more Recipe */ ] }
 ```
 
 ```json
-{ "coffeejson": "1.2", "beans": [ /* one or more Bean */ ] }
+{ "coffeejson": "1.3", "beans": [ /* one or more Bean */ ] }
 ```
 
 ## Fields
@@ -72,7 +72,7 @@ or a language model.
 
 ```json
 {
-  "coffeejson": "1.2",
+  "coffeejson": "1.3",
   "generator": { "name": "ExampleBrewApp", "version": "2.3.0", "url": "https://example.com/brewapp" },
   "recipes": [
     { "title": "Weekday V60", "coffee": { "value": 15, "unit": "gram" }, "water": { "value": 250, "unit": "gram" } }
@@ -112,7 +112,7 @@ array means several **distinct coffees**, never the components of one blend.
 
 ```json
 {
-  "coffeejson": "1.2",
+  "coffeejson": "1.3",
   "beans": [
     { "name": "Nano Challa", "roaster": { "name": "Example Roastery" }, "process": ["washed"], "roast_level": "light_medium" }
   ]
@@ -129,7 +129,7 @@ identifier and no reference are needed (`beans.length == 1` is the trigger).
 
 ```json
 {
-  "coffeejson": "1.2",
+  "coffeejson": "1.3",
   "beans": [
     {
       "name": "Nano Challa",
@@ -161,7 +161,7 @@ coffee.
 
 ```json
 {
-  "coffeejson": "1.2",
+  "coffeejson": "1.3",
   "beans": [
     { "id": "nano-challa", "name": "Nano Challa", "roaster": { "name": "Example Roastery" }, "process": ["washed"] },
     { "id": "las-brisas",  "name": "Las Brisas",  "roaster": { "name": "Example Roastery" }, "process": ["natural"] }
@@ -231,7 +231,7 @@ recipe's own association untouched.
 
 ```json
 {
-  "coffeejson": "1.2",
+  "coffeejson": "1.3",
   "beans": [
     { "id": "nano-challa", "name": "Nano Challa", "roaster": { "name": "Example Roastery" } },
     { "id": "las-brisas",  "name": "Las Brisas",  "roaster": { "name": "Example Roastery" } }
@@ -257,14 +257,14 @@ The smallest conformant document carries one bean, because every Bean field is
 optional:
 
 ```json
-{ "coffeejson": "1.2", "beans": [{}] }
+{ "coffeejson": "1.3", "beans": [{}] }
 ```
 
 A small recipe document carries one recipe with a title and two measurements:
 
 ```json
 {
-  "coffeejson": "1.2",
+  "coffeejson": "1.3",
   "recipes": [
     {
       "title": "Everyday V60",

@@ -110,24 +110,37 @@ levels](spec/06-vocabularies.md#grind-size). When a recipe arrives with a
 setting for that size. Never convert between grinders ([Recipe § Grind
 object](spec/03-recipe.md#grind-object)).
 
+**12 · Store gear by `id`, and name it when you show it.** Store each Gear
+object's `id` with the text the document gave beside it. When you show it, show
+`names[<locale>].name` from your copy of the registry where the entry has one,
+else the entry's `label`, and for an `id` your copy lacks, the document's
+`label`. You SHOULD NOT compare a stored `label` with the registry's
+([Vocabularies § Gear registry](spec/06-vocabularies.md#gear-registry)). Test
+it: import a document carrying `{ "id": "hario-v60", "label": "Hario V60" }`,
+change that entry's `label` in your copy of `gear.json`, and re-export. The
+Gear object comes out as it went in, and your screen shows the new label.
+
 ## Producing — the export checklist
 
 **1 · Emit canonical, locale-neutral identifiers.** Emit machine ids for
 everything enumerable (`pour_over`, `washed`, `gram`). For gear the [gear
 registry](spec/06-vocabularies.md#gear-registry) does not carry, emit
 `id: "custom"` with a `label`, and `brand` and `model` where you know them,
-rather than a slug of your own. For gear it does carry, emit its slug and omit
-`brand` and `model` ([Recipe § Gear object](spec/03-recipe.md#gear-object)).
+rather than a slug of your own. For gear it does carry, emit its slug with a
+`label`, and omit `brand` and `model` ([Recipe § Gear
+object](spec/03-recipe.md#gear-object)).
 The compact statement of all producer obligations is
 [Versioning § Conformant producer](spec/07-versioning.md#conformant-producer).
 
 **2 · Lint your output with the authoring schema.** The [authoring
 variant](https://coffeejson.org/schema/authoring/1.0) rejects an unknown member
-outside `ext`, an empty optional array, a recipe without `bean_ref` beside
-several beans, and `brand` and `model` beside a gear `id` the registry carried
-when the release was cut ([Versioning § The published
-schema](spec/07-versioning.md#the-published-schema)). It is a producer lint
-only. Never validate *imports* against it.
+outside `ext`, an empty optional array, and a recipe without `bean_ref` beside
+several beans. The gear registry is a lookup, not a schema rule:
+`coffeejson validate --strict`, or `gearRegistryIssues` in `@coffeejson/core`,
+also reports `brand` and `model` beside a gear `id` that is in
+`registries/gear.json` ([Versioning § The published
+schema](spec/07-versioning.md#the-published-schema)). Both are a producer lint
+only. Never validate *imports* against them.
 
 **3 · Do not emit reserved names. Put private data under `ext`.** Do not emit
 the [reserved extensions](spec/07-versioning.md#reserved-extensions) as if
@@ -146,6 +159,24 @@ CoffeeJSON-aware scanner reads them, whatever the host ([Transport § QR
 code](transport.md#qr-code)). Keep documents lean so the code stays scannable.
 Trim content. Never truncate a document. A code printed on a coffee bag has its
 own guidance ([Transport § Printed on a bag](transport.md#printed-on-a-bag)).
+
+## Keeping the gear list current
+
+[`registries/gear.json`](https://coffeejson.org/registries/gear.json) is the
+gear list. Its `version` is the date of its last change.
+
+- **Update by replacing the file.** Fetch the served copy and replace yours.
+  The format version, the schemas and your code stay as they are, and every
+  `id` you stored still resolves, because an `id` never changes.
+- **Build a closed list from the file** where a use needs one, such as
+  constraining a model's output or filling a picker. Generate it when you
+  build, never by hand, and list `custom` beside the canonical ids:
+
+      jq '{ "enum": ([.gear[].id] + ["custom"]) }' gear.json
+
+  Aliases are synonyms a producer should not emit, so a list for a producer
+  leaves them out. A list for matching what arrives adds them:
+  `[.gear[] | .id, .aliases[]?]`.
 
 ## Test against the repository
 
