@@ -12,6 +12,19 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A CoffeeJSON file may take the extension `.coffeejson` where a platform
+  types a file by its extension. `.json` stays canonical, a consumer accepts
+  both, and neither changes the document
+  ([Versioning § File extension](docs/spec/07-versioning.md#file-extension)).
+
+### Changed
+
+- `application/vnd.coffeejson+json` is submitted to IANA for registration in
+  the vendor tree and is under review
+  ([Versioning § Media type](docs/spec/07-versioning.md#media-type)).
+
 ## [1.2] — 2026-12-01
 
 ### Corrected

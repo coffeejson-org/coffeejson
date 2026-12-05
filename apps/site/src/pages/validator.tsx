@@ -17,7 +17,7 @@ app.innerHTML = `
   ${siteHeader("/validator/")}
   <h1>Validator</h1>
   <p class="muted">Paste a CoffeeJSON document, a share URL (<code>…/r?d=…</code>), or upload a
-  <code>.json</code> file. Validation runs entirely in your browser against the
+  <code>.json</code> or <code>.coffeejson</code> file. Validation runs entirely in your browser against the
   <a href="/schema/1.0">1.x JSON Schema</a>, then lints whatever passes against the stricter
   <a href="/schema/authoring/1.0">authoring schema</a> — nothing is uploaded anywhere.</p>
   <div class="tool wide">
@@ -25,7 +25,7 @@ app.innerHTML = `
       <textarea id="input" class="field" aria-label="CoffeeJSON document or share URL" placeholder='{"coffeejson": "${FORMAT_VERSION}", …}  or  https://coffeejson.org/r?d=…'></textarea>
       <div class="row">
         <button class="btn" id="check">Validate</button>
-        <label class="btn btn--ghost">Upload file<input type="file" id="file" class="visually-hidden" accept=".json,application/json"></label>
+        <label class="btn btn--ghost">Upload file<input type="file" id="file" class="visually-hidden" accept=".json,.coffeejson,application/json,application/vnd.coffeejson+json"></label>
         <button class="btn btn--ghost" id="example">Load the example</button>
       </div>
     </div>

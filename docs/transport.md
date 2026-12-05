@@ -18,9 +18,12 @@ All four carry the **identical payload**, the same JSON document.
 
 ## File
 
-A document can be written to a plain `.json` file with the media type
-[`application/vnd.coffeejson+json`](spec/07-versioning.md#media-type).
-CoffeeJSON reserves [no dedicated extension](spec/07-versioning.md#file-extension).
+A document can be written to a file with the media type
+[`application/vnd.coffeejson+json`](spec/07-versioning.md#media-type). The
+[extension](spec/07-versioning.md#file-extension) is `.json`, the canonical
+one, or `.coffeejson`, which a producer **MAY** write where a platform types a
+file by its extension. A consumer **MUST** accept both, and neither changes the
+document.
 
 - A file **MUST** be encoded in UTF-8 and **MUST NOT** begin with a byte-order
   mark ([RFC 8259 § 8.1](https://www.rfc-editor.org/rfc/rfc8259#section-8.1)).

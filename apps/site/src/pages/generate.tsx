@@ -211,12 +211,12 @@ function jsonPanelHtml(): string {
   return `<section class="card gen-json" id="jsonpanel">
     <h2>The document</h2>
     <p class="muted">Edits here and edits in the form are the same document — type in either.
-    Paste a share URL (<code>…/r?d=…</code>) or drop a <code>.json</code> file to load one.</p>
+    Paste a share URL (<code>…/r?d=…</code>) or drop a <code>.json</code> or <code>.coffeejson</code> file to load one.</p>
     <textarea id="jsoninput" class="field" spellcheck="false"
       placeholder='{"coffeejson": "${FORMAT_VERSION}", …}  or  https://coffeejson.org/r?d=…'>${esc(jsonText)}</textarea>
     <div id="jsondrop" class="card dropzone">
-      Drop a <code>.json</code> file here, or
-      <label class="btn btn--ghost">browse<input type="file" id="jsonfile" class="visually-hidden" accept=".json,application/json"></label>
+      Drop a <code>.json</code> or <code>.coffeejson</code> file here, or
+      <label class="btn btn--ghost">browse<input type="file" id="jsonfile" class="visually-hidden" accept=".json,.coffeejson,application/json,application/vnd.coffeejson+json"></label>
     </div>
     <div id="jsonresult">${jsonNotice}</div>
   </section>`;

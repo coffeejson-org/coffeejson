@@ -164,22 +164,30 @@ were its own.
 
 ## Media type
 
-The reserved media type for a CoffeeJSON document is:
+The media type for a CoffeeJSON document is:
 
 ```
 application/vnd.coffeejson+json
 ```
 
-Registration of this media type is
-reserved for when the format is published. Until then it is the recommended
-type for `Content-Type` headers and file associations.
+It was submitted to IANA for registration in the vendor tree on 2026-12-04 and
+is under review, so it is not yet registered. It is the recommended type for
+`Content-Type` headers and file associations.
 
 ## File extension
 
-CoffeeJSON reserves **no dedicated file extension**. A CoffeeJSON file is a
-plain `.json` file that contains exactly one CoffeeJSON
+A CoffeeJSON file contains exactly one CoffeeJSON
 [document](02-envelope.md), in any envelope shape: a `recipes` array, a
-`beans` array, or both.
+`beans` array, or both. Its extension is `.json` or `.coffeejson`.
+
+- **`.json` is canonical.** A consumer **MUST** accept a document in a `.json`
+  file.
+- **`.coffeejson` is optional.** A producer **MAY** write it where a platform
+  types a file by its extension: a file at rest, or one arriving through a
+  file manager or share sheet, is typed that way, and `.json` names every JSON
+  file. A consumer **MUST** accept a document in a `.coffeejson` file.
+- **The extension does not change the document.** The same bytes are the same
+  document under either name.
 
 ## Conformance
 

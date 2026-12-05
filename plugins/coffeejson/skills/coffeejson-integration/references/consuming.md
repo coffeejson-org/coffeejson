@@ -13,7 +13,7 @@ A second channel never changes your parser.
 | --- | --- | --- |
 | Share URL | `https://<host>/r?d=<base64url payload>` | `docs/transport.md`, section Share URL |
 | QR code | Text that is that URL, or a hosted URL that resolves to a document | `docs/transport.md`, section QR code |
-| File | A plain `.json` file, media type `application/vnd.coffeejson+json`, no dedicated extension | `docs/transport.md`, section File |
+| File | A `.json` or `.coffeejson` file, media type `application/vnd.coffeejson+json`; accept both extensions | `docs/transport.md`, section File |
 | HTTP | A response body that is the document | `docs/transport.md`, section HTTP |
 
 Keep one envelope check that every channel funnels into, so a file import and a

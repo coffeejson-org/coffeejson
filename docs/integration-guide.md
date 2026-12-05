@@ -13,9 +13,10 @@ This guide covers the same rules in build order.
 ## Consuming — the import checklist
 
 **1 · Accept the intake channels you have.** A [document](spec/02-envelope.md)
-arrives in one of four forms: a plain `.json` file with media type
-[`application/vnd.coffeejson+json`](spec/07-versioning.md#media-type) and no
-dedicated extension, a [share URL](transport.md#share-url)
+arrives in one of four forms: a file with media type
+[`application/vnd.coffeejson+json`](spec/07-versioning.md#media-type) and the
+[extension](spec/07-versioning.md#file-extension) `.json` or `.coffeejson`,
+both of which you accept, a [share URL](transport.md#share-url)
 (`https://<host>/r?d=<base64url payload>`), a QR code encoding that same URL,
 or an [HTTP response](transport.md#http) whose body is the document. Start with
 the URL form, which is how documents circulate.
