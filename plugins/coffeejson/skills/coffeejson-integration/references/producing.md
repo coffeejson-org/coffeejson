@@ -25,7 +25,9 @@ rule, says which labels are derived.
 
 The authoring variant closes every object, rejects empty optional arrays, and
 requires `bean_ref` on every recipe once a document carries more than one bean.
-It catches mistakes the open runtime schema accepts in silence.
+`coffeejson validate --strict` adds a lookup of each gear `id` in
+`registries/gear.json`, because no schema lists gear. Together they catch
+mistakes the open runtime schema accepts in silence.
 
 - **A typo'd field name**, which every consumer would otherwise ignore forever,
   exactly as the forward-compatibility contract obliges them to.

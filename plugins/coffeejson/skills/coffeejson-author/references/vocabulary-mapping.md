@@ -54,8 +54,9 @@ A gear `id` has two options, and no third.
   a source names it, meaning the family rather than its sizes, materials or
   generations. What the source prints beyond the family, such as a size or a
   material, goes in `variant`. Leave `brand` and `model` out, because the
-  authoring schema rejects them beside a slug the registry carried when the
-  release was cut. `label` may carry the source's own name for it.
+  authoring check rejects them beside a slug the registry carries. Write
+  `label` too: the source's own name for it, or the entry's `label` when the
+  source gives none.
 - **`id: "custom"` plus a `label`.** The escape hatch, and it always works.
 
 **Never invent a slug.** A guessed id validates, because the grammar is just

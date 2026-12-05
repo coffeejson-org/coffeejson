@@ -3,14 +3,14 @@
 ## The two schemas are not interchangeable
 
 Lint what you write with the **authoring** schema. It closes every object,
-rejects empty optional arrays, requires `bean_ref` on every recipe once a
-document carries more than one bean, and rejects `brand` and `model` on gear
-whose `id` the registry carries. The runtime schema accepts each of those in
-silence: a typo'd member name that every consumer
-would then ignore forever, an empty emission where the member should have been
-absent, a recipe left unlinked when a second coffee joined the document
-and co-location stopped associating anything, and gear that contradicts its
-registry entry.
+rejects empty optional arrays, and requires `bean_ref` on every recipe once a
+document carries more than one bean. The authoring check also looks each gear
+`id` up in `registries/gear.json`, and rejects `brand` and `model` beside one
+it carries. The runtime schema accepts each of those in silence: a typo'd
+member name that every consumer would then ignore forever, an empty emission
+where the member should have been absent, a recipe left unlinked when a second
+coffee joined the document and co-location stopped associating anything, and
+gear that contradicts its registry entry.
 
 The runtime schema is still worth running, because a document has to pass it
 to be a document.

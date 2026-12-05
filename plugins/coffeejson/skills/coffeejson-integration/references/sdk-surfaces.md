@@ -48,7 +48,9 @@ against them. Do not gate on them.
 **The schema.** `@coffeejson/core/schema` is the runtime schema and
 `@coffeejson/core/schema/authoring` the strict authoring variant, both shipped
 with the package, so a build-time validator is offline and locked to the
-version it installed. The package brings no validator of its own.
+version it installed. The package brings no validator of its own. No schema
+lists gear ids. The package also ships the gear registry, `registries/gear.json`,
+and `gearRegistryIssues(document, registry)` looks a document's gear up in it.
 
 **The rest.** `recipeJsonLd(doc, index, options)` exports a recipe as
 schema.org `Recipe` JSON-LD, returning `null` when the input is unexportable.
