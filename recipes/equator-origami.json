@@ -8,7 +8,6 @@
       "brewer": { "id": "origami" },
       "coffee": { "value": 22, "unit": "gram" },
       "water": { "value": 370, "unit": "gram" },
-      "ratio": 17,
       "water_temp": { "value": 205, "unit": "fahrenheit" },
       "grind": { "size": "medium_fine" },
       "filter": { "material": "paper", "label": "Hario V60 filters, or any compatible paper filter" },
@@ -21,7 +20,7 @@
         { "at_s": 120, "to_water": { "value": 370, "unit": "gram" }, "instruction": "take 30 seconds to pour 120 g more water in the same fashion" }
       ],
       "finish_s": 180,
-      "notes": "Equator specify Hario V60 filters or any compatible paper filter, rinsed with hot water and the rinse water discarded. The guide writes its water temperature as \"just off boil at 205°\" without naming a scale; Fahrenheit is the only reading the value admits. Its shopping list says 360 g of water while its pours total the 370 g the steps themselves call the final weight — the step readings are what this document carries. Serve once the filter stops dripping, right around 3:00.",
+      "notes": "Equator specify Hario V60 filters or any compatible paper filter, rinsed with hot water and the rinse water discarded. The guide writes its water temperature as \"just off boil at 205°\" without naming a scale; Fahrenheit is the only reading the value admits. Its shopping list says 360 g of water while its pours total the 370 g the steps themselves call the final weight — the step readings are what this document carries. Serve once the filter stops dripping, right around 3:00. The guide also prints 1:17; neither 360 g nor 370 g with 22 g coffee yields exactly 1:17.",
       "lang": "en",
       "author": { "name": "Equator Coffees", "url": "https://www.equatorcoffees.com", "type": "organization" },
       "based_on": "https://www.equatorcoffees.com/blogs/guides/origami"

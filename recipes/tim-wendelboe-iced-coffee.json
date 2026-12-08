@@ -1,0 +1,30 @@
+{
+  "coffeejson": "1.3",
+  "recipes": [
+    {
+      "title": "Tim Wendelboe — Iced Coffee",
+      "description": "Tim Wendelboe's iced coffee: 30 g brewed hot through a V60 to 500 g, sweetened with 6 g of sugar and chilled in the fridge.",
+      "method": "pour_over",
+      "brewer": { "id": "hario-v60", "label": "Hario V60" },
+      "coffee": { "value": 30, "unit": "gram" },
+      "water": { "value": 500, "unit": "gram" },
+      "filter": { "material": "paper", "label": "V60 filter" },
+      "steps": [
+        { "kind": "prep", "instruction": "Start with placing a V60 filter in a dripper and rinse it with water. Pour it out when done. place the dripper on any suitable vessel." },
+        { "kind": "prep", "instruction": "Using scales, measure 30g of coffee and grind on the same setting you would use for making hot coffee. Add the coffee to your dripper." },
+        { "to_water": { "value": 60, "unit": "gram" }, "instruction": "Again by using your scales, pour around 60g of hot water over the coffee. After doing so, stir around the coffee with a teaspoon and make everything wet." },
+        { "to_water": { "value": 200, "unit": "gram" }, "instruction": "After a few seconds pour more water over the coffee until your scales show 200g. Make sure all the coffee is wet at all times by gently stirring around as you go." },
+        { "to_water": { "value": 500, "unit": "gram" }, "instruction": "Continue adding more and more water and until you have gone through 500g of water. This should take around 3 minutes." },
+        { "kind": "other", "instruction": "When done, add 6g of regular sugar to the finished brew and stir around with a spoon." },
+        { "kind": "other", "instruction": "Pour the coffee into a metal vessel and chill it in the fridge. When ready to serve on a hot summers day, pour the coffee in a glass bottle and put the bottle on ice to make it stay cold longer. Serve in a wine glass." }
+      ],
+      "additions": [
+        { "type": "sugar", "amount": { "value": 6, "unit": "gram" }, "note": "regular sugar or high quality honey to taste" }
+      ],
+      "notes": "The guide recommends lighter roasted coffees, preferably from Kenya or Ethiopia, for a fruity and floral aroma and a nice acidity. They use the Hario V60 filter setup, \"but this recipe can be used with any filter cone and paper filter.\" The brew is chilled in the fridge rather than poured over ice, and the ice only keeps the serving bottle cold, so no ice is recorded as an addition.",
+      "lang": "en",
+      "author": { "name": "Tim Wendelboe", "url": "https://timwendelboe.no", "type": "organization" },
+      "based_on": "https://timwendelboe.no/pages/how-to-make-iced-coffee"
+    }
+  ]
+}

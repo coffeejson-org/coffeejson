@@ -1,0 +1,49 @@
+{
+  "coffeejson": "1.3",
+  "recipes": [
+    {
+      "id": "basic",
+      "title": "Tim Wendelboe — AeroPress, basic recipe",
+      "description": "Tim Wendelboe's basic AeroPress recipe for a filter-like coffee: 14 g of coffee, 200 g of boiling water, a 60-second steep.",
+      "method": "aeropress",
+      "brewer": { "id": "aeropress", "label": "Aeropress" },
+      "coffee": { "value": 14, "unit": "gram" },
+      "water": { "value": 200, "unit": "gram" },
+      "filter": { "material": "paper", "label": "paper filter" },
+      "steps": [
+        { "kind": "prep", "instruction": "Rinse the paper filter with running tap water for a few seconds." },
+        { "kind": "prep", "instruction": "Use 14 grams of freshly fine filter ground coffee (light roast)" },
+        { "to_water": { "value": 200, "unit": "gram" }, "instruction": "Pour 200g of water at boiling temperature over the coffee." },
+        { "kind": "stir", "instruction": "Stir 3 times." },
+        { "kind": "wait", "action_duration_s": 60, "instruction": "Place the plunger on the Aeropress in order to prevent the water from draining through the filter and let the coffee steep for 60 seconds." },
+        { "kind": "stir", "instruction": "After 60 seconds of steeping time, take the plunger off and stir 3 times back to front." },
+        { "kind": "press", "instruction": "Then place the plunger on top of the Aeropress and press the contents into a large cup or pitcher by using your body weight. (Don’t over press)" }
+      ],
+      "notes": "Water \"at boiling temperature\" is the only temperature the guide gives, so no number is recorded.",
+      "lang": "en",
+      "author": { "name": "Tim Wendelboe", "url": "https://timwendelboe.no", "type": "organization" },
+      "based_on": "https://timwendelboe.no/pages/how-to-brew-with-an-aeropress"
+    },
+    {
+      "id": "stronger",
+      "title": "Tim Wendelboe — AeroPress, stronger coffee",
+      "description": "Tim Wendelboe's stronger AeroPress coffee, similar to a Bialetti pot's: 20 g of coffee to 100–150 g of boiling water.",
+      "method": "aeropress",
+      "brewer": { "id": "aeropress", "label": "Aeropress" },
+      "coffee": { "value": 20, "unit": "gram" },
+      "water": { "min": 100, "max": 150, "unit": "gram" },
+      "filter": { "material": "paper", "label": "paper filter" },
+      "steps": [
+        { "kind": "prep", "action_duration_s": 10, "instruction": "Rinse the paper filter with running tap water for 10 seconds." },
+        { "kind": "prep", "instruction": "Use 20 grams of espresso roasted coffee ground for Bialetti moka pots (quite fine)." },
+        { "instruction": "Pour 100 – 150g of water brought to a boil (straight from the water boiler) on the ground coffee." },
+        { "kind": "stir", "instruction": "Give the brew 3 vigorous stirs." },
+        { "kind": "press", "instruction": "Press by using your body weight and enjoy." }
+      ],
+      "notes": "The water is stated as a window, so the pour carries no cumulative target. Water \"brought to a boil\" is the only temperature given, so no number is recorded.",
+      "lang": "en",
+      "author": { "name": "Tim Wendelboe", "url": "https://timwendelboe.no", "type": "organization" },
+      "based_on": "https://timwendelboe.no/pages/how-to-brew-with-an-aeropress"
+    }
+  ]
+}

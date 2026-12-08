@@ -45,6 +45,7 @@
       "water": { "value": 500, "unit": "gram" },
       "grind": { "size": "medium" },
       "finish_s": 300,
+      "notes": "The page prints 1:14; the stated coffee and water weights give a different ratio.",
       "lang": "en",
       "author": { "name": "Verve Coffee", "url": "https://www.vervecoffee.com", "type": "organization" },
       "based_on": "https://www.vervecoffee.com/products/bronson-french-roast"

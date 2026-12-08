@@ -5,7 +5,7 @@ import { expect, test, vi } from "vitest";
 import { saveCta, wireSaveCta } from "../src/lib/save";
 
 // The save panel's QR button encodes the whole document into a self-contained
-// `?d=` URL. 30 corpus documents are past QR's absolute ceiling, so the button
+// `?d=` URL. 33 corpus documents are past QR's absolute ceiling, so the button
 // has to have an answer for "this cannot be a QR" that is not silence.
 
 const doc = (notes: string): CoffeeJSONDocument =>

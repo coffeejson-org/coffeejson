@@ -8,7 +8,6 @@
       "coffee": { "value": 20, "unit": "gram" },
       "water": { "value": 300, "unit": "gram" },
       "ratio": 15,
-      "water_temp": { "value": 93, "unit": "celsius" },
       "grind": { "size": "medium_coarse" },
       "steps": [
         { "at_s": 0, "to_water": { "value": 60, "unit": "gram" }, "instruction": "first pour — sweetness phase" },
@@ -19,7 +18,7 @@
       ],
       "finish_s": 210,
       "lang": "en",
-      "notes": "The original specifies a grind between medium-coarse and coarse; size carries the finer end of that range. Philocoffea publishes this method on a Japanese page and an English one, and they disagree on two pours: the Japanese original cues the fourth at 2:10 and the fifth at 2:40, the English translation at 2:15 and 2:45. This document follows the Japanese, which is the language the method was published in first.",
+      "notes": "The original specifies a grind between medium-coarse and coarse; size carries the finer end of that range. Philocoffea publishes this method on a Japanese page and an English one, and they disagree on two pours: the Japanese original cues the fourth at 2:10 and the fifth at 2:40, the English translation at 2:15 and 2:45. This document follows the Japanese, which is the language the method was published in first. Water temperature by roast: 浅煎りには93℃前後、中煎りには88℃前後、深煎りには83℃前後。",
       "author": { "name": "Tetsu Kasuya", "type": "person" },
       "based_on": "https://philocoffea.com/pages/how-to-brew"
     }

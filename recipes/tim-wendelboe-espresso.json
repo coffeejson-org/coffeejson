@@ -1,0 +1,19 @@
+{
+  "coffeejson": "1.3",
+  "recipes": [
+    {
+      "title": "Tim Wendelboe — Espresso",
+      "description": "The espresso parameters Tim Wendelboe suggests for a VST 20g filter basket: 19–20 g of freshly ground coffee for 42–45 g out, with 93–94 °C water.",
+      "method": "espresso",
+      "basis": "yield",
+      "coffee": { "min": 19, "max": 20, "unit": "gram" },
+      "yield": { "min": 42, "max": 45, "unit": "gram" },
+      "water_temp": { "min": 93, "max": 94, "unit": "celsius" },
+      "basket": { "id": "vst-precision", "variant": "20g", "label": "VST filter basket" },
+      "notes": "Extraction time is given as 25–35 seconds: a window, and durations in this format are bare numbers, so it is not recorded. The yield can go \"up to 50g for a more diluted and nuanced cup\". The guide strongly recommends VST filter baskets \"or other modern precision baskets that allow for more even extractions\", and suggests drinking espresso below 60°C, using pre-chilled cups to get there faster. Grind size is left to adjustment. Tim Wendelboe's espresso product pages carry a different block, for a VST 18g basket: 18-19g of coffee, 25-35s, 35-38g in the cup and 93°C-94°C. That block is the same on every espresso product page checked, and this document carries the guide's figures.",
+      "lang": "en",
+      "author": { "name": "Tim Wendelboe", "url": "https://timwendelboe.no", "type": "organization" },
+      "based_on": "https://timwendelboe.no/pages/how-we-make-espresso-espresso-tips"
+    }
+  ]
+}

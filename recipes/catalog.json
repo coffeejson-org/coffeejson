@@ -601,6 +601,41 @@
         "source_label": "Sweet Bloom Coffee — Wuri product page, Brew It",
         "transcribed": "2026-12-01"
       }
+    },
+    {
+      "slug": "tim-wendelboe-pourover-and-filter-coffee",
+      "attribution": {
+        "source_label": "Tim Wendelboe — How to brew pourover and filter coffee guide",
+        "transcribed": "2026-12-07"
+      }
+    },
+    {
+      "slug": "tim-wendelboe-iced-coffee",
+      "attribution": {
+        "source_label": "Tim Wendelboe — How to Make Iced Coffee guide",
+        "transcribed": "2026-12-07"
+      }
+    },
+    {
+      "slug": "tim-wendelboe-aeropress",
+      "attribution": {
+        "source_label": "Tim Wendelboe — How to brew with an Aeropress guide",
+        "transcribed": "2026-12-07"
+      }
+    },
+    {
+      "slug": "tim-wendelboe-espresso",
+      "attribution": {
+        "source_label": "Tim Wendelboe — How We Make Espresso guide",
+        "transcribed": "2026-12-07"
+      }
+    },
+    {
+      "slug": "tim-wendelboe-french-press",
+      "attribution": {
+        "source_label": "Tim Wendelboe — How to Brew French Press Coffee guide",
+        "transcribed": "2026-12-07"
+      }
     }
   ]
 }

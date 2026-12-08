@@ -1,0 +1,27 @@
+{
+  "coffeejson": "1.3",
+  "recipes": [
+    {
+      "title": "Tim Wendelboe — French Press",
+      "description": "Tim Wendelboe's French press: 65–70 g of coffee to 1 litre of boiling water, steeped 4–5 minutes, skimmed, plunged and left to settle.",
+      "method": "french_press",
+      "brewer": { "id": "french-press", "label": "French press" },
+      "coffee": { "min": 65, "max": 70, "unit": "gram" },
+      "water": { "value": 963, "unit": "gram" },
+      "steps": [
+        { "kind": "prep", "instruction": "Pre-heat your French press by pouring hot water into it. Discard this water right before you start brewing." },
+        { "kind": "prep", "instruction": "Using a pair of scales, measure your coffee. The rule of thumb is 65 – 70 grams per 1 litre of water. The dose will vary according to your taste and the coffee used." },
+        { "kind": "prep", "instruction": "Grind the coffee. We recommend to use a coarseness of the grind similar to filter ground or slightly finer to make sure you extract enough." },
+        { "to_water": { "value": 963, "unit": "gram" }, "instruction": "Again by using your scales, place the french press containing the ground coffee on the scales. Then, tare the scale so it reads zero and measure1 litre (963 grams at seal level) of boiling water. It is important to ensure all the ground coffee is wet. A good way to do this is to pour half of the water first, then stir a little, then pour the rest of the water. Do not put the lid / plunger on top until after step 6." },
+        { "kind": "wait", "instruction": "Let the coffee steep between 4 and 5 minutes." },
+        { "kind": "stir", "instruction": "Very close to when the brew time has expired, using a spoon, gently push all the ground coffee so it falls to the bottom of the French press and stir 3-5 times making sure all the grounds are stirred. Then remove the the pale floating foam from the surface – this results in a cleaner tasting cup." },
+        { "kind": "press", "instruction": "After removing the foam place the lid and the plunger on the french press and plunge away. It should be nice and easy to press down." },
+        { "kind": "wait", "instruction": "Wait 1-5 minutes before you pour the coffee in to your cup or dispense to a thermos. Make sure you stop poring when you see grounds and sediments appearing." }
+      ],
+      "notes": "The guide states the water both ways, \"1 litre (963 grams at seal level)\", and weighs it on a tared scale; the gram figure is recorded. The steep is 4–5 minutes and the rest after plunging 1–5 minutes, both windows, so no times are recorded. The guide recommends light roasted coffees to avoid the bitter, roasty flavours of darker roasts. No filter is named.",
+      "lang": "en",
+      "author": { "name": "Tim Wendelboe", "url": "https://timwendelboe.no", "type": "organization" },
+      "based_on": "https://timwendelboe.no/pages/how-to-brew-french-press-coffee"
+    }
+  ]
+}
