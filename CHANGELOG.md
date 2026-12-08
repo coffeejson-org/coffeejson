@@ -20,8 +20,7 @@ The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   ([Versioning § File extension](docs/spec/07-versioning.md#file-extension)).
 - The gear registry file states its `version`, the date of its last change. An
   entry may carry `former_labels`, the labels it had before, and `names`, the
-  name its maker publishes in a language with the page that prints it. No
-  entry carries `names` in this release
+  name its maker publishes in a language with the page that prints it
   ([Vocabularies § Gear registry](docs/spec/06-vocabularies.md#gear-registry)).
 - A producer SHOULD write `label` beside a registry gear `id`, so a consumer
   whose registry lacks the `id` still shows a name
