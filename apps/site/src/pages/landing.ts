@@ -213,7 +213,7 @@ export const landingBody = (): string => `
       <div class="row"><a class="btn" href="${GUIDE}" rel="noopener">Read the integration guide</a></div>
       <h3>What it doesn’t do</h3>
       <p>Dose, water, temperature and timing travel exactly; grind and espresso dialing still
-      need your gear. There’s no cup-score field yet.</p>
+      need your gear.</p>
     </section>
     <section>
       <h2>Why it’s safe to build on</h2>

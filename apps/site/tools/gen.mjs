@@ -386,7 +386,7 @@ export function buildSitemap(urls = indexableUrls(), lastmods = new Map()) {
 // of a spec goes stale silently.
 
 const SUMMARY =
-  "CoffeeJSON is an open, locale-neutral JSON format for sharing coffee recipes and bean identity.";
+  "CoffeeJSON is an open, locale-neutral JSON format for sharing coffee recipes, beans, and tastings.";
 
 // title · path in the repo · one-line description. Order is reading order.
 const SPEC_DOCS = [

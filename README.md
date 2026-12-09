@@ -9,7 +9,7 @@
 
 **Coffee recipes as data, not screenshots.**
 
-CoffeeJSON is an open JSON format for a brew and the coffee it was made from.
+CoffeeJSON is an open JSON format for coffee recipes, beans, and tastings.
 Write a recipe in one app and open it in another, as a file, a share link, or a
 QR code, and it arrives intact: dose, water, temperature, grind, and pour
 schedule, in the reader's own units and language. Small enough to fit inside a
@@ -33,10 +33,11 @@ A small recipe document — a title and two measurements:
 }
 ```
 
-A document carries two entities: **`recipes`** (dose, water, ratio,
-temperature, grind, timed steps) and **`beans`** (origin, process, varietal,
-altitude, roast, roaster notes). Every field keeps **fact**, **claim**, and
-**opinion** apart ([Overview § Design principles](docs/spec/01-overview.md#design-principles)).
+A document can carry three kinds of entity: **`recipes`** (dose, water, ratio,
+temperature, grind, timed steps), **`beans`** (origin, process, varietal,
+altitude, roast, roaster notes), and **`tastings`** (cup rating, perceived
+extraction and strength, flavor descriptors, measured dissolved solids and
+beverage mass). Every field keeps **fact**, **claim**, and **opinion** apart ([Overview § Design principles](docs/spec/01-overview.md#design-principles)).
 
 ## In this repository
 

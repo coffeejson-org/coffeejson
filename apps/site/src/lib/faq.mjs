@@ -11,7 +11,7 @@
 export const FAQ = [
   {
     q: "What is CoffeeJSON?",
-    a: "CoffeeJSON is an open file format for coffee recipes and bean identity. One JSON document carries the dose, the water, the temperature, the grind and the timed pour schedule, together with the bean the coffee was made from — so an app can read a recipe another app wrote, instead of an importer written per vendor.",
+    a: "CoffeeJSON is an open file format for coffee recipes, beans, and tastings. A document can carry recipes (dose, water, temperature, grind, timed pours), beans (origin, process, varietal, roaster notes), and tastings (cup rating, flavor descriptors, measured dissolved solids and beverage mass). Apps can use the same format to read and write those records.",
   },
   {
     q: "Where can I use a CoffeeJSON document?",
