@@ -26,7 +26,8 @@ rule, says which labels are derived.
 The authoring variant closes every object, rejects empty optional arrays, and
 requires `bean_ref` on every recipe once a document carries more than one bean.
 `coffeejson validate --strict` adds a lookup of each gear `id` in
-`registries/gear.json`, because no schema lists gear. Together they catch
+`registries/gear.json`, because no schema lists gear. With no install, run it
+as `npx @coffeejson/cli validate --strict <file>`. Together they catch
 mistakes the open runtime schema accepts in silence.
 
 - **A typo'd field name**, which every consumer would otherwise ignore forever,

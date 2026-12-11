@@ -55,6 +55,8 @@ export default defineConfig({
         implementations: page("implementations/index.html"),
         showcase: page("showcase/index.html"),
         registries: page("registries/index.html"),
+        gear: page("gear/index.html"),
+        varietals: page("varietals/index.html"),
         embed: page("embed/index.html"),
         beans: page("beans/index.html"),
         ...docPages,

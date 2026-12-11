@@ -2,6 +2,7 @@
 // Build-time generation for apps/site. Fails the build on an invalid corpus.
 import { execFileSync } from "node:child_process";
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -11,6 +12,7 @@ import {
 } from "node:fs";
 import { basename, dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
+import { deflateSync } from "node:zlib";
 // The only workspace import, and no new dependency, because
 // `src/pages/recipes.ts` imports the same package. Both use one exporter — the
 // corpus pages and `/r` must emit the same Recipe for the same document.
@@ -102,18 +104,21 @@ export const SHARE_PATH = "/r/?d=";
 /** The corpus document the landing page plays back. */
 export const HERO_SLUG = "tetsu-kasuya-4-6-basic";
 
-// A payload this long makes a dense QR, which a phone camera reads slowly or not
-// at all. It warns and never truncates, because a shortened document is a wrong one.
+// A link this long makes a dense QR, which a phone camera reads slowly or not
+// at all. It warns and never truncates, because a shortened document is a wrong
+// one. Measured compressed, the form the viewer's QR button carries.
 const DENSE_URL = 2500;
 const dense = new Map();
-const warnDense = (subject, urlLength) => {
-  if (urlLength > DENSE_URL) dense.set(subject, urlLength);
+const warnDense = (subject, payload) => {
+  const packed = deflateSync(Buffer.from(payload, "base64url"));
+  const { length } = `${SITE_URL}${SHARE_PATH}${packed.toString("base64url")}`;
+  if (length > DENSE_URL) dense.set(subject, length);
 };
 const reportDense = () => {
   const [longest] = [...dense].sort(([, a], [, b]) => b - a);
   if (longest !== undefined)
     console.warn(
-      `gen: WARN ${dense.size} share links are over ${DENSE_URL} bytes, a dense QR; the longest is ${longest[0]}, ${longest[1]} bytes. Trim a document, never truncate it`,
+      `gen: WARN compressed, ${dense.size} share link(s) are over ${DENSE_URL} bytes, a dense QR; the longest is ${longest[0]}, ${longest[1]} bytes. Trim a document, never truncate it`,
     );
 };
 
@@ -133,6 +138,8 @@ export const INDEXABLE_PATHS = [
   "/showcase/",
   "/embed/",
   "/registries/",
+  "/gear/",
+  "/varietals/",
 ];
 export const indexableUrls = () =>
   INDEXABLE_PATHS.map((p) => `${SITE_URL}${p}`);
@@ -186,6 +193,16 @@ export const PAGE_SOURCES = {
     "apps/site/registries/index.html",
     "apps/site/src/pages/registries.ts",
     "registries",
+  ],
+  "/gear/": [
+    "apps/site/gear/index.html",
+    "apps/site/src/pages/registry-lists.ts",
+    "registries/gear.json",
+  ],
+  "/varietals/": [
+    "apps/site/varietals/index.html",
+    "apps/site/src/pages/registry-lists.ts",
+    "registries/varietals.json",
   ],
   "/implementations/": [
     "apps/site/implementations/index.html",
@@ -435,6 +452,11 @@ const SPEC_DOCS = [
 
 const GUIDE_DOCS = [
   [
+    "Quickstart",
+    "docs/quickstart.md",
+    "Install, write and validate one document from npm: the command line, a pour-over recipe, and which version number is which",
+  ],
+  [
     "Integration guide",
     "docs/integration-guide.md",
     "The consumer and producer checklists: intake, decode, fallback rules, preservation, authoring lint, share links",
@@ -459,6 +481,12 @@ export const GITHUB_BLOB =
 // so llms.txt links them on GitHub. `tests/llms.test.ts` allows exactly these.
 const SKILLS_REPO = "https://github.com/coffeejson-org/coffeejson";
 const SKILLS_PATH = `${SKILLS_REPO}/tree/main/plugins/coffeejson`;
+/** The command line's README, the one other off-host link llms.txt carries. */
+export const CLI_LINK = [
+  "Command line",
+  `${SKILLS_REPO}/tree/main/packages/cli`,
+  "`npx @coffeejson/cli validate --strict <file>` (or `pnpm dlx`, `bunx`) checks a file against the authoring schema, and reports a `brand` or `model` beside a registered gear id (an id the registry lacks is not reported), one line per issue; `decode` prints the document a share link carries, and `encode` turns a document into one",
+];
 export const SKILLS_LINKS = [
   [
     "Agent skills",
@@ -572,12 +600,12 @@ export function buildLlmsTxt() {
     link(
       "JSON Schema (1.x)",
       `${SITE_URL}/schema/1.0`,
-      "The normative schema, served at its `$id`. Validate any document against this",
+      `The normative schema, served at its \`$id\`. Validate any document against this. The same bytes are at ${SITE_URL}/schema/coffeejson-1.0.schema.json, served as \`application/json\``,
     ),
     link(
       "Authoring schema",
       `${SITE_URL}/schema/authoring/1.0`,
-      "Stricter variant for generators: rejects unknown keys apart from the reserved `ext`, so a typo fails loudly instead of being ignored",
+      `Stricter variant for generators: rejects unknown keys apart from the reserved \`ext\`, so a typo fails loudly instead of being ignored. The same bytes are at ${SITE_URL}/schema/coffeejson-1.0.authoring.schema.json, served as \`application/json\``,
     ),
     link(
       "Registries",
@@ -585,14 +613,24 @@ export function buildLlmsTxt() {
       "The page that says what each registry holds, how to take a newer copy, and what the gear registry's newest version changed",
     ),
     link(
+      "Coffee gear database",
+      `${SITE_URL}/gear/`,
+      "The gear registry as a page: every grinder, brewer, basket, scale and kettle with its id",
+    ),
+    link(
+      "Coffee variety names",
+      `${SITE_URL}/varietals/`,
+      "The varietal registry as a page: every name with its synonyms, kind and species",
+    ),
+    link(
       "Gear registry",
       `${SITE_URL}/registries/gear.json`,
-      "Canonical equipment slugs (id · label · brand/model) for the Gear id field",
+      "Coffee grinders, brewers, baskets, scales and kettles: a stable id, a name, and brand and model. CC0, useful without the format",
     ),
     link(
       "Varietal registry",
       `${SITE_URL}/registries/varietals.json`,
-      "Canonical varietal names plus aliases for common synonyms and breeding codes",
+      "Coffee variety names with their synonyms and breeding codes. CC0, useful without the format",
     ),
     link(
       "Addition-type registry",
@@ -603,6 +641,11 @@ export function buildLlmsTxt() {
       "Producer-role registry",
       `${SITE_URL}/registries/producer-roles.json`,
       "Recommended values for a party's role — an open set, so any other string is valid",
+    ),
+    link(
+      "Corpus index",
+      `${SITE_URL}/recipes/index.json`,
+      "Every transcribed corpus document with its address, title and source. Each document is served at /recipes/<slug>.json, as committed",
     ),
     link(
       "Implementations registry",
@@ -627,6 +670,7 @@ export function buildLlmsTxt() {
       `${SITE_URL}/validator/`,
       "Check a pasted document, URL or file against the schema, in the browser",
     ),
+    link(...CLI_LINK),
     link(
       "Recipe directory",
       `${SITE_URL}/recipes/`,
@@ -704,17 +748,22 @@ export function buildAgentsMd(guide = guideMarkdown(SITE_URL)) {
     doc(
       "Schema",
       `${SITE_URL}/schema/1.0`,
-      "The normative runtime schema, served at its `$id`. Permissive by design: a reader ignores unknown members.",
+      `The normative runtime schema, served at its \`$id\`. Permissive by design: a reader ignores unknown members. The same bytes are at \`${SITE_URL}/schema/coffeejson-1.0.schema.json\`, served as \`application/json\`.`,
     ),
     doc(
       "Authoring schema",
       `${SITE_URL}/schema/authoring/1.0`,
-      "The strict variant. Closes every object except the reserved `ext`, so a typo fails loudly. **Generators validate against this one.**",
+      `The strict variant. Closes every object except the reserved \`ext\`, so a typo fails loudly. **Generators validate against this one.** The same bytes are at \`${SITE_URL}/schema/coffeejson-1.0.authoring.schema.json\`, served as \`application/json\`.`,
     ),
     doc(
       "Specification",
       `${SITE_URL}/docs/spec/01-overview.md`,
       `Seven chapters, \`01-overview\` through \`07-versioning\`, served as markdown.`,
+    ),
+    doc(
+      "Quickstart",
+      `${SITE_URL}/docs/quickstart.md`,
+      "Install, write and validate one document with `npx @coffeejson/cli`.",
     ),
     doc(
       "Integration guide",
@@ -775,14 +824,15 @@ export function buildAgentsMd(guide = guideMarkdown(SITE_URL)) {
       "HTML carrying a schema.org `Product` as `ld+json`.",
     ),
     "",
-    "The CoffeeJSON documents themselves are not served as JSON here — they live in the repository, under `recipes/` at https://github.com/coffeejson-org/coffeejson, where each is a file you can fetch raw.",
+    `Each corpus document is served as JSON at \`${SITE_URL}/recipes/<slug>.json\`, byte for byte the file under \`recipes/\` in https://github.com/coffeejson-org/coffeejson, and \`${SITE_URL}/recipes/index.json\` lists every one with its address, title and source. The host types files by extension, so they arrive as \`application/json\`, not \`application/vnd.coffeejson+json\`. A document is removed when its source is gone, and its address then returns 404.`,
     "",
     "## Tools",
     "",
     "- **Agent skills** — `npx skills add coffeejson-org/coffeejson` installs three: changing the format, adding it to a product, and turning a published source into a document.",
-    "- **TypeScript** — `npm i @coffeejson/core` for validation, normalization, share-link encoding and schema.org export; `@coffeejson/react` for rendering.",
+    "- **Command line** — `npx @coffeejson/cli validate --strict <file>` (or `pnpm dlx`, `bunx`) checks a file against the authoring schema, reports a `brand` or `model` beside a registered gear id (an id the registry lacks is not reported), and prints one line per issue. The same command decodes a share link (`decode`) and encodes a document as one (`encode`).",
+    "- **TypeScript** — `npm install @coffeejson/core` (or `pnpm add`, `bun add`) for types, normalization, share-link encoding and schema.org export. It ships both schemas for a validator you bring, and includes none. `@coffeejson/react` renders a document.",
     "- **Swift** — `coffeejson-swift`, at https://github.com/coffeejson-org/coffeejson-swift.",
-    "- **Python** — `pip install coffeejson`, at https://github.com/coffeejson-org/coffeejson-python.",
+    "- **Python** — `pip install coffeejson` (or `uv add`), at https://github.com/coffeejson-org/coffeejson-python.",
     `- **In a browser** — ${SITE_URL}/validator/ checks a pasted document entirely client-side, and ${SITE_URL}/generate/ builds one from a form.`,
     "",
     // The wrapper sets the document's structure, so the heading over the guide
@@ -853,6 +903,48 @@ function readCorpus() {
   });
 }
 
+/** Slugs that would shadow the served index or the catalog beside the documents. */
+const RESERVED_CORPUS_SLUGS = new Set(["index", "catalog"]);
+
+/** `/recipes/index.json`: where each corpus document is served, in catalog order. */
+export function corpusDocumentIndex(corpus = readCorpus()) {
+  return {
+    $comment:
+      "The documents of the CoffeeJSON corpus served on this site, in the repository's catalog order. Generated at build time; not itself a CoffeeJSON document. Each url serves the repository file byte for byte. A document leaves this list, and its url stops resolving, when it is removed from the corpus because its source is gone.",
+    documents: corpus.map(({ entry, doc }) => ({
+      slug: entry.slug,
+      url: `${SITE_URL}/recipes/${entry.slug}.json`,
+      title: doc.recipes?.length
+        ? corpusPageMeta(entry, doc).title.replace(/ — CoffeeJSON$/, "")
+        : (doc.beans?.[0]?.name ?? entry.slug),
+      source_label: entry.attribution.source_label,
+      transcribed: entry.attribution.transcribed,
+    })),
+  };
+}
+
+/** Copies each corpus document to `<publicDir>/recipes/` and writes the index beside them. */
+export function writeServedCorpus(publicDir, corpus = readCorpus()) {
+  const out = join(publicDir, "recipes");
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  for (const { entry } of corpus) {
+    if (RESERVED_CORPUS_SLUGS.has(entry.slug))
+      die(
+        `recipes/${entry.slug}.json would shadow /recipes/index.json or the catalog; choose another slug`,
+      );
+    copyFileSync(
+      join(repo, "recipes", `${entry.slug}.json`),
+      join(out, `${entry.slug}.json`),
+    );
+  }
+  writeFileSync(
+    join(out, "index.json"),
+    `${JSON.stringify(corpusDocumentIndex(corpus), null, 2)}\n`,
+  );
+  return corpus.length;
+}
+
 export function buildIndex(corpus = readCorpus()) {
   // ONE CARD PER RECIPE, not per document. A roaster's product page routinely
   // publishes one bag with three brew methods, and every field below except the
@@ -877,16 +969,13 @@ export function buildIndex(corpus = readCorpus()) {
             `${entry.slug}.json bean ${i} carries no url — a bean-only document must link its source`,
           );
       });
-      warnDense(
-        entry.slug,
-        `${SITE_URL}${SHARE_PATH}`.length + encodePayload(doc).length,
-      );
+      warnDense(entry.slug, encodePayload(doc));
       return [];
     }
     const payload = encodePayload(doc);
     // Measured on the WHOLE document, because scoping shrinks a card, not a
     // publication, and this warning is about the publication's size.
-    warnDense(entry.slug, `${SITE_URL}${SHARE_PATH}`.length + payload.length);
+    warnDense(entry.slug, payload);
 
     // Index-aligned with `recipes`. Every corpus document validated above, so
     // every element is an object and `normalize` drops none of them.
@@ -1132,10 +1221,7 @@ export function buildBeansIndex(corpus = readCorpus()) {
     // independent in the envelope, so this is a complete document, not a fragment,
     // and every byte traces to one published transcription.
     const payload = encodePayload({ coffeejson, beans: [b] });
-    warnDense(
-      `bean ${key}`,
-      `${SITE_URL}${SHARE_PATH}`.length + payload.length,
-    );
+    warnDense(`bean ${key}`, payload);
     const nb = projectBean(b);
     return {
       key,
@@ -1210,7 +1296,14 @@ export function buildEmbedDocuments(corpus = readCorpus()) {
 // One <head> for every generated page. Only the title, description, canonical
 // and JSON-LD differ, and a second copy is where an og: tag goes missing on one
 // of the two page kinds.
-const pageHead = ({ title, description, url, ld, markdown }) => `<head>
+const pageHead = ({
+  title,
+  description,
+  url,
+  ld,
+  markdown,
+  documents = [],
+}) => `<head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f4efe7" media="(prefers-color-scheme: light)" />
@@ -1233,7 +1326,12 @@ const pageHead = ({ title, description, url, ld, markdown }) => `<head>
         ? `
     <link rel="alternate" type="text/markdown" href="${markdown}" />`
         : ""
-    }${
+    }${documents
+      .map(
+        (slug) => `
+    <link rel="alternate" type="application/vnd.coffeejson+json" href="${esc(corpusDocumentPath(slug))}" title="CoffeeJSON" />`,
+      )
+      .join("")}${
       ld?.length
         ? `
     <script type="application/ld+json">${JSON.stringify(
@@ -1244,6 +1342,8 @@ const pageHead = ({ title, description, url, ld, markdown }) => `<head>
   </head>`;
 
 export const corpusPagePath = (slug) => `/recipes/${slug}/`;
+/** Where the site serves a corpus document's own bytes. */
+export const corpusDocumentPath = (slug) => `/recipes/${slug}.json`;
 /** Document slugs that produce at least one recipe card, in catalog order. */
 export const corpusPageSlugs = (index = buildIndex()) => [
   ...new Set(index.map((e) => e.slug)),
@@ -1423,7 +1523,8 @@ export function buildCorpusPage(entry, doc, beans = []) {
   // single-recipe page has no other, so it sits beside the recipe; a page of
   // several keeps it under them all.
   const wholeSlot = `<div data-share-slot data-payload="${esc(payload)}" data-file="${esc(entry.slug)}"
-        data-slug="${esc(entry.slug)}"${multi ? ` data-label="Take the whole publication — all ${recipes.length} brews"` : ""}></div>`;
+        data-slug="${esc(entry.slug)}"${multi ? ` data-label="Take the whole publication — all ${recipes.length} brews"` : ""}></div>
+      <p class="muted"><a href="${esc(corpusDocumentPath(entry.slug))}" type="application/vnd.coffeejson+json">This document as JSON</a></p>`;
 
   const sections = recipes
     .map((_, i) => {
@@ -1475,7 +1576,7 @@ export function buildCorpusPage(entry, doc, beans = []) {
 
   return `<!doctype html>
 <html lang="${esc(projected[0].lang ?? "en")}">
-  ${pageHead({ title, description, url, ld })}
+  ${pageHead({ title, description, url, ld, documents: [entry.slug] })}
   <body>
     <main id="app" data-slug="${esc(entry.slug)}">
       ${siteHeader(`/recipes/${entry.slug}/`)}
@@ -1576,13 +1677,14 @@ export function buildBeanPage(bean, index = []) {
         : esc(d.source_label)
     }
       <span class="muted">transcribed ${esc(d.transcribed)}</span>
-      ${byDoc.has(d.slug) ? ` · <a href="${esc(corpusPagePath(d.slug))}">recipes</a>` : ""}</li>`,
+      ${byDoc.has(d.slug) ? ` · <a href="${esc(corpusPagePath(d.slug))}">recipes</a>` : ""}
+      · <a href="${esc(corpusDocumentPath(d.slug))}" type="application/vnd.coffeejson+json">JSON</a></li>`,
     )
     .join("")}</ul>`;
 
   return `<!doctype html>
 <html lang="en">
-  ${pageHead({ title, description, url, ld })}
+  ${pageHead({ title, description, url, ld, documents: bean.documents.map((d) => d.slug) })}
   <body>
     <main id="app" data-bean="${esc(bean.slug)}">
       ${siteHeader(beanPagePath(bean.slug))}
@@ -2094,6 +2196,11 @@ if (isMain) {
       );
     console.log(
       "gen: registries → public/registries/ (gear, varietals, addition types, producer roles, implementations, the gear changelog)",
+    );
+
+    writeServedCorpus(join(site, "public"));
+    console.log(
+      "gen: recipes → public/recipes/ (each corpus document as committed, and index.json)",
     );
 
     writeServedMarkdown(join(site, "public"));

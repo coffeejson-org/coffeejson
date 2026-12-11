@@ -30,6 +30,8 @@ specification prose, the prose wins.
 
 ## Guides (non-normative)
 
+- [**Quickstart**](quickstart.md) — install, write and validate one document
+  from npm.
 - [**Integration guide**](integration-guide.md) — the consumer and producer
   checklists, in build order.
 

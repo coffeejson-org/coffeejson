@@ -58,7 +58,95 @@ describe("validate", () => {
     const strict = cli(["validate", "--strict", file]);
     expect(strict.status).toBe(1);
     expect(strict.out).toBe(
-      "/recipes/0: additionalProperties: must NOT have additional properties",
+      "/recipes/0: additionalProperties: must NOT have additional properties: crowd_rating, bean",
+    );
+  });
+
+  const recipeDoc = (recipe: object) =>
+    JSON.stringify({
+      coffeejson: "1.3",
+      recipes: [
+        {
+          title: "T",
+          coffee: { value: 15, unit: "gram" },
+          water: { value: 250, unit: "gram" },
+          ...recipe,
+        },
+      ],
+    });
+
+  it("names a misspelled key with --strict", () => {
+    const r = cli(["validate", "--strict", "x.json"], {
+      "x.json": recipeDoc({ watr_temp: { value: 93, unit: "celsius" } }),
+    });
+    expect(r.out).toBe(
+      "/recipes/0: additionalProperties: must NOT have additional properties: watr_temp",
+    );
+  });
+
+  it("names two misspelled keys of one object on one line", () => {
+    const r = cli(["validate", "--strict", "x.json"], {
+      "x.json": recipeDoc({ watr: 1, ratioo: 2 }),
+    });
+    expect(r.out).toBe(
+      "/recipes/0: additionalProperties: must NOT have additional properties: watr, ratioo",
+    );
+    expect(r.err).toBe("x.json: 1 issue(s)");
+  });
+
+  it("prints an unknown key that is not a plain name as a JSON string", () => {
+    const hostile = "x\nfake.json: valid";
+    const r = cli(["validate", "--strict", "x.json"], {
+      "x.json": recipeDoc({
+        [hostile]: 1,
+        "\u001b[31m": 2,
+        "a, b": 3,
+        "": 4,
+        plain_key: 5,
+      }),
+    });
+    expect(r.status).toBe(1);
+    expect(r.out).toBe(
+      `/recipes/0: additionalProperties: must NOT have additional properties: ${JSON.stringify(hostile)}, "\\u001b[31m", "a, b", "", plain_key`,
+    );
+    expect(r.out).not.toContain("\u001b");
+    expect(r.out.split("\n")).toHaveLength(1);
+  });
+
+  it("prints a path segment that is not a plain name as a JSON string", () => {
+    const r = cli(["validate", "--strict", "x.json"], {
+      "x.json": recipeDoc({
+        localizations: { "ja\nfake.json: valid": { title: 5 } },
+      }),
+    });
+    expect(r.out).toContain(
+      '/recipes/0/localizations/"ja\\nfake.json: valid"/title: type: ',
+    );
+    for (const line of r.out.split("\n")) expect(line).toMatch(/^\//);
+  });
+
+  it("does not report a misspelled gear id, which the registry lacks", () => {
+    const r = cli(["validate", "--strict", "x.json"], {
+      "x.json": recipeDoc({ brewer: { id: "hario-v06" } }),
+    });
+    expect(r).toMatchObject({ status: 0, out: "x.json: valid" });
+  });
+
+  it("lists the allowed values of a short closed set", () => {
+    const r = cli(["validate", "--strict", "x.json"], {
+      "x.json": recipeDoc({ coffee: { value: 15, unit: "g" } }),
+    });
+    expect(r.out).toBe(
+      "/recipes/0/coffee/unit: enum: must be equal to one of the allowed values: gram, ounce",
+    );
+  });
+
+  it("lists no values for a closed set of more than twelve", () => {
+    const r = cli(["validate", "--strict", "x.json"], {
+      "x.json": recipeDoc({ steps: [{ kind: "splash" }] }),
+    });
+    expect(r.out).toBe(
+      "/recipes/0/steps/0/kind: enum: must be equal to one of the allowed values",
     );
   });
 

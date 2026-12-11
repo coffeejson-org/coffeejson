@@ -7,6 +7,12 @@ import { embedBody } from "../src/pages/embed";
 import { implementationsBody } from "../src/pages/implementations";
 import { landingBody } from "../src/pages/landing";
 import { registriesBody } from "../src/pages/registries";
+import {
+  gearBody,
+  gearDataset,
+  varietalsBody,
+  varietalsDataset,
+} from "../src/pages/registry-lists";
 import { showcaseBody } from "../src/pages/showcase";
 
 // `gen.mjs` writes the corpus and bean pages as complete HTML. Left to assemble
@@ -30,6 +36,8 @@ export const PRERENDERED: Record<string, () => string> = {
   "implementations/index.html": implementationsBody,
   "agents/index.html": agentsBody,
   "registries/index.html": registriesBody,
+  "gear/index.html": gearBody,
+  "varietals/index.html": varietalsBody,
   "beans/index.html": () => beansBody(),
   "recipes/index.html": () => recipesBody(filtersFromSearch("")),
 };
@@ -43,6 +51,8 @@ const HEAD_SLOT = "</head>";
  *  runs no JavaScript. */
 export const HEAD_JSONLD: Record<string, () => unknown[]> = {
   "recipes/index.html": recipesJsonLd,
+  "gear/index.html": () => [gearDataset()],
+  "varietals/index.html": () => [varietalsDataset()],
 };
 
 export function fill(html: string, page: string): string {

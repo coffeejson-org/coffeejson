@@ -92,6 +92,16 @@ export const implementationsBody = (): string => `
         <td data-label="What it covers">Renders a document. Frozen class names, replaceable leaves, no styling you cannot override.</td>
       </tr>
       <tr>
+        <th scope="row" data-label="Package"><a href="/embed/"><code>&lt;coffee-json&gt;</code></a></th>
+        <td data-label="Language">HTML</td>
+        <td data-label="What it covers">Shows a document as a card on any web page: a script tag and one element. Ships in <code>@coffeejson/core</code>.</td>
+      </tr>
+      <tr>
+        <th scope="row" data-label="Package"><a href="https://www.npmjs.com/package/@coffeejson/cli" rel="noopener"><code>@coffeejson/cli</code></a></th>
+        <td data-label="Language">Command line</td>
+        <td data-label="What it covers">Validates a document, decodes a share link, and encodes a document as one.</td>
+      </tr>
+      <tr>
         <th scope="row" data-label="Package"><a href="${REPO}-swift" rel="noopener"><code>coffeejson-swift</code></a></th>
         <td data-label="Language">Swift</td>
         <td data-label="What it covers">Wire types, codec and share-link transport for Apple platforms. Pure Foundation, no dependencies.</td>
@@ -106,6 +116,7 @@ export const implementationsBody = (): string => `
 
   <pre><code>npm install @coffeejson/core
 pip install coffeejson</code></pre>
+  <p>Or <code>pnpm add</code> or <code>bun add</code>, and <code>uv add</code>.</p>
 
   <h2>Conformance is something you can run</h2>
   <p>The transport ships as

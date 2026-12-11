@@ -16,6 +16,8 @@ schedule, in the reader's own units and language. Small enough to fit inside a
 QR code. Public domain.
 
 - **Status:** 1.3, early ([what you can rely on today](docs/spec/07-versioning.md#what-you-can-rely-on-today)). Implementations and field reports wanted.
+- **Start:** the [quickstart](docs/quickstart.md) installs, writes and validates one document.
+- **Data:** a [coffee gear database](https://coffeejson.org/gear/) (grinders, brewers, scales, kettles) and a list of [coffee variety names](https://coffeejson.org/varietals/), each one JSON file under CC0. Both are useful without the format.
 - **Spec:** [`docs/`](docs/README.md) · **Schema:** [`docs/schema/coffeejson-1.0.schema.json`](docs/schema/coffeejson-1.0.schema.json) · **Site:** [coffeejson.org](https://coffeejson.org)
 
 A small recipe document — a title and two measurements:
@@ -47,7 +49,14 @@ beverage mass). Every field keeps **fact**, **claim**, and **opinion** apart ([O
 - [`recipes/`](recipes/README.md) — the recipe corpus: documents transcribed from roasters' own pages and guides.
 - [`registries/`](registries/) — gear, varietals, addition types, producer roles, and the self-declared implementations registry.
 - [`plugins/coffeejson`](plugins/coffeejson/README.md) — agent skills: changing the format, adding it to a product, turning a published source into a document.
-- [`packages/core`](packages/core/README.md) · [`packages/react`](packages/react/README.md) — the TypeScript SDKs (`@coffeejson/core`, `@coffeejson/react`). [`packages/cli`](packages/cli/README.md) — the command line (`@coffeejson/cli`). Apple platforms: `coffeejson-swift`. Python: `coffeejson-python`.
+- [`packages/core`](packages/core/README.md) — the TypeScript SDK, and an element that shows a document on a web page: `npm install @coffeejson/core` (or `pnpm add`, `bun add`).
+- [`packages/react`](packages/react/README.md) — the React components: `npm install @coffeejson/react @coffeejson/core` (or `pnpm add`, `bun add`).
+- [`packages/cli`](packages/cli/README.md) — the command line: `npx @coffeejson/cli` (or `pnpm dlx`, `bunx`).
+
+In their own repositories:
+
+- [`coffeejson-python`](https://github.com/coffeejson-org/coffeejson-python) — Python: `pip install coffeejson` (or `uv add`).
+- [`coffeejson-swift`](https://github.com/coffeejson-org/coffeejson-swift) — Apple platforms, with Swift Package Manager.
 
 Install the agent skills with `npx skills add coffeejson-org/coffeejson`
 ([other routes](plugins/coffeejson/README.md#install)).

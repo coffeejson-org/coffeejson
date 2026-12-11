@@ -4,6 +4,7 @@ import { embedBody } from "../src/pages/embed";
 import { implementationsBody } from "../src/pages/implementations";
 import { landingBody } from "../src/pages/landing";
 import { registriesBody } from "../src/pages/registries";
+import { gearBody, varietalsBody } from "../src/pages/registry-lists";
 import { showcaseBody } from "../src/pages/showcase";
 import { docPageUrls, SERVED_MD, SITE_URL } from "../tools/gen.mjs";
 
@@ -19,6 +20,8 @@ const pages: [string, () => string][] = [
   ["/agents/", agentsBody],
   ["/embed/", embedBody],
   ["/registries/", registriesBody],
+  ["/gear/", gearBody],
+  ["/varietals/", varietalsBody],
 ];
 
 const served = new Set([
@@ -54,4 +57,11 @@ test("the home page links the registries page", () => {
     (m) => m[1],
   );
   expect(hrefs).toContain("/registries/");
+});
+
+test("the home page links the quickstart", () => {
+  const hrefs = [...landingBody().matchAll(/<a [^>]*href="([^"]+)"/g)].map(
+    (m) => m[1],
+  );
+  expect(hrefs).toContain("/docs/quickstart/");
 });

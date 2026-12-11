@@ -31,8 +31,16 @@ pnpm test
 schema. Without the flag, it checks the runtime schema. A document added to the
 corpus has to leave `pnpm test` green.
 
-Without a checkout, the site's validator at `/validator/` takes a pasted
-document, a URL or a file and runs entirely in the browser.
+Without a checkout, run the command line through `npx`. It checks the
+authoring schema, reports a `brand` or `model` beside a registered gear id
+(an id the registry lacks is not reported), and prints one line per issue.
+
+```
+npx @coffeejson/cli validate --strict path/to/document.json
+```
+
+The site's validator at `/validator/` takes a pasted document, a URL or a
+file and runs entirely in the browser.
 
 ## What a validator cannot catch
 

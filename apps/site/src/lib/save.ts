@@ -1,11 +1,29 @@
 import type { DecodedDocument } from "@coffeejson/core";
-import { encodePayload, MEDIA_TYPE, normalize } from "@coffeejson/core";
+import {
+  decodePayload,
+  encodePayload,
+  MEDIA_TYPE,
+  normalize,
+} from "@coffeejson/core";
 import registry from "../../../../registries/implementations.json";
+import { compressPayload } from "./compress-payload";
 import { qrFiles, qrPanel, qrSvg } from "./qr";
 import { esc } from "./text.mjs";
 
 export const shareUrlFor = (doc: unknown): string =>
   `${location.origin}/r/?d=${encodePayload(doc)}`;
+
+/**
+ * The link a QR code carries: compressed, so the code is sparser and fits more
+ * documents. `null` for a document past the size a share link may carry, which
+ * can compress into a code that every reader then refuses.
+ */
+export async function qrUrlFor(doc: unknown): Promise<string | null> {
+  const { payload } = await compressPayload(doc);
+  return decodePayload(payload).ok
+    ? `${location.origin}/r/?d=${payload}`
+    : null;
+}
 
 /** The document's title, read through `normalize` as a decoded document must be. */
 const docTitle = (doc: DecodedDocument): string | null => {
@@ -134,11 +152,16 @@ async function runSave(
         slot.innerHTML = "";
         break;
       }
-      slot.innerHTML = qrPanel(await qrSvg(url), await qrFiles(url), {
-        fileName: slugFor(doc),
-        caption: "Scan to open this recipe",
-        tooLargeNoun: noun(doc),
-      });
+      const qrUrl = await qrUrlFor(doc);
+      slot.innerHTML = qrPanel(
+        qrUrl === null ? null : await qrSvg(qrUrl),
+        qrUrl === null ? null : await qrFiles(qrUrl),
+        {
+          fileName: slugFor(doc),
+          caption: "Scan to open this recipe",
+          tooLargeNoun: noun(doc),
+        },
+      );
       break;
     }
   }

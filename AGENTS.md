@@ -25,9 +25,10 @@ changelogs, publish order and tags.
 on drift between them.
 
 `pnpm --filter coffeejson-site gen` writes these ignored paths:
-`apps/site/public/{sitemap.xml,llms.txt,llms-full.txt,agents.md,docs/,registries/,schema/,spec/,demo/}`,
-`apps/site/{recipes,beans}/*/`, `apps/site/docs/`, `packages/core/schema/`, and
-`packages/core/registries/`. The next build discards an edit to one of them.
+`apps/site/public/{sitemap.xml,llms.txt,llms-full.txt,agents.md,docs/,recipes/,registries/,schema/,spec/,demo/}`,
+`apps/site/{recipes,beans}/*/`, `apps/site/docs/`, `apps/site/src/generated/`,
+`packages/core/schema/`, and `packages/core/registries/`. The next build discards
+an edit to one of them.
 
 **A new document under `docs/` is unserved until it is registered** in
 `apps/site/tools/gen.mjs` (`SPEC_DOCS` / `GUIDE_DOCS`). Pages publishes

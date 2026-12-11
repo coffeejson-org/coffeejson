@@ -83,6 +83,7 @@ describe("the retracted claim", () => {
       "src/pages/landing.ts",
       "src/pages/r-shared.tsx",
       "src/pages/registries.ts",
+      "src/pages/registry-lists.ts",
       "src/pages/showcase.ts",
       "src/pages/validator.tsx",
       "tools/gen.mjs",

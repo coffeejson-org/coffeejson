@@ -30,6 +30,8 @@ for (const s of recipe.steps)
 npm install @coffeejson/core
 ```
 
+Or `pnpm add`, `bun add`.
+
 This package's version is its own, not the document's `coffeejson` version
 ([Versioning](https://coffeejson.org/docs/spec/07-versioning.md#what-you-can-rely-on-today)).
 

@@ -47,3 +47,13 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      # Bing, Yandex, Naver and the others that take IndexNow hear of each deploy.
+      # The key is public by design: the file of its name in apps/site/public/
+      # proves the sender owns the site.
+      - if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          curl -fsS https://coffeejson.org/sitemap.xml |
+            grep -o '<loc>[^<]*' | sed 's/<loc>//' |
+            jq -R . | jq -s '{host: "coffeejson.org", key: "64f4c0353dada4b3f9e78d4481c85d2e", urlList: .}' |
+            curl -fsS -H 'Content-Type: application/json' -d @- https://api.indexnow.org/indexnow

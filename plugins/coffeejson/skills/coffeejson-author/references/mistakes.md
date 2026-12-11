@@ -22,6 +22,45 @@ mistakes in `/agents.md` on the canonical host.
 | `"action_duration_s": null`, `"beans": []`, `"brand": ""` | leave the member out | Absence is the null. The authoring schema rejects the empty forms; the runtime schema carries them in silence. |
 | `"unit": "cc"` | `"unit": "milliliter"` | `cc` is a display spelling of the same unit and is not a wire value. |
 
+## Shapes a table row cannot show
+
+Each pair is a fragment, wrong first.
+
+**A measurement is a point or a window, never both.** `value` excludes `min`
+and `max`.
+
+```json
+{ "coffee": { "value": 15, "min": 14, "max": 16, "unit": "gram" } }
+```
+```json
+{ "coffee": { "min": 14, "max": 16, "unit": "gram" } }
+```
+
+**`custom` gear carries a `label`.** The id names no registry entry, so the
+label is all a consumer can show.
+
+```json
+{ "brewer": { "id": "custom" } }
+```
+```json
+{ "brewer": { "id": "custom", "label": "Ceramic cone dripper" } }
+```
+
+**A yield-basis recipe carries no `water` and no `ratio`.** The shot's
+quantity is `yield`.
+
+```json
+{ "method": "espresso", "basis": "yield",
+  "coffee": { "value": 18, "unit": "gram" },
+  "yield": { "value": 36, "unit": "gram" },
+  "water": { "value": 36, "unit": "gram" } }
+```
+```json
+{ "method": "espresso", "basis": "yield",
+  "coffee": { "value": 18, "unit": "gram" },
+  "yield": { "value": 36, "unit": "gram" } }
+```
+
 ## The self-check before you hand it over
 
 1. Is every field traceable to a sentence in the source? Delete what is not.

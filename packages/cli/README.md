@@ -10,7 +10,7 @@ npx @coffeejson/cli decode "https://coffeejson.org/r?d=eyJjb2ZmZWVqc29uIjoi..."
 npx @coffeejson/cli encode recipe.json --url --compress
 ```
 
-Installed, the command is `coffeejson`.
+`pnpm dlx` and `bunx` run it too. Installed, the command is `coffeejson`.
 
 ## Commands
 

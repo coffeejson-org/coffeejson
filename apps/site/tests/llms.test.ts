@@ -3,8 +3,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  buildAgentsMd,
   buildLlmsFullTxt,
   buildLlmsTxt,
+  CLI_LINK,
   INDEXABLE_PATHS,
   SITE_URL,
   SKILLS_LINKS,
@@ -47,7 +49,7 @@ describe("llms.txt", () => {
   // in. An llms.txt whose links 404 is worse than none.
   it("has no dead links — every target is a file gen emits or a real page", () => {
     const dead: string[] = [];
-    const offsite = new Set(SKILLS_LINKS.map(([, u]) => u));
+    const offsite = new Set([...SKILLS_LINKS.map(([, u]) => u), CLI_LINK[1]]);
     for (const { url } of links) {
       // The skills live in this repository and are not served from this host.
       // They are listed explicitly so a typo cannot add another off-host link.
@@ -68,6 +70,13 @@ describe("llms.txt", () => {
       dead,
       `dead llms.txt links (run \`pnpm gen\`): ${dead.join(", ")}`,
     ).toEqual([]);
+  });
+
+  it("names the command line that validates", () => {
+    expect(llms).toContain("npx @coffeejson/cli validate --strict");
+    expect(existsSync(join(site, "../..", "packages/cli/README.md"))).toBe(
+      true,
+    );
   });
 
   it("points at skills that exist in this repository", () => {
@@ -125,5 +134,38 @@ describe("llms-full.txt", () => {
 describe("llms.txt and the registries page", () => {
   it("links the registries page itself, beside the registry files", () => {
     expect(links.map((l) => l.url)).toContain(`${SITE_URL}/registries/`);
+  });
+});
+
+describe("the schema's JSON addresses", () => {
+  const aliases = [
+    `${SITE_URL}/schema/coffeejson-1.0.schema.json`,
+    `${SITE_URL}/schema/coffeejson-1.0.authoring.schema.json`,
+  ];
+  const agentsMd = buildAgentsMd();
+  it("are given in llms.txt and agents.md, and the site writes both", () => {
+    for (const url of aliases) {
+      expect(llms).toContain(url);
+      expect(agentsMd).toContain(url);
+      expect(existsSync(join(site, "public", url.slice(SITE_URL.length)))).toBe(
+        true,
+      );
+    }
+  });
+});
+
+describe("the quickstart", () => {
+  it("is linked from llms.txt and agents.md", () => {
+    expect(links.map((l) => l.url)).toContain(`${SITE_URL}/docs/quickstart.md`);
+    expect(buildAgentsMd()).toContain(`\`GET ${SITE_URL}/docs/quickstart.md\``);
+  });
+});
+
+describe("the corpus documents on the agent surfaces", () => {
+  it("names the index in llms.txt and agents.md, and no longer says they are unserved", () => {
+    const agents = buildAgentsMd();
+    expect(links.map((l) => l.url)).toContain(`${SITE_URL}/recipes/index.json`);
+    expect(agents).toContain(`${SITE_URL}/recipes/index.json`);
+    expect(agents).not.toContain("not served as JSON");
   });
 });

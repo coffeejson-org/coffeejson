@@ -42,3 +42,12 @@ has no `coffeejson` member and holds per-document display metadata
 (`slug`, source label, transcription date) for the site generator. If you
 glob this directory into a parser, skip it (a conformant reader rejects it
 anyway, for lacking the version marker).
+
+## Served on the site
+
+The site serves each document at `https://coffeejson.org/recipes/<slug>.json`,
+byte for byte the file here, and lists them at
+`https://coffeejson.org/recipes/index.json` with each one's address, title and
+source. The index is generated at build time; `catalog.json` stays an input to
+the build and is not served. A document removed from this directory leaves the
+index, and its address returns 404.

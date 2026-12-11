@@ -141,6 +141,7 @@ export const landingBody = (): string => `
       <div class="row">
         <a class="btn btn--lg" href="/recipes/">Browse the recipes</a>
         <a class="btn btn--ghost btn--lg" href="${GUIDE}" rel="noopener">Make your app read it</a>
+        <a class="btn btn--ghost btn--lg" href="/docs/quickstart/">Quickstart</a>
       </div>
     </div>
     ${liveDocument()}
@@ -209,7 +210,10 @@ export const landingBody = (): string => `
       <p>Two functions: JSON in, your recipe type out, and back again. A recipe requires
       a title, a dose, and the water, the ratio or the yield. A reader ignores the rest — and is required
       to, so what you write this month still reads next year.</p>
-      <p>No account, no endpoint, no SDK you have to take.</p>
+      <p>No account, no endpoint. A package does both functions:
+      <code>npm install @coffeejson/core</code> (or <code>pnpm add</code>, <code>bun add</code>),
+      <code>pip install coffeejson</code> (or <code>uv add</code>), or
+      <a href="https://github.com/coffeejson-org/coffeejson-swift" rel="noopener"><code>coffeejson-swift</code></a>.</p>
       <div class="row"><a class="btn" href="${GUIDE}" rel="noopener">Read the integration guide</a></div>
       <h3>What it doesn’t do</h3>
       <p>Dose, water, temperature and timing travel exactly; grind and espresso dialing still
@@ -246,6 +250,8 @@ export const landingBody = (): string => `
       <li><a href="/docs/transport/">Transport</a><span>File, share URL, QR</span></li>
       <li><a href="https://github.com/coffeejson-org/coffeejson/tree/main/fixtures" rel="noopener">Fixture corpus</a><span>Valid and invalid, checked in CI</span></li>
       <li><a href="/docs/">All documentation</a><span>Each page also as markdown</span></li>
+      <li><a href="/gear/">Coffee gear database</a><span>Grinders and brewers as open JSON, with or without the format</span></li>
+      <li><a href="/varietals/">Coffee variety names</a><span>With their synonyms and breeding codes</span></li>
     </ul>
   </section>
 

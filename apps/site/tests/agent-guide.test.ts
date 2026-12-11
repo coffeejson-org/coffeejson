@@ -143,3 +143,26 @@ describe("agents.md and the registries", () => {
     expect(agentsMd).toContain(`\`GET ${SITE_URL}/registries/CHANGELOG.md\``);
   });
 });
+
+describe("agents.md says what validates", () => {
+  it("names the command line, and does not say core validates", () => {
+    expect(agentsMd).not.toContain("`@coffeejson/core` for validation");
+    expect(agentsMd).toContain(
+      "`npx @coffeejson/cli validate --strict <file>`",
+    );
+  });
+});
+
+describe("the /agents/ page and agents.md name the command line", () => {
+  it("gives the validate command in the loop on both surfaces", () => {
+    expect(html).toContain(
+      "<code>npx @coffeejson/cli validate --strict &lt;file&gt;</code> does it",
+    );
+    expect(md).toContain(
+      "`npx @coffeejson/cli validate --strict <file>` does it",
+    );
+    expect(agentsMd).toContain(
+      "`npx @coffeejson/cli validate --strict <file>` does it",
+    );
+  });
+});

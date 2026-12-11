@@ -1,12 +1,16 @@
 // @vitest-environment jsdom
 
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { CoffeeJSONDocument } from "@coffeejson/core";
-import { expect, test, vi } from "vitest";
-import { saveCta, wireSaveCta } from "../src/lib/save";
+import { decodePayload, encodePayload } from "@coffeejson/core";
+import { describe, expect, test, vi } from "vitest";
+import { qrCode } from "../src/lib/qr";
+import { qrUrlFor, saveCta, shareUrlFor, wireSaveCta } from "../src/lib/save";
 
 // The save panel's QR button encodes the whole document into a self-contained
-// `?d=` URL. 33 corpus documents are past QR's absolute ceiling, so the button
-// has to have an answer for "this cannot be a QR" that is not silence.
+// `?d=` URL, compressed. A document can still be past QR's absolute ceiling, so
+// the button has to have an answer for "this cannot be a QR" that is not silence.
 
 const doc = (notes: string): CoffeeJSONDocument =>
   ({
@@ -42,12 +46,24 @@ test("the QR button renders a code for a document that fits", async () => {
   );
 });
 
-test("the QR button explains itself when the document is too large to encode", async () => {
-  // ~4 KB of base64url once enveloped — past level L at version 40, so no QR
-  // exists at any error-correction level. An un-caught rejection here would
-  // leave the panel empty: a button that did nothing, with no way for the
-  // reader to know why.
-  const root = clickSave(doc("x".repeat(3000)), "qr");
+// Text that deflate cannot shorten, the same on every run.
+const incompressible = (length: number): string => {
+  let state = 1;
+  let out = "";
+  while (out.length < length) {
+    state = (state * 48271) % 2147483647;
+    out += String.fromCharCode(33 + (state % 90));
+  }
+  return out;
+};
+
+test.each([
+  ["no QR code holds", incompressible(4000)],
+  ["compresses into a code, but that a reader refuses", "x".repeat(9000)],
+])("the QR button explains itself for a document %s", async (_, notes) => {
+  // An un-caught rejection here would leave the panel empty: a button that did
+  // nothing, with no way for the reader to know why.
+  const root = clickSave(doc(notes), "qr");
   const slot = root.querySelector("[data-qr-slot]")!;
   await vi.waitFor(
     () => expect(slot.textContent).toMatch(/too (large|big)/i),
@@ -56,4 +72,50 @@ test("the QR button explains itself when the document is too large to encode", a
   expect(slot.innerHTML).not.toContain("<svg");
   // The reader still has the link — only the QR cannot be drawn.
   expect(slot.textContent).toMatch(/copy link/i);
+});
+
+const payloadOf = (url: string): string =>
+  new URL(url).searchParams.get("d") ?? "";
+
+test("Copy link stays the plain form while the code carries the compressed one", async () => {
+  const d = doc("short");
+  const writeText = vi.fn(async () => {});
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  clickSave(d, "link");
+  await vi.waitFor(() =>
+    expect(writeText).toHaveBeenCalledWith(
+      `${location.origin}/r/?d=${encodePayload(d)}`,
+    ),
+  );
+  vi.unstubAllGlobals();
+  expect(payloadOf((await qrUrlFor(d))!)).not.toMatch(/^ey/);
+});
+
+describe("the published recipes", () => {
+  const dir = join(import.meta.dirname, "../../../recipes");
+  const published = readdirSync(dir)
+    .filter((f) => f.endsWith(".json") && f !== "catalog.json")
+    .map((f): [string, CoffeeJSONDocument] => [
+      f,
+      JSON.parse(readFileSync(join(dir, f), "utf8")),
+    ]);
+
+  test("each code's link is compressed, and reads back as its document", async () => {
+    for (const [file, document] of published) {
+      const url = (await qrUrlFor(document))!;
+      expect(url.length, file).toBeLessThan(shareUrlFor(document).length);
+      expect(decodePayload(payloadOf(url)), file).toEqual({
+        ok: true,
+        document,
+      });
+    }
+  });
+
+  test("each gets a code, but for one guide of several recipes", async () => {
+    const without: string[] = [];
+    for (const [file, document] of published)
+      if ((await qrCode((await qrUrlFor(document))!)) === null)
+        without.push(file);
+    expect(without).toEqual(["sweet-bloom-brew-guides.json"]);
+  });
 });

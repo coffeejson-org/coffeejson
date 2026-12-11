@@ -85,3 +85,9 @@ describe("/agents examples", () => {
     expect(PITFALLS.length).toBeGreaterThanOrEqual(5);
   });
 });
+
+describe("the system prompt names the command line", () => {
+  it("offers the validate command beside the authoring schema", () => {
+    expect(SYSTEM_PROMPT).toContain("npx @coffeejson/cli validate --strict");
+  });
+});

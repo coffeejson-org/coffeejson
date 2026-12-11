@@ -103,6 +103,22 @@ range you have not implemented.
 The gate runs before the envelope's other checks. A newer major's envelope is
 not yours to judge.
 
+The gate, then the members, as a sketch:
+
+```text
+marker = document["coffeejson"]
+if marker is absent or not a string:              refuse not_a_document
+if marker does not match MAJOR.MINOR:             refuse unsupported_version
+if major(marker) != BUILD_MAJOR:                  refuse unsupported_version
+for each member the build reads:
+    if the member is present: read it
+    else: treat it as not stated
+never branch on minor(marker)
+```
+
+A later minor is read with the same code. What the document carries is the
+members present, never the minor it declares.
+
 ## 5. Never gate imports on schema validation
 
 `docs/spec/07-versioning.md`, section The published schema, gives the reason.

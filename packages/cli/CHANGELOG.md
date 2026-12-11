@@ -3,6 +3,18 @@
 Changes to `@coffeejson/cli`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
+## [Unreleased]
+
+### Changed
+
+- `validate` names the unknown keys at the end of an `additionalProperties`
+  line, all of one object's on its one line, and lists a closed set's allowed
+  values at the end of an `enum` line when there are twelve or fewer. The lines
+  and the issue count are as before.
+- `validate` prints a key name or path segment that is not a plain name
+  (letters, digits, `_`, `.`, `-`) as a JSON string, so a key holding a newline
+  or an escape sequence cannot forge a line or reach the terminal.
+
 ## [0.2.0] — 2026-12-04
 
 ### Added

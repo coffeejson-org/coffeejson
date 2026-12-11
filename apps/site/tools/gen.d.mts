@@ -128,6 +128,8 @@ export declare const SKILLS_LINKS: readonly (readonly [
   string,
   string,
 ])[];
+/** The command line's README on GitHub, allowed off-host like the skills. */
+export declare const CLI_LINK: readonly [string, string, string];
 /** Every markdown path served under /docs/ — link rewriting leaves no relative link in any of them. */
 export declare const SERVED_MD: readonly string[];
 /** A served doc's page path: its repository path without `.md`, `/docs/` for the index. */
@@ -170,3 +172,19 @@ export declare function newestGearChanges(markdown: string): {
   date: string;
   html: string;
 };
+
+export interface CorpusDocumentIndex {
+  $comment: string;
+  documents: {
+    slug: string;
+    url: string;
+    title: string;
+    source_label: string;
+    transcribed: string;
+  }[];
+}
+/** `/recipes/index.json`: where each corpus document is served, in catalog order. */
+export declare function corpusDocumentIndex(): CorpusDocumentIndex;
+/** Copies each corpus document to `<publicDir>/recipes/` and writes the index beside them. */
+export declare function writeServedCorpus(publicDir: string): number;
+export declare const corpusDocumentPath: (slug: string) => string;

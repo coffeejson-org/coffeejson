@@ -50,6 +50,17 @@ interface Issue {
   instancePath: string;
   keyword: string;
   message?: string;
+  params?: Record<string, unknown>;
+}
+
+const LISTED_VALUES_AT_MOST = 12;
+
+function enumMessage(issue: Issue): string {
+  const message = issue.message ?? "";
+  const allowed = issue.params?.["allowedValues"];
+  return Array.isArray(allowed) && allowed.length <= LISTED_VALUES_AT_MOST
+    ? `${message}: ${allowed.join(", ")}`
+    : message;
 }
 type Validator = ((doc: unknown) => boolean) & { errors?: Issue[] | null };
 
@@ -93,11 +104,18 @@ function reportDecodeError(io: Io, result: DecodeResult & { ok: false }) {
   return 1;
 }
 
+// A key is document data: quoting anything else keeps a newline or escape
+// sequence in it from forging a line or reaching the terminal.
+const PLAIN_KEY = /^[\w.-]+$/;
+const plainOrQuoted = (key: string) =>
+  PLAIN_KEY.test(key) ? key : JSON.stringify(key);
+
 function pointerPath(instancePath: string): string {
   const segments = instancePath
     .split("/")
     .slice(1)
-    .map((s) => s.replace(/~1/g, "/").replace(/~0/g, "~"));
+    .map((s) => s.replace(/~1/g, "/").replace(/~0/g, "~"))
+    .map(plainOrQuoted);
   return `/${segments.join("/")}`;
 }
 
@@ -106,15 +124,25 @@ function validate(io: Io, file: string, strict: boolean): number {
   if (!read.ok) return reportDecodeError(io, read);
   const check = validatorFor(strict);
   // Not every ajv issue as ajv lists it: `if` and `propertyNames` only wrap an
-  // inner issue that is already listed, and ajv repeats one line per extra
-  // member. The Python CLI reports each failure once, and the two agree.
+  // inner issue that is already listed, and ajv reports each extra member of
+  // one object apart. The Python CLI reports one issue per object, so the
+  // extra members share one line, named in the order ajv found them.
+  const found = new Map<string, string[]>();
+  for (const issue of check(read.document) ? [] : (check.errors ?? [])) {
+    if (WRAPPER_KEYWORDS.has(issue.keyword)) continue;
+    const message =
+      issue.keyword === "enum" ? enumMessage(issue) : (issue.message ?? "");
+    const line = `${pointerPath(issue.instancePath)}: ${issue.keyword}: ${message}`;
+    const members = found.get(line) ?? [];
+    found.set(line, members);
+    const member = issue.params?.["additionalProperty"];
+    if (issue.keyword === "additionalProperties" && typeof member === "string")
+      members.push(plainOrQuoted(member));
+  }
   const lines = new Set(
-    (check(read.document) ? [] : (check.errors ?? []))
-      .filter((issue) => !WRAPPER_KEYWORDS.has(issue.keyword))
-      .map(
-        (issue) =>
-          `${pointerPath(issue.instancePath)}: ${issue.keyword}: ${issue.message ?? ""}`,
-      ),
+    [...found].map(([line, members]) =>
+      members.length > 0 ? `${line}: ${members.join(", ")}` : line,
+    ),
   );
   if (strict)
     for (const issue of gearRegistryIssues(

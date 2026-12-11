@@ -17,6 +17,7 @@ const FILES = [
     noun: ["entry", "entries"],
     what: "Brewers, grinders, baskets, scales and kettles: a stable kebab-case <code>id</code>, a neutral <code>label</code>, its <code>roles</code>, a <code>category</code> for a brewer, and <code>brand</code> and <code>model</code> where unambiguous.",
     section: `${VOCABULARIES}#gear-registry`,
+    page: "/gear/",
   },
   {
     file: "varietals.json",
@@ -24,6 +25,7 @@ const FILES = [
     noun: ["name", "names"],
     what: "Coffee variety names: the canonical <code>name</code>, its <code>kind</code>, its <code>species</code>, and the <code>aliases</code> and breeding codes it absorbs.",
     section: `${VOCABULARIES}#varietal-registry`,
+    page: "/varietals/",
   },
   {
     file: "addition-types.json",
@@ -53,7 +55,7 @@ const rows = (): string =>
     (f) => `
       <tr>
         <th scope="row" data-label="File"><a href="/registries/${f.file}"><code>${f.file}</code></a></th>
-        <td data-label="What it lists">${f.what} <a href="${f.section}">Fields</a>.</td>
+        <td data-label="What it lists">${f.what} ${f.page ? `<a href="${f.page}">See the list</a>. ` : ""}<a href="${f.section}">Fields</a>.</td>
         <td data-label="Size">${f.count} ${f.noun[f.count === 1 ? 0 : 1]}</td>
       </tr>`,
   ).join("");

@@ -1,10 +1,18 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, test } from "vitest";
+import { esc } from "../src/lib/text.mjs";
 import {
   allIndexableUrls,
+  buildBeanPage,
+  buildBeansIndex,
   buildCorpusPage,
   buildCorpusPages,
   buildIndex,
   buildSitemap,
+  corpusDocumentIndex,
+  corpusDocumentPath,
   corpusPageMeta,
   corpusPagePath,
   corpusPageSlugs,
@@ -329,4 +337,98 @@ test("buildCorpusPage escapes markup in a document's own strings", () => {
   expect(html).not.toContain("<script>alert(1)</script>");
   expect(html).toContain("&lt;b&gt;tag&lt;/b&gt;");
   expect(html).toContain("A &amp; B");
+});
+
+describe("the corpus documents as JSON", () => {
+  const repo = fileURLToPath(new URL("../../../", import.meta.url));
+  const catalog: { recipes: { slug: string }[] } = JSON.parse(
+    readFileSync(join(repo, "recipes/catalog.json"), "utf8"),
+  );
+  const slugs = catalog.recipes.map((r) => r.slug);
+  const served = (p: string) => join(repo, "apps/site/public", p);
+  const alternate = (slug: string) =>
+    `<link rel="alternate" type="application/vnd.coffeejson+json" href="${corpusDocumentPath(slug)}" title="CoffeeJSON" />`;
+  // buildBeansIndex's bags carry the documents that describe them, which the
+  // browser's BeanEntry type leaves out.
+  const bags = buildBeansIndex() as (ReturnType<
+    typeof buildBeansIndex
+  >[number] & { documents: { slug: string }[] })[];
+  const visible = (slug: string) =>
+    `<a href="${corpusDocumentPath(slug)}" type="application/vnd.coffeejson+json">`;
+
+  it("serves every catalog document, byte for byte", () => {
+    for (const slug of slugs) {
+      const path = served(corpusDocumentPath(slug));
+      expect(existsSync(path), `${slug} is not served`).toBe(true);
+      expect(
+        readFileSync(path).equals(
+          readFileSync(join(repo, `recipes/${slug}.json`)),
+        ),
+        `${slug} differs from its source`,
+      ).toBe(true);
+    }
+  });
+
+  it("lists exactly the catalog's documents in index.json, in order, with no count", () => {
+    const written = JSON.parse(
+      readFileSync(served("/recipes/index.json"), "utf8"),
+    );
+    expect(written).toEqual(corpusDocumentIndex());
+    expect(written.documents.map((d: { slug: string }) => d.slug)).toEqual(
+      slugs,
+    );
+    for (const d of written.documents)
+      expect(d.url).toBe(`${SITE_URL}/recipes/${d.slug}.json`);
+    for (const key of Object.keys(written))
+      expect(key).not.toMatch(/count|total|length|size/i);
+  });
+
+  it("titles each document in index.json as its page is titled, so a multi-recipe one is not named for its first recipe", () => {
+    const { documents } = corpusDocumentIndex();
+    const multi = documents.filter(
+      (d: { slug: string }) =>
+        JSON.parse(readFileSync(join(repo, `recipes/${d.slug}.json`), "utf8"))
+          .recipes?.length > 1,
+    );
+    expect(multi.length).toBeGreaterThan(0);
+    for (const d of documents) {
+      const page = bySlug.get(d.slug);
+      if (!page) continue;
+      const heading = page.html.match(/<h1>(.*?)<\/h1>/s)![1];
+      expect(esc(d.title), d.slug).toBe(heading);
+    }
+    for (const d of multi) {
+      const doc = JSON.parse(
+        readFileSync(join(repo, `recipes/${d.slug}.json`), "utf8"),
+      );
+      expect(d.title, d.slug).not.toBe(doc.recipes[0].title);
+    }
+  });
+
+  it("links each recipe page to its own document, in the head and the body", () => {
+    for (const p of pages) {
+      expect(p.html, p.slug).toContain(alternate(p.slug));
+      expect(p.html, p.slug).toContain(visible(p.slug));
+    }
+  });
+
+  it("links each bag page to every document it lists", () => {
+    for (const bean of bags) {
+      const html = buildBeanPage(bean);
+      for (const d of bean.documents) {
+        expect(slugs, d.slug).toContain(d.slug);
+        expect(html, `${bean.slug} → ${d.slug}`).toContain(alternate(d.slug));
+        expect(html, `${bean.slug} → ${d.slug}`).toContain(visible(d.slug));
+      }
+    }
+  });
+
+  it("links every catalog document from at least one page", () => {
+    const linked = new Set([
+      ...pages.map((p) => p.slug),
+      ...bags.flatMap((b) => b.documents.map((d) => d.slug)),
+    ]);
+    for (const slug of slugs)
+      expect(linked.has(slug), `${slug} is linked from no page`).toBe(true);
+  });
 });
