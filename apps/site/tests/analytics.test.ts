@@ -4,31 +4,22 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { pathOnly, posthogOptions, scrubUrls } from "../src/lib/analytics";
 import { footerHtml, licenseLine, PRIVACY } from "../src/lib/footer.mjs";
+import { INDEXABLE_PATHS } from "../tools/gen.mjs";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
 const read = (p: string) => readFileSync(join(site, p), "utf8");
 
-// The HTML entry points, discovered the way `vite.config.ts` discovers them:
-// the hand-written shells one by one, the generated corpus and bean pages by
-// reading the directories `pnpm gen` wrote. Hardcoding the list here would let
-// a new page ship with no analytics and no failing test.
+// The HTML entry points: the hand-written shells from the one list of them, the
+// generated corpus and bean pages by reading the directories `pnpm gen` wrote.
+// Hardcoding the list here would let a new page ship with no analytics and no
+// failing test.
 function entryPages(): string[] {
   const dirs = (d: string) =>
     readdirSync(join(site, d), { withFileTypes: true })
       .filter((e) => e.isDirectory())
       .map((e) => `${d}/${e.name}/index.html`);
   return [
-    "index.html",
-    "validator/index.html",
-    "r/index.html",
-    "recipes/index.html",
-    "generate/index.html",
-    "agents/index.html",
-    "implementations/index.html",
-    "showcase/index.html",
-    "registries/index.html",
-    "embed/index.html",
-    "beans/index.html",
+    ...INDEXABLE_PATHS.map((p) => `${p.slice(1)}index.html`),
     ...dirs("recipes"),
     ...dirs("beans"),
     ...readdirSync(join(site, "docs"), { recursive: true, encoding: "utf8" })

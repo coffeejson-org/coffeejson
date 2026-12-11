@@ -6,16 +6,17 @@
 import { isDeepStrictEqual } from "node:util";
 import { constraints } from "./check-bump.mjs";
 import {
-  commitOf,
+  commitsOf,
   formatTags,
   frozenFiles,
   frozenFindings,
   frozenTree,
   isAncestor,
+  mergedTags,
   misspelledTags,
-  readAtTag,
+  readAtCommit,
   readWorkingTree,
-  recordAtTag,
+  recordIn,
   recordLines,
   recordNow,
   strays,
@@ -169,13 +170,20 @@ export function releaseFindings(root, unfrozen = UNFROZEN) {
   const files = frozenTree(root);
   const record = recordNow(root);
   const versions = versionsOf(files);
-  const merged = formatTags(root);
-  const tags = merged.filter((tag) => !unfrozen.has(tag));
+  const merged = mergedTags(root);
+  const released = formatTags(root, merged);
+  const tags = released.filter((tag) => !unfrozen.has(tag));
+  const commits = commitsOf(root, [
+    ...released,
+    ...unfrozen.keys(),
+    ...versions.map(tagOf),
+  ]);
+  const treeAt = (tag) => readAtCommit(root, commits.get(tag));
   const at = new Map(
-    [...new Set([...merged, ...unfrozen.keys()])].flatMap((tag) => {
-      const commit = commitOf(root, tag);
+    [...new Set([...released, ...unfrozen.keys()])].flatMap((tag) => {
+      const commit = commits.get(tag);
       if (commit === undefined) return [];
-      const { list } = readAtTag(root, tag);
+      const { list } = treeAt(tag);
       const cuts =
         list("").includes("tools") && list("tools").includes("cut-spec.mjs");
       return [[tag, { commit, cuts }]];
@@ -186,16 +194,16 @@ export function releaseFindings(root, unfrozen = UNFROZEN) {
     if (unfrozen.has(tag) && !at.has(tag)) return undefined;
     const texts = SCHEMAS.map(([name, path]) =>
       unfrozen.has(tag)
-        ? readAtTag(root, tag).read(path)
+        ? treeAt(tag).read(path)
         : files.get(`${version}/${name}`),
     );
     if (texts.includes(undefined)) return undefined;
-    const source = at.has(tag) ? readAtTag(root, tag) : readWorkingTree(root);
+    const source = at.has(tag) ? treeAt(tag) : readWorkingTree(root);
     return texts.map((text, i) =>
       rulesOf(text, SCHEMAS[i][0], gearIdsOf(source.read)),
     );
   };
-  const recordedAt = new Map(tags.map((tag) => [tag, recordAtTag(root, tag)]));
+  const recordedAt = new Map(tags.map((tag) => [tag, recordIn(treeAt(tag))]));
   const recorded = new Set(
     [...recordedAt.values()].flatMap((text) =>
       text
@@ -207,13 +215,13 @@ export function releaseFindings(root, unfrozen = UNFROZEN) {
   return [
     ...frozenFindings(files, record),
     ...strays(root).map((name) => `spec/${name} is no part of a release`),
-    ...misspelledTags(root).map(
+    ...misspelledTags(root, merged).map(
       (tag) => `tag ${tag} is not a format tag: 1.2.0 is tagged 1.2`,
     ),
     ...tagFindings(at, versions, unfrozen),
     ...versions
       .filter((version) => !tags.includes(tagOf(version)))
-      .filter((version) => commitOf(root, tagOf(version)) !== undefined)
+      .filter((version) => commits.has(tagOf(version)))
       .filter((version) => !unfrozen.has(tagOf(version)))
       .filter((version) => !isAncestor(root, "HEAD", tagOf(version)))
       .map((version) => `tag ${tagOf(version)} is not on this branch`),
@@ -230,7 +238,7 @@ export function releaseFindings(root, unfrozen = UNFROZEN) {
           ...cutFindings(
             version,
             `tag ${tag}`,
-            frozenFiles(version, readAtTag(root, tag)),
+            frozenFiles(version, treeAt(tag)),
             files,
           ),
           ...lostLines(recordedAt.get(tag), record).map(

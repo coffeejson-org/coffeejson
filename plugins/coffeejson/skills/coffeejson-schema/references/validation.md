@@ -9,15 +9,16 @@ From the repository root.
 
 ```sh
 pnpm install
-pnpm --filter @coffeejson/core build
 pnpm test
 ```
 
-The harness runs the transport scan vectors through the built core package, so a
-stale or missing build fails that layer.
+`pnpm test` builds the core package, which the transport scan vectors run
+through, and then runs `node tools/validate-fixtures.mjs`. That command alone
+tests whatever build is there.
 
-`pnpm test` is `node tools/validate-fixtures.mjs`. It prints a heading for each
-layer it checks, and the heading says what that layer proves.
+It prints one line for each layer it checks, and the line says what that layer
+proves. `pnpm test --verbose` prints every check. A failure prints where it
+happens, and its label again at the end.
 
 Report the final `N checks, M failure(s)` line verbatim.
 

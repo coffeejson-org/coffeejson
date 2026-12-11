@@ -23,11 +23,32 @@ export const AUTHORING_SCHEMA_PATH = join(
   "coffeejson-1.0.authoring.schema.json",
 );
 
-/** A fresh ajv, formats added — the setup every validating tool needs. */
-export function schemaCompiler() {
-  const ajv = new Ajv2020({ allErrors: true });
+/**
+ * A fresh ajv, formats added — the setup every validating tool needs. Not
+ * optimized: that pass is half of a compile, and pays back only over more
+ * documents than this repository has.
+ */
+export function schemaCompiler(options) {
+  const ajv = new Ajv2020({
+    allErrors: true,
+    code: { optimize: false },
+    ...options,
+  });
   addFormats(ajv);
   return ajv;
+}
+
+/** The built core package, or an exit that says how to build it. */
+export async function builtCore() {
+  try {
+    return await import("../packages/core/dist/index.js");
+  } catch (err) {
+    if (err.code !== "ERR_MODULE_NOT_FOUND") throw err;
+    console.error(
+      "packages/core is not built: run `pnpm --filter @coffeejson/core build`",
+    );
+    process.exit(2);
+  }
 }
 
 export function compileSchema(path = SCHEMA_PATH) {

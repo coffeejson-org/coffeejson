@@ -37,43 +37,60 @@ export const tagOf = (version) => version.replace(/\.0$/, "");
 
 // A hook's GIT_DIR names another repository, and a replace ref another commit.
 const { GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, ...env } = process.env;
-const git = (root, ...args) =>
-  execFileSync("git", ["-C", root, ...args], {
-    encoding: "utf8",
+let runs = 0;
+/** How many times this process has started git, which is what these reads cost. */
+export const gitRuns = () => runs;
+const gitBytes = (root, args, input) => {
+  runs++;
+  return execFileSync("git", ["-C", root, ...args], {
     env: { ...env, GIT_NO_REPLACE_OBJECTS: "1" },
+    input,
     maxBuffer: 64 * 1024 * 1024,
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"],
   });
+};
+const git = (root, ...args) => gitBytes(root, args).toString("utf8");
 
 const TAG = /^(0|[1-9]\d*)\.(0|[1-9]\d*)(\.[1-9]\d*)?$/;
 
-const mergedTags = (root) =>
+export const mergedTags = (root) =>
   git(root, "tag", "--no-column", "--merged", "HEAD", "--sort=-version:refname")
     .trim()
     .split("\n");
 
 /** The format's tags, newest first. Package tags and tags off this branch are not among them. */
-export const formatTags = (root) =>
-  mergedTags(root).filter((tag) => TAG.test(tag));
+export const formatTags = (root, merged = mergedTags(root)) =>
+  merged.filter((tag) => TAG.test(tag));
 
 /** Tags on this branch that look like a release and are not spelled as one, such as `1.2.0` or `v1.2`. */
-export const misspelledTags = (root) =>
-  mergedTags(root).filter(
-    (tag) => /^v?\d+(\.\d+)+(-.*)?$/.test(tag) && !TAG.test(tag),
-  );
+export const misspelledTags = (root, merged = mergedTags(root)) =>
+  merged.filter((tag) => /^v?\d+(\.\d+)+(-.*)?$/.test(tag) && !TAG.test(tag));
 
 /** The format tags that spec/ holds a directory for, newest first. */
 export const frozenTags = (root) =>
   formatTags(root).filter((tag) => !UNFROZEN.has(tag));
 
-/** The commit of a tag, or undefined where this checkout has no such tag. */
-export function commitOf(root, tag) {
-  try {
-    return git(root, "rev-parse", `refs/tags/${tag}^{commit}`).trim();
-  } catch {
-    return undefined;
-  }
+/** Each tag that this checkout has, at its commit. */
+export function commitsOf(root, tags) {
+  const asked = [...new Set(tags)];
+  if (asked.length === 0) return new Map();
+  const answers = gitBytes(
+    root,
+    ["cat-file", "--batch-check=%(objectname) %(objecttype)"],
+    asked.map((tag) => `refs/tags/${tag}^{commit}\n`).join(""),
+  )
+    .toString("utf8")
+    .split("\n");
+  return new Map(
+    asked.flatMap((tag, i) => {
+      const [, commit] = answers[i].match(/^([0-9a-f]+) commit$/) ?? [];
+      return commit === undefined ? [] : [[tag, commit]];
+    }),
+  );
 }
+
+/** The commit of a tag, or undefined where this checkout has no such tag. */
+export const commitOf = (root, tag) => commitsOf(root, [tag]).get(tag);
 
 /** Whether a commit is in the history of a tag. */
 export function isAncestor(root, commit, tag) {
@@ -85,13 +102,70 @@ export function isAncestor(root, commit, tag) {
   }
 }
 
-export const readAtTag = (root, tag) => ({
-  read: (path) => git(root, "show", `refs/tags/${tag}:${path}`),
-  list: (dir) =>
-    git(root, "ls-tree", "-z", "--name-only", `refs/tags/${tag}:${dir}`)
+// A commit's files, in two runs of git and not one for each file. Kept for the
+// life of the process: a commit id names its bytes, where a tag can move.
+const trees = new Map();
+function treeOf(root, commit) {
+  if (!trees.has(commit)) {
+    const ids = git(root, "ls-tree", "-r", "-z", commit)
       .split("\0")
-      .filter(Boolean),
-});
+      .flatMap((line) => {
+        const [, id, path] = line.match(/^\d+ blob ([0-9a-f]+)\t(.*)$/s) ?? [];
+        return id === undefined ? [] : [[path, id]];
+      });
+    let files;
+    trees.set(commit, {
+      paths: ids.map(([path]) => path),
+      files: () => (files ??= blobs(root, ids)),
+    });
+  }
+  return trees.get(commit);
+}
+
+/** The bytes of each `[path, blob id]`, by path. */
+function blobs(root, ids) {
+  const batch = gitBytes(
+    root,
+    ["cat-file", "--batch"],
+    ids.map(([, id]) => `${id}\n`).join(""),
+  );
+  const files = new Map();
+  let at = 0;
+  for (const [path] of ids) {
+    const end = batch.indexOf("\n", at);
+    const size = Number(batch.toString("latin1", at, end).split(" ")[2]);
+    files.set(path, batch.subarray(end + 1, end + 1 + size));
+    at = end + 1 + size + 1;
+  }
+  return files;
+}
+
+/** A commit's files, as `readWorkingTree` gives the checkout's. */
+export function readAtCommit(root, commit) {
+  const { paths, files } = treeOf(root, commit);
+  return {
+    read: (path) => {
+      const bytes = files().get(path);
+      if (bytes === undefined) throw new Error(`${commit} has no ${path}`);
+      return bytes.toString("utf8");
+    },
+    list: (dir) => {
+      const under = dir === "" ? "" : `${dir}/`;
+      const names = paths
+        .filter((path) => path.startsWith(under))
+        .map((path) => path.slice(under.length).split("/")[0]);
+      if (names.length === 0 && dir !== "")
+        throw new Error(`${commit} has no ${dir}/`);
+      return [...new Set(names)];
+    },
+  };
+}
+
+export function readAtTag(root, tag) {
+  const commit = commitOf(root, tag);
+  if (commit === undefined) throw new Error(`no tag ${tag} in this checkout`);
+  return readAtCommit(root, commit);
+}
 
 export const readWorkingTree = (root) => ({
   read: (path) => readFileSync(join(root, path), "utf8"),
@@ -161,13 +235,11 @@ export function recordWith(record, version, files) {
     .join("\n")}\n`;
 }
 
-/** The record at a tag, empty for a tag whose tree has none. */
-export const recordAtTag = (root, tag) => {
-  const { list, read } = readAtTag(root, tag);
-  return list("").includes("spec") && list("spec").includes("SHA256SUMS")
+/** The record in a tree, empty for a tree from before there was one. */
+export const recordIn = ({ list, read }) =>
+  list("").includes("spec") && list("spec").includes("SHA256SUMS")
     ? read("spec/SHA256SUMS")
     : "";
-};
 
 /** What the record and the frozen files disagree on. `files` maps `<version>/<name>` to bytes. */
 export function frozenFindings(files, record) {

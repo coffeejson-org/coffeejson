@@ -2,7 +2,8 @@
 
 `@coffeejson/core` and `@coffeejson/react` version together, on semver, apart
 from the format ([Versioning](docs/spec/07-versioning.md#what-you-can-rely-on-today)).
-This page is the packages, then the format, and the agent skills at the end.
+This page is the packages, then the format, the release pages, and the agent
+skills at the end.
 
 ## Before the publish, in one commit
 
@@ -48,7 +49,8 @@ With a format release, push once instead, with the format tag
 ([The format](#the-format)).
 
 Then start the next `## [Unreleased]` in `packages/core/CHANGELOG.md` with
-the first change that lands.
+the first change that lands, and create each tag's
+[release page](#the-release-pages).
 
 ## The command line
 
@@ -81,6 +83,21 @@ same way: retitle `## [Unreleased]` in `packages/cli/CHANGELOG.md`, set
 
    Do the same for `coffeejson-1.0.authoring.schema.json` and
    `/schema/authoring/1.0`.
+
+## The release pages
+
+Each tag gets a GitHub release, once the tag is pushed. Its notes are that
+version's changelog section without the `## [<version>]` heading: the root
+`CHANGELOG.md` for a format tag, the package's own for a package tag. In the
+format's notes, make each relative link absolute, under
+`https://github.com/coffeejson-org/coffeejson/blob/<tag>/`.
+
+    gh release create <package tag> --verify-tag --latest=false \
+      --title "@coffeejson/<package> <version>" --notes-file <notes>
+    gh release create <format tag> --verify-tag --latest \
+      --title "CoffeeJSON <major.minor>" --notes-file <notes>
+
+Only a format release is marked latest.
 
 ## The agent skills
 

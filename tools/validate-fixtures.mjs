@@ -18,7 +18,7 @@
 //      and every format tag is a release in spec/ or one from before it.
 // Exits non-zero on any unexpected result.
 
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import {
   existsSync,
   globSync,
@@ -43,6 +43,7 @@ import {
 } from "./check-fixture-reasons.mjs";
 import {
   AUTHORING_SCHEMA_PATH,
+  builtCore,
   SCHEMA_PATH,
   schemaCompiler,
 } from "./compile-schema.mjs";
@@ -52,14 +53,33 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const ajv = schemaCompiler();
 const validate = ajv.compile(JSON.parse(readFileSync(SCHEMA_PATH, "utf8")));
 
+// A passing check is one of its section's count, and prints its own line with
+// `--verbose`. A failure prints where it happens and again at the end, where a
+// reader who sees only the last lines finds it.
+const verbose = process.argv.includes("--verbose");
 let checked = 0;
-let failures = 0;
-
+let warnings = 0;
+const failed = [];
+let current;
+const closeSection = () => {
+  if (current === undefined || verbose) return;
+  const ran = checked - current.checked;
+  const broken = failed.length - current.failed;
+  console.log(
+    broken === 0
+      ? `  ok  ${current.title} (${ran})`
+      : `FAIL  ${current.title} (${broken} of ${ran})`,
+  );
+};
+const section = (title) => {
+  closeSection();
+  if (verbose) console.log(`${current === undefined ? "" : "\n"}${title}`);
+  current = { title, checked, failed: failed.length };
+};
 const ok = (label) => {
   checked++;
-  console.log(`  ok  ${label}`);
+  if (verbose) console.log(`  ok  ${label}`);
 };
-let warnings = 0;
 const warn = (label, detail) => {
   checked++;
   warnings++;
@@ -68,7 +88,7 @@ const warn = (label, detail) => {
 };
 const fail = (label, detail) => {
   checked++;
-  failures++;
+  failed.push(label);
   console.error(`FAIL  ${label}`);
   if (detail) console.error(detail.replace(/^/gm, "      "));
 };
@@ -83,7 +103,7 @@ const jsonFiles = (dir) =>
     .sort()
     .map((f) => join(dir, f));
 
-console.log("fixtures/valid — every document must validate");
+section("fixtures/valid — every document must validate");
 for (const file of jsonFiles(join(root, "fixtures", "valid"))) {
   const doc = JSON.parse(readFileSync(file, "utf8"));
   validate(doc)
@@ -91,8 +111,8 @@ for (const file of jsonFiles(join(root, "fixtures", "valid"))) {
     : fail(relative(root, file), errorText());
 }
 
-console.log(
-  "\nfixtures/invalid — every document must be rejected, for its stated reason",
+section(
+  "fixtures/invalid — every document must be rejected, for its stated reason",
 );
 const declaredReason = declaredReasons(
   readFileSync(join(root, "fixtures", "README.md"), "utf8"),
@@ -119,7 +139,7 @@ for (const file of jsonFiles(join(root, "fixtures", "invalid"))) {
   }
 }
 
-console.log("\nrecipes/ — every corpus document must validate");
+section("recipes/ — every corpus document must validate");
 const recipesDir = join(root, "recipes");
 const recipeFiles = jsonFiles(recipesDir).filter(
   (f) => basename(f) !== "catalog.json",
@@ -131,7 +151,7 @@ for (const file of recipeFiles) {
     : fail(relative(root, file), errorText());
 }
 
-console.log("\nrecipes/catalog.json — entries and files match 1:1");
+section("recipes/catalog.json — entries and files match 1:1");
 const catalog = JSON.parse(
   readFileSync(join(recipesDir, "catalog.json"), "utf8"),
 );
@@ -146,8 +166,8 @@ for (const slug of fileSlugs)
     ? ok(`${slug}.json → catalog`)
     : fail(`${slug}.json → catalog`, "no catalog entry");
 
-console.log(
-  "\nstep schedules — `at_s` and `to_water` never go backwards in array order",
+section(
+  "step schedules — `at_s` and `to_water` never go backwards in array order",
 );
 // Recipe § Step object: a producer SHOULD emit both non-decreasing, and a consumer
 // may not reorder to repair one that does not — so a backwards corpus document
@@ -205,7 +225,7 @@ const {
 const [currentFormat, ...earlierFormats] = releasedMinors(
   readFileSync(join(root, "CHANGELOG.md"), "utf8"),
 );
-console.log("\nrecipes/ — every corpus document declares the current format");
+section("recipes/ — every corpus document declares the current format");
 for (const file of recipeFiles) {
   const label = `${relative(root, file)} declares ${currentFormat}`;
   const declared = JSON.parse(readFileSync(file, "utf8")).coffeejson;
@@ -214,8 +234,8 @@ for (const file of recipeFiles) {
     : fail(label, `declares ${JSON.stringify(declared)}`);
 }
 
-console.log(
-  "\nformat version — the package and every chapter's opening state the newest released minor",
+section(
+  "format version — the package and every chapter's opening state the newest released minor",
 );
 const packageFormat = formatVersionOf(
   readFileSync(join(root, "packages/core/src/version.ts"), "utf8"),
@@ -313,7 +333,7 @@ for (const [label, want, files, allowed] of [
         `wanted ${want} findings, got ${JSON.stringify(probeScan(files, allowed))}`,
       );
 
-console.log("\nversion bump — the changelog declares what the documents need");
+section("version bump — the changelog declares what the documents need");
 const { bumpFindings, releasedTree, workingTree } = await import(
   "./check-bump.mjs"
 );
@@ -328,14 +348,15 @@ try {
   fail("the newest released format can be read", err.message);
 }
 
-console.log(
-  "\nspec/ — each release is frozen once, and stays the bytes it was cut as",
+section(
+  "spec/ — each release is frozen once, and stays the bytes it was cut as",
 );
 const {
   formatTags,
   frozenFiles,
   frozenFindings,
   frozenTree,
+  gitRuns,
   readWorkingTree,
   recordWith,
   tagOf,
@@ -352,6 +373,7 @@ const {
 } = await import("./check-spec.mjs");
 let frozen = new Map();
 let releaseProblems;
+const runsBefore = gitRuns();
 try {
   frozen = frozenTree(root);
   releaseProblems = releaseFindings(root);
@@ -363,6 +385,16 @@ if (releaseProblems.length === 0)
   ok(
     `${versionsOf(frozen).length} releases and ${frozen.size} files match spec/SHA256SUMS and the format tags`,
   );
+// Two for the tags, and two for each tag's tree. One run for each file made
+// these checks most of the harness.
+const runsAllowed = 2 + 2 * (versionsOf(frozen).length + UNFROZEN.size + 1);
+const runsTaken = gitRuns() - runsBefore;
+runsTaken <= runsAllowed
+  ? ok("the release checks read each tag's tree once")
+  : fail(
+      "the release checks read each tag's tree once",
+      `${runsTaken} runs of git, where ${runsAllowed} are enough`,
+    );
 // The list is closed: a release that joined it would never be frozen.
 [...UNFROZEN].flat().join(" ") ===
 "1.0 ec2033aa4031914614eb7d62129b38d8b3149df5 1.1 65b510ed197203294b38b30994339104025b8e31"
@@ -374,12 +406,12 @@ if (releaseProblems.length === 0)
 const newestRelease = versionOf(
   changelogNow.match(/^## \[(\d+\.\d+(?:\.\d+)?)\]/m)?.[1] ?? "",
 );
-const pending = formatTags(root).includes(tagOf(newestRelease))
+const tagged = formatTags(root);
+const pending = tagged.includes(tagOf(newestRelease))
   ? undefined
   : newestRelease;
 const untagged = versionsOf(frozen).filter(
-  (version) =>
-    version !== pending && !formatTags(root).includes(tagOf(version)),
+  (version) => version !== pending && !tagged.includes(tagOf(version)),
 );
 untagged.length === 0
   ? ok("each directory in spec/ is a tagged release, or the one being cut")
@@ -661,8 +693,8 @@ for (const [label, want, probe] of [
 // Both documents on the transport page are read back from what carries them,
 // not held to the current minor: a printed URL and a scan vector are fixed
 // bytes, and moving the document alone would make the page describe neither.
-console.log(
-  "\ntransport examples — each document is what its URL or scan vector carries",
+section(
+  "transport examples — each document is what its URL or scan vector carries",
 );
 const transportMd = readFileSync(join(root, "docs/transport.md"), "utf8");
 const carriedDocs = [
@@ -696,9 +728,7 @@ for (const [i, m] of [
       );
 }
 
-console.log(
-  "\nmarkdown examples — every complete ```json document must validate",
-);
+section("markdown examples — every complete ```json document must validate");
 const mdFiles = (dir) => {
   const out = [];
   for (const entry of readdirSync(dir)) {
@@ -752,8 +782,8 @@ for (const file of [
   }
 }
 
-console.log(
-  "\nauthoring schema — generated, drift-free, and strict where the runtime is open",
+section(
+  "authoring schema — generated, drift-free, and strict where the runtime is open",
 );
 const { renderAuthoringSchema, buildAuthoringSchema } = await import(
   "./gen-authoring-schema.mjs"
@@ -833,9 +863,10 @@ for (const file of [
 ]) {
   const name = basename(file);
   if (authoringExempt.has(name)) {
-    console.log(
-      `  --  ${relative(root, file)} (exempt: ${authoringExempt.get(name)})`,
-    );
+    if (verbose)
+      console.log(
+        `  --  ${relative(root, file)} (exempt: ${authoringExempt.get(name)})`,
+      );
     continue;
   }
   const doc = JSON.parse(readFileSync(file, "utf8"));
@@ -876,21 +907,35 @@ validateAuthoring(typoProbe)
 const probeDir = mkdtempSync(join(tmpdir(), "coffeejson-"));
 const probeFile = join(probeDir, "typo.json");
 writeFileSync(probeFile, JSON.stringify(typoProbe));
+const minimal = join(root, "fixtures", "valid", "minimal.json");
 const lint = (...args) =>
-  spawnSync(process.execPath, [
-    join(root, "tools", "validate-doc.mjs"),
-    ...args,
-  ]).status;
-for (const [label, want, args] of [
+  new Promise((done) =>
+    execFile(
+      process.execPath,
+      [join(root, "tools", "validate-doc.mjs"), ...args],
+      (err) => done(err === null ? 0 : err.code),
+    ),
+  );
+const lintProbes = [
   ["validate:doc accepts the typo probe", 0, [probeFile]],
-  ["validate:doc --authoring rejects it", 1, ["--authoring", probeFile]],
   [
     "validate:doc --authoring accepts a valid document",
     0,
-    ["--authoring", join(root, "fixtures", "valid", "minimal.json")],
+    ["--authoring", minimal],
   ],
-])
-  lint(...args) === want ? ok(label) : fail(label, `expected exit ${want}`);
+  [
+    "validate:doc --authoring rejects it after one it accepts",
+    1,
+    ["--authoring", minimal, probeFile],
+  ],
+];
+const lintExits = await Promise.all(
+  lintProbes.map(([, , args]) => lint(...args)),
+);
+for (const [i, [label, want]] of lintProbes.entries())
+  lintExits[i] === want
+    ? ok(label)
+    : fail(label, `expected exit ${want}, got ${lintExits[i]}`);
 rmSync(probeDir, { recursive: true });
 
 // The reserved vendor member is admitted by name at every depth, not only on the
@@ -1047,8 +1092,8 @@ validateAuthoring(bagToBrew)
         .join("\n"),
     );
 
-console.log(
-  "\nschema ↔ prose parity — field tables and vocabularies agree with the schema",
+section(
+  "schema ↔ prose parity — field tables and vocabularies agree with the schema",
 );
 const { parityFindings } = await import("./check-spec-parity.mjs");
 const specDoc = (name) =>
@@ -1161,9 +1206,7 @@ for (const [label, mutateSchema, mutateDocs, hit] of probes) {
     : fail(`parity probe: ${label}`, "seeded drift produced no finding");
 }
 
-console.log(
-  "\nschema coverage — the reference implementation names every wire key",
-);
+section("schema coverage — the reference implementation names every wire key");
 const { coverageFindings } = await import("./check-schema-coverage.mjs");
 const coreTypes = readFileSync(
   join(root, "packages", "core", "src", "types.ts"),
@@ -1209,7 +1252,7 @@ coverageFindings(runtime, {
       "seeded rename produced no finding",
     );
 
-console.log("\ndocumentation links — every relative link and #anchor resolves");
+section("documentation links — every relative link and #anchor resolves");
 const { linkFindings, anchorsOf, servedRepoPath } = await import(
   "./check-doc-links.mjs"
 );
@@ -1298,7 +1341,7 @@ anchorsOf("### Espresso (dose : yield)").has("espresso-dose--yield")
       "slug rule diverged from GitHub's",
     );
 
-console.log("\nagent skills — every path, section and manifest they ship");
+section("agent skills — every path, section and manifest they ship");
 const { skillFindings, headingsOf } = await import("./check-skills.mjs");
 const repoPath = (f) => relative(root, f).split(sep).join("/");
 const allFiles = (dir) =>
@@ -1518,8 +1561,8 @@ for (const [rule, label, seed, options] of [
         `seeded drift produced no ${rule} finding`,
       );
 
-console.log(
-  "\nregistries — data consistency, prose seeds, and the repo's own documents",
+section(
+  "registries — data consistency, prose seeds, and the repo's own documents",
 );
 const { registryFindings } = await import("./check-registries.mjs");
 const gearRegistry = JSON.parse(
@@ -1707,7 +1750,8 @@ registryFindings(gearRegistry, refutedAlias, proseDocs.vocabularies, []).some(
 // The lookup a producer runs, run over this repository's own documents. It is
 // where `brand` and `model` beside a registered id are caught, since the
 // authoring schema lists no gear.
-const { gearRegistryIssues } = await import("../packages/core/dist/index.js");
+const { DECODE_ERROR_KINDS, decodeScanned, gearRegistryIssues } =
+  await builtCore();
 const lookupFailures = registryDocs.flatMap(({ label, doc }) =>
   gearRegistryIssues(doc, gearRegistry).map(
     (issue) => `${label} ${issue.path}: ${issue.message}`,
@@ -1805,15 +1849,15 @@ registryFindings(
       "seeded token produced no finding",
     );
 
-console.log(
-  "\nfixtures/README.md — the tables and the directories describe each other",
-);
-console.log("\nschema — every bare number is on the roster");
+section("schema — every bare number is on the roster");
 for (const { label, error } of bareNumberFindings(
   JSON.parse(readFileSync(SCHEMA_PATH, "utf8")),
 ))
   error ? fail(label, error) : ok(label);
 
+section(
+  "fixtures/README.md — the tables and the directories describe each other",
+);
 const { catalogFindings } = await import("./check-fixture-catalog.mjs");
 const fixtureNames = (dir) =>
   jsonFiles(join(root, "fixtures", dir)).map((f) => basename(f));
@@ -1851,8 +1895,8 @@ catalogFindings(
     );
 
 const { consistencyFindings } = await import("./check-consistency.mjs");
-console.log(
-  "\ndocuments — no document contradicts itself where the schema cannot look",
+section(
+  "documents — no document contradicts itself where the schema cannot look",
 );
 const consistencyDocs = [
   ...jsonFiles(join(root, "fixtures", "valid")),
@@ -1973,8 +2017,8 @@ for (const [what, doc, expect] of [
       );
 }
 
-console.log(
-  "\ntransport scan vectors — the § Accepting-links-from-any-host contract, executed",
+section(
+  "transport scan vectors — the § Accepting-links-from-any-host contract, executed",
 );
 // transport.md § Encoding, kept literal: parse URL → require http(s) → read d →
 // remove ASCII whitespace → enforce the two Base64 alphabets (Node's decoder
@@ -2079,9 +2123,6 @@ const decodeShareUrl = (input) => {
 // an INDEPENDENT implementation of the same prose, deliberately kept so the
 // vectors prove the spec is implementable rather than that the package agrees with
 // itself. A disagreement means prose and shipped code have diverged.
-const { DECODE_ERROR_KINDS, decodeScanned } = await import(
-  "../packages/core/dist/index.js"
-);
 const packageOutcome = (input) => {
   const r = decodeScanned(input);
   return r.ok ? { document: r.document } : { rejectedKind: r.error.kind };
@@ -2154,8 +2195,8 @@ for (const vector of vectors) {
   }
 }
 
-console.log(
-  "\ntransport file binding — a byte-order mark is the consumer's to discard",
+section(
+  "transport file binding — a byte-order mark is the consumer's to discard",
 );
 // transport.md § File: a producer must not write one, and a consumer that meets
 // one reads past it rather than rejecting the document. The fixture carries the
@@ -2186,7 +2227,10 @@ if (bomDoc) {
     : fail("the mark discarded, the document validates", errorText());
 }
 
+closeSection();
+if (failed.length > 0)
+  console.log(`\nFailed:\n${failed.map((label) => `  ${label}`).join("\n")}`);
 console.log(
-  `\n${checked} checks, ${failures} failure(s), ${warnings ? `${warnings} warning(s), ` : ""}${skipped} non-document block(s) skipped`,
+  `\n${checked} checks, ${failed.length} failure(s), ${warnings ? `${warnings} warning(s), ` : ""}${skipped} non-document block(s) skipped`,
 );
-process.exit(failures ? 1 : 0);
+process.exit(failed.length > 0 ? 1 : 0);

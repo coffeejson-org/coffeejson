@@ -10,8 +10,10 @@
     "lint": "biome lint .",
     "check": "biome check --write .",
     "check:ci": "biome ci .",
+    "pretest": "pnpm --filter @coffeejson/core build",
     "test": "node tools/validate-fixtures.mjs",
-    "test:all": "pnpm test && pnpm -r test",
+    "pretest:all": "pnpm --filter \"./packages/*\" build",
+    "test:all": "node tools/validate-fixtures.mjs && pnpm -r test",
     "validate:doc": "node tools/validate-doc.mjs"
   },
   "devDependencies": {

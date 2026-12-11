@@ -112,7 +112,6 @@ const cut = (dir, version) => {
 const commit = (dir) => {
   git(dir, "add", "-A");
   git(dir, "commit", "-qm", "probe", "--allow-empty");
-  return git(dir, "rev-parse", "HEAD");
 };
 
 /** `[label, finding]` for each probe, and whether the finding was the one it names. */
@@ -121,12 +120,14 @@ export function releaseProbes() {
   try {
     const base = join(top, "base");
     mkdirSync(base);
-    git(base, "init", "-q", "-b", "main");
+    // No template: its sample hooks are most of what each probe would copy.
+    git(base, "init", "-q", "-b", "main", "--template=");
     documents(base, 1);
     put(base, "tools/other.mjs", "");
     put(base, "spec/SHA256SUMS", "");
-    const first = commit(base);
+    commit(base);
     git(base, "tag", "9.7");
+    const first = git(base, "rev-parse", "9.7");
     put(base, "tools/cut-spec.mjs", "");
     cut(base, "9.8.0");
     commit(base);
@@ -135,6 +136,8 @@ export function releaseProbes() {
     cut(base, "9.8.1");
     commit(base);
     git(base, "tag", "9.8.1");
+    // One pack and not a file for each object, because every probe copies it.
+    git(base, "repack", "-adq");
     const unfrozen = new Map([["9.7", first]]);
     const edit = (path, change) => (dir) =>
       writeFileSync(

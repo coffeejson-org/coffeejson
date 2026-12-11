@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -36,8 +36,9 @@ const documents = [
     name: p,
     text: readFileSync(pub(p), "utf8"),
   })),
-  { name: "llms-full.txt", text: readFileSync(pub("llms-full.txt"), "utf8") },
-  { name: "agents.md", text: readFileSync(pub("agents.md"), "utf8") },
+  ...readdirSync(pub("."))
+    .filter((name) => name.endsWith(".md") || name === "llms-full.txt")
+    .map((name) => ({ name, text: readFileSync(pub(name), "utf8") })),
 ];
 
 describe("served docs carry no relative links", () => {

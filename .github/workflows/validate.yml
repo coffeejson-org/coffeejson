@@ -24,8 +24,6 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # The harness runs the transport scan vectors through the built core package.
-      - run: pnpm --filter @coffeejson/core build
       - run: pnpm test
 
   lint:

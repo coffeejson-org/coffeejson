@@ -54,13 +54,14 @@ that language, with the page that prints it as `source`, never a translation.
 ```
 pnpm install
 pnpm test        # schema, fixtures, corpus, doc examples, parity, doc links, registries, scan vectors, agent skills
+pnpm test --verbose   # the same, with a line for every check
 pnpm test:all    # the harness plus every workspace suite
 pnpm check       # format and lint the code, writing the fixes
 pnpm check:ci    # the same, read-only — what CI runs
 ```
 
-`pnpm validate:doc path/to/document.json` checks one document against the runtime
-schema. Add `--authoring` to lint it against the strict one. CI runs the same
+`pnpm validate:doc path/to/document.json` checks a document, or several at once,
+against the runtime schema. Add `--authoring` to lint against the strict one. CI runs the same
 commands on every pull request.
 
 [Biome](https://biomejs.dev) formats and lints the code, configured in

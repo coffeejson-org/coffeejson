@@ -20,8 +20,9 @@ const payload = (slug: string) =>
 const choose = async (value: string) => {
   pick().value = value;
   pick().dispatchEvent(new Event("change"));
-  await vi.waitFor(() =>
-    expect(snippet()).toContain(encodePayload(decoded(payload(value)))),
+  await vi.waitFor(
+    () => expect(snippet()).toContain(encodePayload(decoded(payload(value)))),
+    { timeout: 30_000 },
   );
 };
 const decoded = (p: string) => {
@@ -111,6 +112,8 @@ test("picking 'Your document' again brings the visitor's own document back", asy
   await choose(USE_CASE_SLUGS.blog);
   pick().value = "yours";
   pick().dispatchEvent(new Event("change"));
-  await vi.waitFor(() => expect(snippet()).toContain("Mine, as CoffeeJSON"));
+  await vi.waitFor(() => expect(snippet()).toContain("Mine, as CoffeeJSON"), {
+    timeout: 30_000,
+  });
   expect(card().getAttribute("d")).toBe(mine);
 });

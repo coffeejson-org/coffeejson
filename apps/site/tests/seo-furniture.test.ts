@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
@@ -9,25 +9,39 @@ import {
   indexableUrls,
   SITE_URL,
 } from "../tools/gen.mjs";
+import config from "../vite.config";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
 const robots = readFileSync(join(site, "public/robots.txt"), "utf8");
 const html = (p: string) => readFileSync(join(site, p), "utf8");
 
-const PAGES: [string, string][] = [
-  ["index.html", "/"],
-  ["validator/index.html", "/validator/"],
-  ["r/index.html", "/r/"],
-  ["recipes/index.html", "/recipes/"],
-  ["generate/index.html", "/generate/"],
-  ["agents/index.html", "/agents/"],
-  ["registries/index.html", "/registries/"],
-  // The doc pages are generated, so the list comes from the generator's own.
-  ...docPageUrls().map((u): [string, string] => {
-    const path = u.slice(SITE_URL.length);
-    return [`${path.slice(1)}index.html`, path];
-  }),
-];
+const PAGES = [
+  ...INDEXABLE_PATHS,
+  ...docPageUrls().map((u) => u.slice(SITE_URL.length)),
+].map((path): [string, string] => [`${path.slice(1)}index.html`, path]);
+
+// `INDEXABLE_PATHS` is the one list of hand-written pages, and the tests read
+// it. These two hold it to the shells in the tree and to what the build takes.
+describe("the list of hand-written pages", () => {
+  const listed = INDEXABLE_PATHS.map((p) => `${p.slice(1)}index.html`).sort();
+
+  it("names every page shell in the tree", () => {
+    const written = new Set(["docs", "dist", "public"]);
+    const shells = readdirSync(site, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !written.has(e.name))
+      .map((e) => `${e.name}/index.html`)
+      .filter((p) => existsSync(join(site, p)) && html(p).includes('id="app"'));
+    expect(listed).toEqual(["index.html", ...shells].sort());
+  });
+
+  it("is what the build takes in", () => {
+    const input = config.build?.rollupOptions?.input as Record<string, string>;
+    const handWritten = Object.entries(input)
+      .filter(([name]) => !/^(doc|corpus|bean)-/.test(name))
+      .map(([, path]) => relative(site, path));
+    expect(handWritten.sort()).toEqual(listed);
+  });
+});
 
 // A minimal robots matcher for the `User-agent: *` group. Deliberately literal
 // prefix matching, which is what the spec says Disallow does — as a prefix,

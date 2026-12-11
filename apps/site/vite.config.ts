@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
@@ -37,6 +38,9 @@ const docPages = existsSync(page("docs"))
 
 export default defineConfig({
   appType: "mpa",
+  // These limits catch a hang, not slow work: at the default 5 seconds a busy
+  // machine fails tests that take a quarter of a second.
+  test: { testTimeout: 60_000, hookTimeout: 60_000 },
   plugins: [prerender(), elementScript(), assetLicenses()],
   build: {
     license: { fileName: NOTICES_FILE },

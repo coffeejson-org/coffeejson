@@ -70,8 +70,9 @@ test("a closed panel builds no sheet, and opening it builds one", async () => {
   expect(root.hidden).toBe(false);
   expect(q(root, "[data-label-preview]").innerHTML).toBe("");
   openPanel(root);
-  await vi.waitFor(() =>
-    expect(q(root, "[data-label-preview] svg")).not.toBeNull(),
+  await vi.waitFor(
+    () => expect(q(root, "[data-label-preview] svg")).not.toBeNull(),
+    { timeout: 30_000 },
   );
 });
 

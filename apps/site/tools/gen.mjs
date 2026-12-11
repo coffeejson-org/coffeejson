@@ -104,10 +104,16 @@ export const HERO_SLUG = "tetsu-kasuya-4-6-basic";
 
 // A payload this long makes a dense QR, which a phone camera reads slowly or not
 // at all. It warns and never truncates, because a shortened document is a wrong one.
+const DENSE_URL = 2500;
+const dense = new Map();
 const warnDense = (subject, urlLength) => {
-  if (urlLength > 2500)
+  if (urlLength > DENSE_URL) dense.set(subject, urlLength);
+};
+const reportDense = () => {
+  const [longest] = [...dense].sort(([, a], [, b]) => b - a);
+  if (longest !== undefined)
     console.warn(
-      `gen: WARN ${subject} encoded URL is ${urlLength} bytes (> 2500) — QR density risk; trim the document, never truncate`,
+      `gen: WARN ${dense.size} share links are over ${DENSE_URL} bytes, a dense QR; the longest is ${longest[0]}, ${longest[1]} bytes. Trim a document, never truncate it`,
     );
 };
 
@@ -2080,7 +2086,7 @@ if (isMain) {
     const tetsu = index.find((e) => e.slug === "tetsu-kasuya-4-6-basic");
     if (!tetsu) die("demo QR: tetsu-kasuya-4-6-basic missing from the corpus");
     const demoUrl = `${SITE_URL}${SHARE_PATH}${tetsu.payload}`;
-    if (demoUrl.length > 2500)
+    if (demoUrl.length > DENSE_URL)
       die(`demo QR URL is ${demoUrl.length} bytes — trim the document`);
     mkdirSync(join(site, "public/demo"), { recursive: true });
     writeFileSync(
@@ -2097,5 +2103,6 @@ if (isMain) {
       { errorCorrectionLevel: "M", margin: 2, width: 640 },
     );
     console.log(`gen: demo QR (${demoUrl.length}-byte URL) → public/demo/`);
+    reportDense();
   })();
 }

@@ -65,7 +65,17 @@ export function constraints(schema, under) {
   );
 }
 
-const compile = (schema) => schemaCompiler().compile(schema);
+// One compiler for every schema, none registered by its `$id`, because each
+// schema compared here carries the same one. Kept by its text: the harness asks
+// about one released schema a dozen times.
+const compiler = schemaCompiler({ addUsedSchema: false });
+const compiled = new Map();
+const compile = (schema) => {
+  const text = JSON.stringify(schema);
+  if (!compiled.has(text))
+    compiled.set(text, compiler.compile(JSON.parse(text)));
+  return compiled.get(text);
+};
 const closed = (schema) => compile(buildAuthoringSchema(schema));
 
 /** `released` and `now` are trees: a schema, and `valid` and `invalid` as `[name, document]` pairs. */
@@ -178,11 +188,6 @@ export function releasedTree(root) {
     throw new Error(
       "no format tag in this checkout: fetch the tags and the full history",
     );
-  return {
-    version,
-    ...tree(
-      (dir) => readAtTag(root, version).list(dir),
-      (path) => readAtTag(root, version).read(path),
-    ),
-  };
+  const { list, read } = readAtTag(root, version);
+  return { version, ...tree(list, read) };
 }
