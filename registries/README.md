@@ -36,8 +36,10 @@ The served copy is this directory as of the site's last deploy.
   `label`.
 - **Versions.** Adding an entry bumps no version of the format, and no schema
   lists gear ids. To take a newer gear registry, replace the file, and read its
-  `version` to tell which one you hold. Pin a commit of this repository to hold
-  a fixed copy.
+  `version` to tell which one you hold. What each version added, and each id
+  renamed with its old id kept as an alias, is in
+  [`CHANGELOG.md`](CHANGELOG.md). Pin a commit of this repository to hold a
+  fixed copy.
 
 ## License
 

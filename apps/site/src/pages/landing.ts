@@ -223,7 +223,8 @@ export const landingBody = (): string => `
       <ul class="guarantees">
         <li><strong>Forward-compatible reads</strong> — valid today, valid as the format grows.</li>
         <li><strong>Locale-neutral ids</strong> — every app renders its own language.</li>
-        <li><strong>CC0</strong> spec, schema and corpus; <strong>Apache-2.0</strong>
+        <li><strong>CC0</strong> spec, schema, corpus and
+          <a href="/registries/">registries</a>; <strong>Apache-2.0</strong>
           packages, patent grant included.</li>
       </ul>
     </section>

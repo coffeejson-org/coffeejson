@@ -121,3 +121,9 @@ describe("llms-full.txt", () => {
     expect(readFileSync(onDisk, "utf8")).toBe(full);
   });
 });
+
+describe("llms.txt and the registries page", () => {
+  it("links the registries page itself, beside the registry files", () => {
+    expect(links.map((l) => l.url)).toContain(`${SITE_URL}/registries/`);
+  });
+});

@@ -164,3 +164,9 @@ export declare function rewriteDocLinks(
 export declare function buildEmbedDocuments(
   corpus?: readonly CorpusDoc[],
 ): { slug: string; payload: string }[];
+
+/** The newest dated section of the gear changelog, rendered for the /registries/ page. */
+export declare function newestGearChanges(markdown: string): {
+  date: string;
+  html: string;
+};

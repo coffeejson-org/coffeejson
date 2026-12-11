@@ -1264,6 +1264,7 @@ const linkedMd = new Map(
     join(root, "RELEASING.md"),
     join(root, "fixtures", "README.md"),
     join(root, "registries", "README.md"),
+    join(root, "registries", "CHANGELOG.md"),
     // The package READMEs are link targets from docs/, so their anchors are part
     // of the graph the docs rely on.
     join(root, "packages", "core", "README.md"),
@@ -1611,6 +1612,17 @@ for (const { label, error } of registryFindings(
   TOKEN_REGISTRIES,
 ))
   error ? fail(`registry ${label}`, error) : ok(`registry ${label}`);
+
+const GEAR_CHANGELOG = join("registries", "CHANGELOG.md");
+const gearChangelogLabel = `registry ${GEAR_CHANGELOG} has a section for gear.json's version ${gearRegistry.version}`;
+readFileSync(join(root, GEAR_CHANGELOG), "utf8")
+  .split("\n")
+  .includes(`## ${gearRegistry.version}`)
+  ? ok(gearChangelogLabel)
+  : fail(
+      gearChangelogLabel,
+      `registries/gear.json says version ${gearRegistry.version}, and ${GEAR_CHANGELOG} has no "## ${gearRegistry.version}" heading; add one that says what changed`,
+    );
 
 // Otherwise well-formed — roles and category present — so the finding can only be
 // the reserved-id guard. Without them the entry trips two unrelated checks and the

@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { expect, test } from "vitest";
 import {
   fmtClock,
@@ -10,6 +11,10 @@ import {
   unitSymbol,
 } from "../src/format";
 import { gearLabelsFor } from "../src/gear-labels";
+import type { GearRegistry } from "../src/gear-registry";
+
+const require = createRequire(import.meta.url);
+const registry: GearRegistry = require("@coffeejson/core/registries/gear.json");
 
 test("fmtMeasurement renders known units and drops unknown ones", () => {
   expect(fmtMeasurement({ value: 250, unit: "gram" })).toBe("250 g");
@@ -169,13 +174,28 @@ test("gearLabel: a stated label takes the variant only when it does not name it"
 });
 
 test("gearLabelsFor: a language tag narrows before it falls back", () => {
-  // `en` is the only set the registry can supply today. The shape makes adding
-  // `ja` a data change, not a reshape.
   expect(gearLabelsFor("en")["hario-v60"]).toBe("Hario V60");
-  expect(gearLabelsFor("ja")["hario-v60"]).toBe("Hario V60");
-  expect(gearLabelsFor("ja-JP")["hario-v60"]).toBe("Hario V60");
-  expect(gearLabelsFor(undefined)["hario-v60"]).toBe("Hario V60");
-  expect(gearLabelsFor("")["hario-v60"]).toBe("Hario V60");
+  expect(gearLabelsFor("ja-JP")).toBe(gearLabelsFor("ja"));
+  expect(gearLabelsFor("fr")).toBe(gearLabelsFor("en"));
+  expect(gearLabelsFor(undefined)).toBe(gearLabelsFor("en"));
+  expect(gearLabelsFor("")).toBe(gearLabelsFor("en"));
+});
+
+test("gearLabelsFor: a language shows the maker's name in it where the registry has one, else the label", () => {
+  const languages = new Set(
+    registry.gear.flatMap((e) => Object.keys(e.names ?? {})),
+  );
+  expect(languages.has("ja")).toBe(true);
+  for (const lang of languages) {
+    const labels = gearLabelsFor(lang);
+    for (const e of registry.gear) {
+      const shown = e.names?.[lang]?.name ?? e.label;
+      for (const id of [e.id, ...(e.aliases ?? [])]) {
+        expect(labels[id], `${lang} ${id}`).toBe(shown);
+        expect(gearLabelsFor("en")[id], `en ${id}`).toBe(e.label);
+      }
+    }
+  }
 });
 
 test("methodLabel maps known slugs, unknown → Other, absent → empty", () => {

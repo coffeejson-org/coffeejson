@@ -38,7 +38,8 @@ brewer, a neutral label, and brand/model where unambiguous; a varietal entry
 carries the canonical name and the aliases and breeding codes it absorbs.
 
 A change to `registries/gear.json` sets its `version` to the date of the
-change. It also changes one generated file, which `pnpm test` checks for drift.
+change, and adds a line under that date in
+[`registries/CHANGELOG.md`](registries/CHANGELOG.md). It also changes one generated file, which `pnpm test` checks for drift.
 Regenerate it and commit it with the entry:
 
 ```

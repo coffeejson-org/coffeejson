@@ -53,7 +53,8 @@
     "dist",
     "schema",
     "registries",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE-CC0"
   ],
   "publishConfig": {
     "access": "public"

@@ -16,16 +16,31 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 export function renderGearLabels(gear) {
-  const rows = [];
-  for (const e of gear) {
-    rows.push([e.id, e.label]);
-    for (const a of e.aliases ?? []) rows.push([a, e.label]);
-  }
-  rows.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  const languages = [
+    ...new Set(gear.flatMap((e) => Object.keys(e.names ?? {}))),
+  ]
+    .filter((lang) => lang !== "en")
+    .sort();
+  const block = (lang) => {
+    const rows = [];
+    for (const e of gear) {
+      const shown = (lang && e.names?.[lang]?.name) || e.label;
+      rows.push([e.id, shown]);
+      for (const a of e.aliases ?? []) rows.push([a, shown]);
+    }
+    rows.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    const body = rows
+      .map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)},`)
+      .join("\n");
+    return {
+      rows,
+      text: `  ${JSON.stringify(lang ?? "en")}: Object.freeze(bare({\n${body}\n  })),`,
+    };
+  };
+  const en = block(undefined);
+  const blocks = [en, ...languages.map(block)].map((b) => b.text).join("\n");
+  const rows = en.rows;
 
-  const body = rows
-    .map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)},`)
-    .join("\n");
   const out = `// GENERATED from registries/gear.json by tools/gen-gear-labels.mjs — do not edit by hand.
 //
 // The registry's label for every gear id and alias. \`gearLabel\` resolves a known id
@@ -33,12 +48,9 @@ export function renderGearLabels(gear) {
 // string of its own: the id is the wire form and the label is the edge (01-overview.md,
 // principle 2).
 //
-// Keyed by language tag, and \`en\` is the only one the registry can supply today —
-// \`gear.json\` carries one \`label\` per entry. Adding \`ja\` is then a DATA change and
-// not a reshape: give the registry a per-entry \`label_i18n\` and this generator emits
-// the extra blocks beside \`en\`. Until then \`gearLabelsFor\` falls back to \`en\`, which
-// is right rather than merely convenient: most of these strings are brand and model
-// names that do not translate.
+// Keyed by language tag. \`en\` is every entry's \`label\`. Each other block is a tag
+// that appears in an entry's \`names\`: the maker's own name in that language where
+// the registry has one, else the \`label\` (registries/README.md, Names).
 
 // Both maps below carry a null prototype, like \`UNIT\` in format.ts: a \`lang\` tag and
 // a gear \`id\` both arrive off the wire, so a document naming \`constructor\` has to
@@ -46,9 +58,7 @@ export function renderGearLabels(gear) {
 const bare = <T extends object>(o: T): T => Object.assign(Object.create(null), o);
 
 export const GEAR_LABELS: Readonly<Record<string, Readonly<Record<string, string>>>> = Object.freeze(bare({
-  en: Object.freeze(bare({
-${body}
-  })),
+${blocks}
 }));
 
 /** The registry's labels for a language tag, falling back to \`en\`. The tag is the

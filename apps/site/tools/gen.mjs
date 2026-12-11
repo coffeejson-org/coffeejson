@@ -580,6 +580,11 @@ export function buildLlmsTxt() {
       "Stricter variant for generators: rejects unknown keys apart from the reserved `ext`, so a typo fails loudly instead of being ignored",
     ),
     link(
+      "Registries",
+      `${SITE_URL}/registries/`,
+      "The page that says what each registry holds, how to take a newer copy, and what the gear registry's newest version changed",
+    ),
+    link(
       "Gear registry",
       `${SITE_URL}/registries/gear.json`,
       "Canonical equipment slugs (id · label · brand/model) for the Gear id field",
@@ -730,6 +735,16 @@ export function buildAgentsMd(guide = guideMarkdown(SITE_URL)) {
       "Registries",
       `${SITE_URL}/registries/gear.json`,
       "Curated open value sets. Also `varietals`, `addition-types`, `producer-roles` and `implementations`, which lists software that reads and writes the format.",
+    ),
+    doc(
+      "Registries page",
+      `${SITE_URL}/registries/`,
+      "What each registry holds, under CC0, how to take a newer copy, and what the gear registry's newest version changed.",
+    ),
+    doc(
+      "Gear registry changes",
+      `${SITE_URL}/registries/CHANGELOG.md`,
+      "Every dated version of `gear.json`: entries added, and each id renamed with its old id kept as an alias.",
     ),
     doc("Sitemap", `${SITE_URL}/sitemap.xml`, "Every indexable page."),
     doc(
@@ -1796,6 +1811,15 @@ export const docPageUrls = () =>
     (p) => `${SITE_URL}${p}`,
   );
 
+/** The newest dated section of the gear changelog, for the /registries/ page. */
+export function newestGearChanges(markdown) {
+  const [, date = "", body = ""] =
+    markdown.match(/^## (\d{4}-\d{2}-\d{2})\n([\s\S]*?)(?=^## |(?![\s\S]))/m) ??
+    [];
+  if (!date) throw new Error("registries/CHANGELOG.md has no dated section");
+  return { date, html: new Marked({ gfm: true }).parse(body.trim()) };
+}
+
 const isMain =
   process.argv[1] &&
   fileURLToPath(new URL(process.argv[1], "file://")) ===
@@ -1840,6 +1864,15 @@ if (isMain) {
       `gen: beans-index.json — ${beans.length} beans from ` +
         `${beans.reduce((n, b) => n + b.recipes.length, 0)} recipe links`,
     );
+
+    const gearChanges = newestGearChanges(
+      readFileSync(join(repo, "registries", "CHANGELOG.md"), "utf8"),
+    );
+    writeFileSync(
+      join(site, "src/generated/gear-changes.json"),
+      `${JSON.stringify(gearChanges, null, 2)}\n`,
+    );
+    console.log(`gen: gear-changes.json — the section for ${gearChanges.date}`);
 
     // The counts get their own file. The landing page renders none of the
     // corpus, and importing the two indexes for a `.length` costs it a third of a
@@ -2053,13 +2086,14 @@ if (isMain) {
       "addition-types.json",
       "producer-roles.json",
       "implementations.json",
+      "CHANGELOG.md",
     ])
       writeFileSync(
         join(site, "public/registries", f),
         readFileSync(join(repo, "registries", f)),
       );
     console.log(
-      "gen: registries → public/registries/ (gear, varietals, addition types, producer roles, implementations)",
+      "gen: registries → public/registries/ (gear, varietals, addition types, producer roles, implementations, the gear changelog)",
     );
 
     writeServedMarkdown(join(site, "public"));

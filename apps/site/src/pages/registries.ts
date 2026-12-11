@@ -3,6 +3,7 @@ import gear from "../../../../registries/gear.json";
 import implementations from "../../../../registries/implementations.json";
 import producerRoles from "../../../../registries/producer-roles.json";
 import varietals from "../../../../registries/varietals.json";
+import gearChanges from "../generated/gear-changes.json";
 import { LICENSE_CORPUS, siteFooter } from "../lib/footer.mjs";
 import { siteHeader } from "../lib/site-header.mjs";
 
@@ -62,10 +63,12 @@ export const registriesBody = (): string => `
   ${siteHeader("/registries/")}
 
   <h1>The registries</h1>
-  <p>Curated lists that a CoffeeJSON document points into, served as JSON. The
-  gear and varietal registries are useful on their own: coffee equipment with ids
-  that do not change, and coffee variety names with the synonyms and breeding
-  codes they absorb.</p>
+  <p>Open lists that a CoffeeJSON document points into, served as JSON under
+  CC0. The gear registry names grinders, brewers, baskets, scales and kettles,
+  each with an id that never changes, so two apps that use it mean the same
+  grinder. The varietal registry gives coffee variety names with the synonyms
+  and breeding codes they absorb. Both are useful on their own, with or without
+  the format.</p>
 
   <table class="impl">
     <thead><tr><th scope="col">File</th><th scope="col">What it lists</th><th scope="col">Size</th></tr></thead>
@@ -78,6 +81,13 @@ export const registriesBody = (): string => `
   <code>version</code>, the date of its last change. The files on this site are the
   <a href="${REPO}/tree/main/registries" rel="noopener">repository's</a> as of the
   last deploy.</p>
+
+  <h2>What changed</h2>
+  <p>The gear registry's newest version, <code>${gearChanges.date}</code>:</p>
+  ${gearChanges.html}
+  <p>Every earlier version, and each id renamed with its old id kept as an
+  alias, is in the <a href="/registries/CHANGELOG.md">list of gear registry
+  changes</a>.</p>
 
   <h2>Using the data</h2>
   <p>A published gear <code>id</code> or variety <code>name</code> is not renamed.

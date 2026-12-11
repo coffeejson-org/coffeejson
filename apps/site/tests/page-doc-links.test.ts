@@ -48,3 +48,10 @@ test("the home page links the documentation, Transport and every spec chapter", 
   for (const p of ["/docs/", "/docs/transport/", ...chapters])
     expect(hrefs.has(p), p).toBe(true);
 });
+
+test("the home page links the registries page", () => {
+  const hrefs = [...landingBody().matchAll(/<a [^>]*href="([^"]+)"/g)].map(
+    (m) => m[1],
+  );
+  expect(hrefs).toContain("/registries/");
+});

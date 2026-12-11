@@ -3,6 +3,21 @@
 Changes to `@coffeejson/core`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
+## [Unreleased]
+
+### Added
+
+- The README states the license of the data the package ships: the gear
+  registry and the JSON Schemas are CC0-1.0, and the code is Apache-2.0. The
+  package carries the CC0 text as `LICENSE-CC0`.
+
+### Fixed
+
+- `gearLabelsFor("ja")`, and every tag that narrows to `ja`, gives the maker's
+  Japanese name for the gear entries whose registry `names` carry one, and the
+  `label` for the rest. `GEAR_LABELS` has a block for each language the
+  registry's `names` carry. It had only `en`.
+
 ## [1.4.0] — 2026-12-04
 
 ### Added

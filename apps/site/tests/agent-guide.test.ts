@@ -136,3 +136,10 @@ describe("/agents.md is this site, described for an agent", () => {
     expect(agentsMd.endsWith("\n\n")).toBe(false);
   });
 });
+
+describe("agents.md and the registries", () => {
+  it("names the registries page and the gear registry's list of changes", () => {
+    expect(agentsMd).toContain(`\`GET ${SITE_URL}/registries/\``);
+    expect(agentsMd).toContain(`\`GET ${SITE_URL}/registries/CHANGELOG.md\``);
+  });
+});

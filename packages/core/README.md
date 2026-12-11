@@ -308,3 +308,11 @@ fabricated for the sake of search features.
 The exporter renders only ingredient strings and derived step labels, in
 English. Everything else passes through verbatim, so a document's own language
 (titles, instructions, `description`) is kept and declared via `inLanguage`.
+
+## License
+
+The code in `dist/` is Apache-2.0 ([`LICENSE`](LICENSE)). The data the package
+ships is CC0-1.0 ([`LICENSE-CC0`](LICENSE-CC0)): the gear registry
+in `registries/gear.json` and the two JSON Schemas in `schema/`. Copy, change
+and ship them with no attribution. The gear registry names products by their
+makers' brand and model names; CC0 covers the data, not those marks.

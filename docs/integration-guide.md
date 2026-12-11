@@ -168,6 +168,9 @@ gear list. Its `version` is the date of its last change.
 - **Update by replacing the file.** Fetch the served copy and replace yours.
   The format version, the schemas and your code stay as they are, and every
   `id` you stored still resolves, because an `id` never changes.
+- **Read what changed.** What each version added, and each id renamed with
+  its old id kept as an alias, is in the
+  [list of gear registry changes](../registries/CHANGELOG.md).
 - **Build a closed list from the file** where a use needs one, such as
   constraining a model's output or filling a picker. Generate it when you
   build, never by hand, and list `custom` beside the canonical ids:

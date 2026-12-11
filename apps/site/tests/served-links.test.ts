@@ -102,3 +102,13 @@ describe("served docs carry no relative links", () => {
     expect(all.includes(GITHUB_BLOB)).toBe(true);
   });
 });
+
+describe("the registry files the site serves", () => {
+  it("serves the gear changelog beside the registry JSON, byte for byte", () => {
+    const source = readFileSync(
+      join(site, "..", "..", "registries", "CHANGELOG.md"),
+      "utf8",
+    );
+    expect(readFileSync(pub("registries/CHANGELOG.md"), "utf8")).toBe(source);
+  });
+});
