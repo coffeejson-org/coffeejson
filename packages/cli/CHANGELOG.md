@@ -3,7 +3,7 @@
 Changes to `@coffeejson/cli`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
-## [Unreleased]
+## [0.3.0] — 2026-12-12
 
 ### Added
 
@@ -14,6 +14,7 @@ Changes to `@coffeejson/cli`. Changes to the format itself are in the
 
 ### Changed
 
+- Requires `@coffeejson/core` `^1.5.0`.
 - `validate` names the unknown keys at the end of an `additionalProperties`
   line, all of one object's on its one line, and lists a closed set's allowed
   values at the end of an `enum` line when there are twelve or fewer. The lines

@@ -1,6 +1,6 @@
 {
   "name": "@coffeejson/cli",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "Apache-2.0",
   "description": "Command-line CoffeeJSON: validate a document, decode a share link, encode a document as a payload or link.",
   "type": "module",
