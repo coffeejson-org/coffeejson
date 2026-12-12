@@ -1,4 +1,4 @@
-import { associatedMember, associatedMembers } from "./association.js";
+import { associate } from "./association.js";
 import type { DecodedDocument } from "./codec.js";
 import { arr, isObj, str } from "./json.js";
 
@@ -41,15 +41,10 @@ function beansFor(
   tastings: readonly unknown[],
 ): unknown[] {
   const beans = arr(doc["beans"]);
-  const wanted = new Set<unknown>(
-    associatedMembers(beans, str(recipe["bean_ref"]), idOf),
-  );
+  const beanOf = associate(beans, idOf);
+  const wanted = new Set<unknown>(beanOf.all(str(recipe["bean_ref"])));
   for (const tasting of tastings) {
-    const named = associatedMember(
-      beans,
-      isObj(tasting) ? str(tasting["bean_ref"]) : null,
-      idOf,
-    );
+    const named = beanOf.one(isObj(tasting) ? str(tasting["bean_ref"]) : null);
     if (named !== null) wanted.add(named);
   }
   return beans.filter((b) => wanted.has(b));
@@ -63,10 +58,10 @@ function tastingsFor(
   members: unknown[],
   target: unknown,
 ): unknown[] {
-  return arr(doc["tastings"]).filter((t) => {
-    const ref = isObj(t) ? str(t[refKey]) : null;
-    return associatedMember(members, ref, idOf) === target;
-  });
+  const memberOf = associate(members, idOf);
+  return arr(doc["tastings"]).filter(
+    (t) => memberOf.one(isObj(t) ? str(t[refKey]) : null) === target,
+  );
 }
 
 /**

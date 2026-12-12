@@ -65,6 +65,18 @@ describe("encode/decode round-trip", () => {
       }
     }
   });
+  test("a value that is not a document is refused, not turned into a dead link", () => {
+    for (const value of [
+      normalize(minimal),
+      {},
+      { coffeejson: 1.3, recipes: [] },
+      [],
+      "{}",
+      null,
+      undefined,
+    ])
+      expect(() => encodePayload(value)).toThrow(TypeError);
+  });
   test("a stray non-whitespace character is malformed", () => {
     const enc = encodePayload(minimal);
     const r = decodePayload(`${enc.slice(0, 8)}.${enc.slice(8)}`);

@@ -33,7 +33,8 @@ corpus has to leave `pnpm test` green.
 
 Without a checkout, run the command line through `npx`. It checks the
 authoring schema, reports a `brand` or `model` beside a registered gear id
-(an id the registry lacks is not reported), and prints one line per issue.
+(an id the registry lacks is not reported), and prints one line per issue. It
+takes several files in one run and exits non-zero when any fails.
 
 ```
 npx @coffeejson/cli validate --strict path/to/document.json

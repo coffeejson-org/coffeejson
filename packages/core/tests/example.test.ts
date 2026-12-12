@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  type CoffeeJSONDocument,
   decodeScanned,
   encodePayload,
   fmtClock,
@@ -63,3 +64,37 @@ test("decode a share link and read a recipe", () => {
     "1:30 Final pour → 250 g",
   ]);
 });
+
+// The README's second example, over the three ways a recipe states its water.
+// A recipe that states only a ratio must keep it, or the result has neither.
+test.each([
+  ["water", { water: { value: 300, unit: "gram" } }, undefined],
+  ["ratio", { ratio: 15 }, 15],
+  ["both", { water: { value: 300, unit: "gram" }, ratio: 15 }, undefined],
+])(
+  "change the dose of a recipe that states %s, and share it",
+  (_, stated, ratio) => {
+    const scannedText = `https://coffeejson.org/r?d=${encodePayload({
+      coffeejson: "1.0",
+      beans: [{ name: "Nano Challa", from_a_later_minor: 1 }],
+      recipes: [{ title: "T", coffee: { value: 20, unit: "gram" }, ...stated }],
+    })}`;
+
+    const result = decodeScanned(scannedText);
+    if (!result.ok) throw new Error(result.error.kind);
+
+    const doc = structuredClone(result.document) as CoffeeJSONDocument;
+    const recipe = doc.recipes![0]!;
+    recipe.coffee = { value: 18, unit: "gram" };
+    if (recipe.water) delete recipe.ratio;
+
+    const link = `https://yourapp.example/r?d=${encodePayload(doc)}`;
+
+    const shared = decodeScanned(link);
+    if (!shared.ok) throw new Error(shared.error.kind);
+    expect(shared.document.beans).toEqual(result.document.beans);
+    const changed = shared.document.recipes![0] as Record<string, unknown>;
+    expect(changed["coffee"]).toEqual({ value: 18, unit: "gram" });
+    expect(changed["ratio"]).toBe(ratio);
+  },
+);

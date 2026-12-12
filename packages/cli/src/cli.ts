@@ -30,7 +30,8 @@ const USAGE = `usage: coffeejson <command> [options]
 Validate, decode and encode CoffeeJSON documents.
 
 commands:
-  validate <file> [--strict]   validate a document file against the schema
+  validate <file>... [--strict]
+                               validate document files against the schema
                                (--strict: the authoring schema, and no
                                brand or model beside a registered gear id)
   decode <url-or-payload>      print the document a share URL or a bare
@@ -98,9 +99,15 @@ function readDocument(io: Io, path: string): DecodeResult {
   return decodeDocumentText(text);
 }
 
-function reportDecodeError(io: Io, result: DecodeResult & { ok: false }) {
+function reportDecodeError(
+  io: Io,
+  result: DecodeResult & { ok: false },
+  prefix = "",
+) {
   const { kind, detail } = result.error;
-  io.err(`error: ${kind}${detail === undefined ? "" : ` (${detail})`}`);
+  io.err(
+    `${prefix}error: ${kind}${detail === undefined ? "" : ` (${detail})`}`,
+  );
   return 1;
 }
 
@@ -119,9 +126,29 @@ function pointerPath(instancePath: string): string {
   return `/${segments.join("/")}`;
 }
 
-function validate(io: Io, file: string, strict: boolean): number {
+function validateAll(io: Io, files: string[], strict: boolean): number {
+  let status = 0;
+  for (const file of files) {
+    // One file's error line names no file, as the Python CLI prints it.
+    const prefix = files.length > 1 ? `${file}: ` : "";
+    try {
+      if (validate(io, file, strict, prefix) !== 0) status = 1;
+    } catch (e) {
+      io.err(`${prefix}error: ${(e as Error).message}`);
+      status = 1;
+    }
+  }
+  return status;
+}
+
+function validate(
+  io: Io,
+  file: string,
+  strict: boolean,
+  prefix: string,
+): number {
   const read = readDocument(io, file);
-  if (!read.ok) return reportDecodeError(io, read);
+  if (!read.ok) return reportDecodeError(io, read, prefix);
   const check = validatorFor(strict);
   // Not every ajv issue as ajv lists it: `if` and `propertyNames` only wrap an
   // inner issue that is already listed, and ajv reports each extra member of
@@ -210,7 +237,7 @@ function encode(
   return 0;
 }
 
-function parse(args: string[], booleans: string[], strings: string[] = []) {
+function parseMany(args: string[], booleans: string[], strings: string[] = []) {
   const options: Record<string, { type: "boolean" | "string" }> = {};
   for (const name of booleans) options[name] = { type: "boolean" };
   for (const name of strings) options[name] = { type: "string" };
@@ -220,12 +247,17 @@ function parse(args: string[], booleans: string[], strings: string[] = []) {
       options,
       allowPositionals: true,
     });
-    if (positionals.length !== 1)
-      throw new UsageError("expected exactly one argument");
-    return { values, arg: positionals[0] as string };
+    return { values, positionals };
   } catch (e) {
-    throw e instanceof UsageError ? e : new UsageError((e as Error).message);
+    throw new UsageError((e as Error).message);
   }
+}
+
+function parse(args: string[], booleans: string[], strings: string[] = []) {
+  const { values, positionals } = parseMany(args, booleans, strings);
+  if (positionals.length !== 1)
+    throw new UsageError("expected exactly one argument");
+  return { values, arg: positionals[0] as string };
 }
 
 export function run(argv: string[], io: Io = defaultIo): number {
@@ -233,8 +265,10 @@ export function run(argv: string[], io: Io = defaultIo): number {
   try {
     switch (command) {
       case "validate": {
-        const { values, arg } = parse(rest, ["strict"]);
-        return validate(io, arg, values.strict === true);
+        const { values, positionals } = parseMany(rest, ["strict"]);
+        if (positionals.length === 0)
+          throw new UsageError("expected at least one file");
+        return validateAll(io, positionals, values.strict === true);
       }
       case "decode":
         return decode(io, parse(rest, []).arg);

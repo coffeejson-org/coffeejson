@@ -1,4 +1,4 @@
-import { associatedMember } from "./association.js";
+import { type Association, associate } from "./association.js";
 import { gearLabel, magnitude } from "./format.js";
 import {
   calendarDay,
@@ -292,7 +292,7 @@ function normalizeBean(v: Record<string, unknown>): NormalizedBean {
 
 function normalizeRecipe(
   v: Record<string, unknown>,
-  beans: NormalizedBean[],
+  beans: Association<NormalizedBean>,
 ): NormalizedRecipe {
   const method = str(v["method"]);
   const basis = str(v["basis"]);
@@ -340,7 +340,7 @@ function normalizeRecipe(
       ? scaleMagnitudes(coffee, ratio)
       : null;
   const grind = isObj(v["grind"]) ? v["grind"] : null;
-  const bean = associatedMember(beans, str(v["bean_ref"]), (b) => b.id);
+  const bean = beans.one(str(v["bean_ref"]));
   return {
     id: str(v["id"]),
     title: str(v["title"]),
@@ -426,8 +426,8 @@ function extractionYieldOf(
 
 function normalizeTasting(
   v: Record<string, unknown>,
-  recipes: NormalizedRecipe[],
-  beans: NormalizedBean[],
+  recipes: Association<NormalizedRecipe>,
+  beans: Association<NormalizedBean>,
 ): NormalizedTasting {
   // The two references resolve independently, and the tasting's own `bean_ref`
   // wins over the referenced recipe's, because brewing someone else's recipe with
@@ -435,10 +435,7 @@ function normalizeTasting(
   // no co-location fall-back — that rule triggers on a single BEAN and links a
   // coffee.
   const recipeRef = str(v["recipe_ref"]);
-  const recipe =
-    recipeRef === null
-      ? null
-      : associatedMember(recipes, recipeRef, (r) => r.id);
+  const recipe = recipeRef === null ? null : recipes.one(recipeRef);
   const measured = measuredOf(v["measured"]);
   return {
     id: str(v["id"]),
@@ -450,7 +447,7 @@ function normalizeTasting(
     measured,
     extractionYield: extractionYieldOf(measured, recipe),
     recipe,
-    bean: associatedMember(beans, str(v["bean_ref"]), (b) => b.id),
+    bean: beans.one(str(v["bean_ref"])),
   };
 }
 
@@ -462,11 +459,13 @@ export function normalize(input: unknown): NormalizedDoc {
   if (!isObj(input))
     return { beans: [], recipes: [], tastings: [], generator: null };
   const beans = objItems(input["beans"]).map(normalizeBean);
+  const beanOf = associate(beans, (b) => b.id);
   const recipes = objItems(input["recipes"]).map((r) =>
-    normalizeRecipe(r, beans),
+    normalizeRecipe(r, beanOf),
   );
+  const recipeOf = associate(recipes, (r) => r.id);
   const tastings = objItems(input["tastings"]).map((t) =>
-    normalizeTasting(t, recipes, beans),
+    normalizeTasting(t, recipeOf, beanOf),
   );
   return {
     beans,

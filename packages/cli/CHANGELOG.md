@@ -5,6 +5,13 @@ Changes to `@coffeejson/cli`. Changes to the format itself are in the
 
 ## [Unreleased]
 
+### Added
+
+- `validate` takes several files, as in `coffeejson validate recipes/*.json`.
+  It checks every one, prints a line that names each file and its result, and
+  exits 1 when any fails. A file it cannot read is `<file>: error: <kind>`, and
+  the rest are still checked. One file prints what it did before.
+
 ### Changed
 
 - `validate` names the unknown keys at the end of an `additionalProperties`

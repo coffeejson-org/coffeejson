@@ -228,7 +228,7 @@ const doc = (
   recipesArr: unknown[] = [],
 ) => ({
   entry: { slug, attribution: { source_label: slug, transcribed } },
-  doc: { beans: beansArr, recipes: recipesArr },
+  doc: { coffeejson: "1.0", beans: beansArr, recipes: recipesArr },
 });
 
 test("equal richness breaks to the newer transcription, then to catalog order", () => {

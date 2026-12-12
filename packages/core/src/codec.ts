@@ -118,7 +118,10 @@ export function decodePayload(raw: string): DecodeResult {
   let bytes: Uint8Array;
   try {
     const bin = atob(padded);
-    bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    // Not `Uint8Array.from`, which walks the string's iterator and costs more
+    // than the rest of the decode together.
+    bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   } catch {
     return err("malformed_base64");
   }
@@ -215,7 +218,16 @@ function withNormalizedIds(doc: unknown): unknown {
   return out;
 }
 
+/**
+ * The `d` value of a share link, as plain base64url. Throws a `TypeError` for a
+ * value with no `coffeejson` version, such as what `normalize` returns, because
+ * every reader refuses that link. Checks nothing else about the document.
+ */
 export function encodePayload(doc: unknown): string {
+  if (!isObj(doc) || typeof doc["coffeejson"] !== "string")
+    throw new TypeError(
+      "encodePayload takes a CoffeeJSON document, and this value has no `coffeejson` version",
+    );
   const bytes = new TextEncoder().encode(
     JSON.stringify(withNormalizedIds(doc)),
   );

@@ -117,3 +117,28 @@ test("every corpus recipe's summary qualifies each magnitude with a unit", () =>
       }
     }
 });
+
+// A ratio and not a time, so the machine's load cancels out. It is about 2, and
+// was 12 to 18 when the Base64 text became bytes one mapped character at a time.
+test("decoding the corpus costs about what the platform's own steps cost", () => {
+  const payloads = corpus.map(([, doc]) => encodePayload(doc));
+  const fastest = (work: (payload: string) => unknown) =>
+    Math.min(
+      ...Array.from({ length: 20 }, () => {
+        const start = performance.now();
+        for (const payload of payloads) work(payload);
+        return performance.now() - start;
+      }),
+    );
+  const platform = fastest((payload) =>
+    JSON.parse(
+      new TextDecoder("utf-8", { fatal: true }).decode(
+        Buffer.from(
+          atob(payload.replace(/-/g, "+").replace(/_/g, "/")),
+          "latin1",
+        ),
+      ),
+    ),
+  );
+  expect(fastest(decodePayload) / platform).toBeLessThan(6);
+});

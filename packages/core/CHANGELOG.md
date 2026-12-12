@@ -10,6 +10,13 @@ Changes to `@coffeejson/core`. Changes to the format itself are in the
 - The README states the license of the data the package ships: the gear
   registry and the JSON Schemas are CC0-1.0, and the code is Apache-2.0. The
   package carries the CC0 text as `LICENSE-CC0`.
+- The README shows how to change a recipe and share it.
+
+### Changed
+
+- `encodePayload` throws a `TypeError` for a value with no `coffeejson`
+  version, such as what `normalize` returns. It gave a payload that every
+  reader refuses.
 
 ### Fixed
 
@@ -17,6 +24,13 @@ Changes to `@coffeejson/core`. Changes to the format itself are in the
   Japanese name for the gear entries whose registry `names` carry one, and the
   `label` for the rest. `GEAR_LABELS` has a block for each language the
   registry's `names` carry. It had only `en`.
+- `normalize`, `scopeToRecipe`, `scopeToBean` and `documentJsonLd` take time in
+  proportion to the document's size. Each reference searched the whole
+  collection, so `normalize` took 5 seconds on 1,000 beans, 5,000 recipes and
+  10,000 tastings, and now takes 5 milliseconds. What a reference resolves to is
+  unchanged.
+- `decodePayload` and `decodeScanned` turn a payload's Base64 into bytes about
+  ten times faster.
 
 ## [1.4.0] — 2026-12-04
 

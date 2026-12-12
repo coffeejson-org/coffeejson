@@ -24,6 +24,25 @@ for (const s of recipe.steps)
                                               // 0:00 Bloom → 50 g …
 ```
 
+## Change a recipe and share it
+
+```ts
+import { decodeScanned, encodePayload, type CoffeeJSONDocument } from "@coffeejson/core";
+
+const result = decodeScanned(scannedText);
+if (!result.ok) throw new Error(result.error.kind);
+
+const doc = structuredClone(result.document) as CoffeeJSONDocument;
+const recipe = doc.recipes![0]!;
+recipe.coffee = { value: 18, unit: "gram" };
+if (recipe.water) delete recipe.ratio; // it described the old dose
+
+const link = `https://yourapp.example/r?d=${encodePayload(doc)}`;
+```
+
+Edit the decoded document, not the result of `normalize`. That is a view for
+drawing, and `encodePayload` refuses it.
+
 ## Install
 
 ```sh

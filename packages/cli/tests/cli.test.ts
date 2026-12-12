@@ -226,6 +226,57 @@ describe("validate", () => {
     expect(r.status).toBe(1);
     expect(r.err).toMatch(/^error: ENOENT/);
   });
+
+  describe("several files in one run", () => {
+    const files = {
+      "a.json": recipeDoc({}),
+      "b.json": recipeDoc({ coffee: { value: 15, unit: "milliliter" } }),
+      "c.json": Uint8Array.from([0x7b, 0xff, 0x7d]),
+      "d.json": '{"title":"V60"}',
+      "e.json": recipeDoc({}),
+    };
+
+    it("exits 0 and prints a line for each file when all are valid", () => {
+      expect(cli(["validate", "a.json", "e.json"], files)).toEqual({
+        status: 0,
+        out: "a.json: valid\ne.json: valid",
+        err: "",
+      });
+    });
+
+    it("checks every file and exits 1 when one fails, wherever it is", () => {
+      for (const order of [
+        ["b.json", "a.json", "e.json"],
+        ["a.json", "e.json", "b.json"],
+      ]) {
+        const r = cli(["validate", ...order], files);
+        expect(r.status).toBe(1);
+        expect(r.out).toContain("a.json: valid");
+        expect(r.out).toContain("e.json: valid");
+        expect(r.err).toBe("b.json: 1 issue(s)");
+      }
+    });
+
+    it("names the file it cannot read and goes on to the next", () => {
+      const missing = join(repo, "no-such-file.json");
+      const r = cli(["validate", "c.json", missing, "d.json", "e.json"], files);
+      expect(r.status).toBe(1);
+      expect(r.out).toBe("e.json: valid");
+      const [c, gone, d] = r.err.split("\n");
+      expect(c).toBe("c.json: error: not_utf8");
+      expect(gone).toContain(`${missing}: error: ENOENT`);
+      expect(d).toBe("d.json: error: not_a_document");
+    });
+
+    it("applies --strict to every file", () => {
+      const strictOnly = { "x.json": recipeDoc({ watr: 1 }), ...files };
+      const argv = ["x.json", "a.json", "x.json"];
+      expect(cli(["validate", ...argv], strictOnly).status).toBe(0);
+      const r = cli(["validate", "--strict", ...argv], strictOnly);
+      expect(r.status).toBe(1);
+      expect(r.err).toBe("x.json: 1 issue(s)\nx.json: 1 issue(s)");
+    });
+  });
 });
 
 const vectors: {
@@ -319,7 +370,8 @@ describe("usage", () => {
     [[]],
     [["brew"]],
     [["validate"]],
-    [["validate", "a.json", "b.json"]],
+    [["decode", "a", "b"]],
+    [["encode", "a.json", "b.json"]],
     [["encode", "a.json", "--zip"]],
   ])("exits 2 on %j", (argv) => {
     const r = cli(argv);

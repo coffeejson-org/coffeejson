@@ -1,4 +1,4 @@
-import { associatedMember } from "./association.js";
+import { type Association, associate } from "./association.js";
 import { fmtMeasurement, gearLabel } from "./format.js";
 import {
   arr,
@@ -11,6 +11,9 @@ import {
   str,
   strArr,
 } from "./json.js";
+
+const beansOf = (doc: unknown): Association<Record<string, unknown>> =>
+  associate(isObj(doc) ? objItems(doc["beans"]) : [], (b) => str(b["id"]));
 
 /**
  * CoffeeJSON → schema.org `Recipe` JSON-LD, for `<script type="application/ld+json">`.
@@ -25,6 +28,15 @@ export function recipeJsonLd(
     /** The page's canonical URL — page knowledge, not document data. */
     url?: string;
   },
+): Record<string, unknown> | null {
+  return recipeNode(doc, recipeIndex, beansOf(doc), options);
+}
+
+function recipeNode(
+  doc: unknown,
+  recipeIndex: number,
+  beans: Association<Record<string, unknown>>,
+  options?: { url?: string },
 ): Record<string, unknown> | null {
   if (!isObj(doc)) return null;
   // Indexed against the RAW array, because `recipeIndex` is a position in the
@@ -57,7 +69,7 @@ export function recipeJsonLd(
   const recipeYield = fmtMeasurement(measurement(r["yield"]));
   if (recipeYield) ld["recipeYield"] = recipeYield;
 
-  const ingredients = ingredientStrings(doc, r);
+  const ingredients = ingredientStrings(beans, r);
   if (ingredients.length) ld["recipeIngredient"] = ingredients;
 
   const instructions = objItems(r["steps"])
@@ -94,17 +106,13 @@ function partyNode(v: unknown): Record<string, unknown> | undefined {
 // `recipeIngredient` strings — e.g. `"15 g coffee — Nano Challa (Example
 // Roastery)"`, `"250 g water"`, `"100 g milk (oat)"`.
 function ingredientStrings(
-  doc: Record<string, unknown>,
+  beans: Association<Record<string, unknown>>,
   r: Record<string, unknown>,
 ): string[] {
   const out: string[] = [];
   const coffee = fmtMeasurement(measurement(r["coffee"]));
   if (coffee) {
-    const bean = associatedMember(
-      objItems(doc["beans"]),
-      str(r["bean_ref"]),
-      (b) => str(b["id"]),
-    );
+    const bean = beans.one(str(r["bean_ref"]));
     const beanName = bean === null ? null : str(bean["name"])?.trim();
     const roaster = bean === null ? null : partyName(bean["roaster"]);
     out.push(
@@ -344,8 +352,12 @@ export function documentJsonLd(
   // The test is presence, not exportability. An untitled recipe is still what
   // the page is about, and a Product node beside it would describe the wrong
   // subject.
-  if (recipes.length)
-    return recipes.map((_, i) => recipeJsonLd(doc, i, options)).filter(keep);
+  if (recipes.length) {
+    const beanOf = beansOf(doc);
+    return recipes
+      .map((_, i) => recipeNode(doc, i, beanOf, options))
+      .filter(keep);
+  }
   const beanOptions = beans.length === 1 ? options : undefined;
   return beans.map((_, i) => beanJsonLd(doc, i, beanOptions)).filter(keep);
 }
