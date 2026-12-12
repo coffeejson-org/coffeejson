@@ -9,6 +9,11 @@
 
 **Coffee recipes as data, not screenshots.**
 
+[![npm version](https://img.shields.io/npm/v/@coffeejson/core?label=npm)](https://www.npmjs.com/package/@coffeejson/core)
+[![PyPI version](https://img.shields.io/pypi/v/coffeejson?label=pypi)](https://pypi.org/project/coffeejson/)
+[![Swift version](https://img.shields.io/github/v/tag/coffeejson-org/coffeejson-swift?label=swift)](https://github.com/coffeejson-org/coffeejson-swift)
+[![CI status](https://github.com/coffeejson-org/coffeejson/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/coffeejson-org/coffeejson/actions/workflows/validate.yml)
+
 CoffeeJSON is an open JSON format for coffee recipes, beans, and tastings.
 Write a recipe in one app and open it in another, as a file, a share link, or a
 QR code, and it arrives intact: dose, water, temperature, grind, and pour
