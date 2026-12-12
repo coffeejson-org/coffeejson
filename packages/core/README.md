@@ -47,7 +47,11 @@ From a checkout of this repository, `pnpm install && pnpm -r build` produces
 
   `decodePayload` / `encodePayload` are the layer beneath (base64url ⇄ UTF-8
   JSON, size cap, version gate), and `payloadFromLocation(search)` reads the
-  `?d=` query.
+  `?d=` query. A document decoded and shared again keeps every member and
+  value, and not the author's bytes: `encodePayload` writes a number as the
+  shortest decimal that reads back to the same value, so `93.2` stays `93.2`,
+  and `93.20` becomes `93.2`. An integer past 2^53 is rounded, as `JSON.parse`
+  rounds it.
   For a document with no transport, such as a POST body or a paste,
   `checkEnvelope(value)` applies the same envelope rules to the parsed JSON and
   returns the same result and `DecodeError` reasons as a link.

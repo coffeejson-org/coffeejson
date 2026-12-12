@@ -251,6 +251,21 @@ That cup followed the Nano Challa recipe but was brewed with Las Brisas.
 A duplicate `id` in any collection follows the rule in
 [Association (explicit reference)](#association-explicit-reference).
 
+## JSON text
+
+A document is a single JSON text ([RFC
+8259](https://www.rfc-editor.org/rfc/rfc8259)) encoded as UTF-8.
+
+A producer **MUST NOT** write the same key twice in one object. What a
+consumer reads from such a document is undefined: readers built on different
+JSON parsers keep the first value or the last.
+
+> **Known reader differences (informative).** Three inputs that RFC 8259
+> leaves to the parser divide readers. A number too large to represent, such
+> as `1e999`, a lone surrogate in a string, such as `"\ud800"`, and very deep
+> nesting are refused by some readers and read with a changed or missing value
+> by others. A producer **SHOULD NOT** write them.
+
 ## Minimal valid document
 
 The smallest conformant document carries one bean, because every Bean field is

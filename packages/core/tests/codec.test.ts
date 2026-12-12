@@ -262,6 +262,11 @@ describe("the shared scan-vector corpus", () => {
     ).toBe(true);
   });
 
+  test("pins a bare + in the query as the space form decoding reads it as", () => {
+    const bare = vectors.filter((v) => /[?&]d=[^&#]*\+/.test(v.input));
+    expect(bare.map((v) => v.expect)).toEqual(["reject"]);
+  });
+
   for (const v of payloadLevel) {
     // URL-level vectors are `decodeScanned`'s. Some are not URLs at all, so the
     // skip has to survive the parse rather than follow it.

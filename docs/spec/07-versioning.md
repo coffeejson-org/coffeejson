@@ -225,14 +225,16 @@ The smallest conformant document is the
 ### Conformant producer
 
 A producer is conformant if every document it emits is conformant and it
-obeys five rules. It emits required fields. It emits URL-valued fields in
+obeys six rules. It emits required fields. It emits URL-valued fields in
 **URI form** (punycode hostname, percent-encoded path, the form a browser's
 address bar copies out). It emits the linking members — `id`, `bean_ref`,
 `recipe_ref` — in Unicode **NFC** normalization, and SHOULD emit human-text
 strings in NFC too ([Envelope §
 Association](02-envelope.md#association-explicit-reference)). It serializes
 [derived step labels as absent](03-recipe.md). It does not emit reserved
-fields ([Reserved extensions](#reserved-extensions)) as if they were defined.
+fields ([Reserved extensions](#reserved-extensions)) as if they were defined. It
+writes no key twice in one object ([Envelope § JSON
+text](02-envelope.md#json-text)).
 
 ### Conformant consumer
 

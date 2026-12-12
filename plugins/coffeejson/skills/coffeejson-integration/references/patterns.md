@@ -95,7 +95,7 @@ regenerate. It never substitutes for carrying the raw.
 The model declares which wire keys it is authoritative for.
 
 **An owned key is authoritative from the typed value. Present wins, absent
-strips. Every other key in the raw passes through verbatim, and an unowned
+strips. Every other key in the raw keeps its value, and an unowned
 typed value never overwrites the raw.**
 
 The two obvious alternatives are both wrong. Merging by "whatever is non-empty"

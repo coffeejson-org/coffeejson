@@ -30,6 +30,40 @@ test("every corpus document round-trips encode→decode byte-identically", () =>
   }
 });
 
+// Compared as text: 93.200000000000003 and 93.2 parse to one number, so a
+// comparison of values cannot see the long form.
+test("a payload writes every corpus number as the shortest decimal with its value", () => {
+  const numbersIn = (json: string) =>
+    json
+      .replace(/"(?:\\.|[^"\\])*"/g, '""')
+      .match(/-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?/g) ?? [];
+  let seen = 0;
+  for (const [name, doc] of corpus) {
+    const source = numbersIn(readFileSync(join(root, name), "utf8"));
+    const payload = Buffer.from(encodePayload(doc), "base64url").toString();
+    expect(numbersIn(payload), name).toEqual(
+      source.map((n) => String(Number(n))),
+    );
+    seen += source.length;
+  }
+  expect(seen).toBeGreaterThan(500);
+});
+
+test.each([
+  ["93.2", "93.2"],
+  ["93.20", "93.2"],
+  ["93.200000000000003", "93.2"],
+  ["18.0", "18"],
+  ["0.30000000000000004", "0.30000000000000004"],
+])("a document's %s is shared as %s", (written, shared) => {
+  const doc = JSON.parse(
+    `{"coffeejson":"1.3","recipes":[{"title":"T","ext":{"n":${written}}}]}`,
+  );
+  expect(Buffer.from(encodePayload(doc), "base64url").toString()).toContain(
+    `"n":${shared}}`,
+  );
+});
+
 test("every corpus document normalizes to renderable content", () => {
   for (const [name, doc] of corpus) {
     const n = normalize(doc);

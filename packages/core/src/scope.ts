@@ -3,7 +3,7 @@ import type { DecodedDocument } from "./codec.js";
 import { arr, isObj, str } from "./json.js";
 
 // Projections, each a part of a document as a document of its own. Nothing is
-// invented or rewritten, and every member is copied byte-verbatim. The input is
+// invented or rewritten, and every member keeps its value. The input is
 // unchecked past the envelope, so every read goes through a tolerant reader.
 const isDocument = (v: unknown): v is Record<string, unknown> =>
   isObj(v) && typeof v["coffeejson"] === "string";

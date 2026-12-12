@@ -128,9 +128,10 @@ vocabulary](integration-guide.md).
   So a consumer removes every ASCII whitespace character (space, tab, line
   feed, form feed, carriage return) from the payload, reads `+` and `/` as `-`
   and `_`, and ignores trailing `=` padding. Any other character makes the
-  payload malformed. A producer still emits base64url without padding: form
-  decoding of a query string reads a bare `+` as a space, so the standard
-  alphabet survives in a link only percent-encoded.
+  payload malformed.
+- **A consumer MUST form-decode the query before it reads the payload.** So a
+  bare `+` is a space, and the standard alphabet survives in a link only
+  percent-encoded. A producer still emits base64url without padding.
 - **Decoding MUST be UTF-8-aware.** In JavaScript, remove ASCII whitespace,
   translate `-_` → `+/`, and re-pad to a multiple of four. Base64-decode to *bytes*. Decompress if
   the first byte says so. Then decode the resulting bytes with

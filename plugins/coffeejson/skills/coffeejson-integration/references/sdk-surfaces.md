@@ -94,8 +94,9 @@ vocabulary, and which is `nil` for a validation fault.
 takes a `Document` and is the typed projection alone, with no raw.
 
 **The projections.** `ImportedDocument`, `ImportedRecipe`, `ImportedBean` and
-`ImportedTasting` are the read layer. A recipe's and a coffee's verbatim bytes
-ride `ImportedRecipe.rawJSON` and `ImportedBean.rawJSON`.
+`ImportedTasting` are the read layer. A recipe's and a coffee's whole wire
+object rides `ImportedRecipe.rawJSON` and `ImportedBean.rawJSON`: every member
+and value, and not the bytes as sent.
 
 - **A dated field is a day, not an instant.** `roast_date` and `date_published`
   project as `CalendarDay`. The consumer converts to a `Date` with its own

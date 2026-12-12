@@ -10,6 +10,24 @@ A correction is listed under **Corrected**, and a breaking change waits for a
 major ([How the format changes](docs/spec/07-versioning.md#how-the-format-changes)).
 The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- A scan vector pins a bare `+` in a share link's query: form decoding reads it
+  as a space, which a reader removes as whitespace, so the payload shifts and
+  is refused. The standard alphabet survives in a link only percent-encoded
+  ([Transport § Encoding](docs/transport.md#encoding)).
+
+### Corrected
+
+- A producer MUST NOT write the same key twice in one object. An old document
+  that does is nonconformant, and what a consumer reads from it is undefined
+  ([Envelope § JSON text](docs/spec/02-envelope.md#json-text)).
+- A consumer MUST form-decode a share link's query before it reads the payload,
+  so a bare `+` is a space. An old link with a bare `+` is refused
+  ([Transport § Encoding](docs/transport.md#encoding)).
+
 ## [1.3] — 2026-12-04
 
 ### Added
