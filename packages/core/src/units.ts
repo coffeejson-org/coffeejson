@@ -3,6 +3,7 @@ import type {
   AltitudeUnit,
   MassUnit,
   TemperatureUnit,
+  WaterUnit,
 } from "./vocabularies.js";
 
 export type UnitSystem = "as-authored" | "metric" | "imperial";
@@ -11,6 +12,7 @@ export type UnitSystem = "as-authored" | "metric" | "imperial";
 // compile error rather than a comparison that quietly stops matching.
 const GRAM = "gram" satisfies MassUnit;
 const OUNCE = "ounce" satisfies MassUnit;
+const MILLILITER = "milliliter" satisfies WaterUnit;
 const CELSIUS = "celsius" satisfies TemperatureUnit;
 const FAHRENHEIT = "fahrenheit" satisfies TemperatureUnit;
 const METER = "meter" satisfies AltitudeUnit;
@@ -31,6 +33,18 @@ export function convertMassValue(
   if (from === GRAM && to === OUNCE) return value / GRAMS_PER_OUNCE;
   if (from === OUNCE && to === GRAM) return value * GRAMS_PER_OUNCE;
   return null;
+}
+
+// Kept apart from convertMassValue, which also reads a dose, a yield and an
+// addition: the format counts 1 mL as 1 g for brew water and for nothing else.
+export function convertWaterValue(
+  value: number,
+  from: string,
+  to: string,
+): number | null {
+  if (from === to) return value;
+  const asMass = (unit: string) => (unit === MILLILITER ? GRAM : unit);
+  return convertMassValue(value, asMass(from), asMass(to));
 }
 
 // A window converts bound by bound, so a 32-34 g yield stays a window in ounces.
@@ -75,8 +89,8 @@ export function convertMeasurement(
       return toMetric ? mapMagnitudes(m, (n) => n * METERS_PER_FOOT, METER) : m;
     case METER:
       return toMetric ? m : mapMagnitudes(m, (n) => n / METERS_PER_FOOT, FOOT);
-    // milliliter has no defined mass conversion, because water's density varies
-    // with temperature, so it passes through in every system, like bar.
+    // milliliter passes through, like bar: turned into ounces it would read as
+    // fluid ounces, and the file keeps the unit its source stated.
     default:
       return m;
   }

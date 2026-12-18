@@ -130,12 +130,16 @@ extraction yield % = (beverage mass × TDS %) ÷ dose
 
 A consumer that computes it takes the beverage mass from **`measured.yield`
 when the tasting carries one, and the recipe's [`yield`](03-recipe.md#fields)
-otherwise**. The dose is the recipe's [`coffee`](03-recipe.md#fields). A
-consumer that lacks any of the three **MUST NOT** guess. Beverage mass and dose
-come to one mass unit — grams — before they divide; an operand stated by
-volume, or in a unit the consumer does not recognize, yields **no** number; and
-a window is reduced only under [Recipe § Stated
-windows](03-recipe.md#stated-windows).
+otherwise**. The recipe's `yield` stands in only when `measured` has no `yield`
+member. One that is there and that the consumer cannot use, such as 0 g or a
+mass in an unknown unit, gives **no** number: the cup was weighed, and the
+target is not what it weighed.
+
+The dose is the recipe's [`coffee`](03-recipe.md#fields). A consumer that lacks
+any of the three **MUST NOT** guess. Beverage mass and dose come to one mass
+unit — grams — before they divide; an operand stated by volume, or in a unit
+the consumer does not recognize, yields **no** number; and a window is reduced
+only under [Recipe § Stated windows](03-recipe.md#stated-windows).
 
 ## Example
 

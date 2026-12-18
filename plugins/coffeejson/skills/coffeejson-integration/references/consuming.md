@@ -74,7 +74,7 @@ Every rejection an intake gives is one of these twelve names.
 | `not_json` | Text, but not JSON |
 | `not_a_document` | JSON, but no usable `coffeejson` member |
 | `unsupported_version` | A major your build does not read |
-| `empty_document` | Neither `beans` nor `recipes` carries anything |
+| `empty_document` | Neither `beans` nor `recipes` holds an object |
 | `not_a_url` | A scan that is not a URL at all. Scanned input only |
 | `not_http` | A URL of another scheme. Scanned input only |
 
@@ -111,8 +111,10 @@ if marker is absent or not a string:              refuse not_a_document
 if marker does not match MAJOR.MINOR:             refuse unsupported_version
 if major(marker) != BUILD_MAJOR:                  refuse unsupported_version
 for each member the build reads:
-    if the member is present: read it
-    else: treat it as not stated
+    if the member is blank text shown to a person:   treat it as not stated
+    else if it is present with its own JSON type:    read it
+    else if the spec's repair table repairs it:      read the repair
+    else:                                            treat it as not stated
 never branch on minor(marker)
 ```
 
@@ -134,14 +136,20 @@ the index table in `docs/spec/06-vocabularies.md` lists every one.
 Never fold an unrecognized token into `other` where the fallback does not say
 so.
 
+A member of the wrong JSON type, or an array element of the wrong type, is
+ignored the same way, and a document is never refused over one.
+`docs/spec/07-versioning.md`, section Repairs, lists the repairs and the only
+reasons to refuse a whole document.
+
 ## 7. Convert units, or treat the measurement as absent
 
 For the units and their conversions, read `docs/spec/06-vocabularies.md`,
 section Units.
 
-Brew water is the one quantity that may be stated by volume, and the format
-defines no mass to volume conversion, so a volume-stated water has no gram value
-and saying otherwise invents a number.
+Brew water is the one quantity that may be stated by volume. Count 1 mL of it
+as 1 g, for a ratio, a scale target or a comparison, and nowhere else. Keep
+`milliliter` when you emit the document again. For what your own density model
+may still show, read `docs/spec/03-recipe.md`, section Water quantity.
 
 When a quantity states a minimum or a maximum instead of a value, read
 `docs/spec/03-recipe.md`, section Stated windows.

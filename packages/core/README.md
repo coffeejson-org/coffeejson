@@ -17,7 +17,7 @@ const recipe = normalize(result.document).recipes[0]!;
 console.log(recipe.title);                                  // Everyday V60
 console.log(
   `${recipe.method} · ${fmtMeasurement(recipe.coffee)} → ` +
-  `${fmtMeasurement(recipe.water)} · ${formatRatio(recipe.ratio)}`,
+  `${fmtMeasurement(recipe.water)} · ${formatRatio(recipe.ratio, recipe.ratioDerived)}`,
 );                                            // pour_over · 15 g → 250 g · 1 : 16.7
 for (const s of recipe.steps)
   console.log(`${fmtClock(s.atS!)} ${s.text} → ${fmtMeasurement(s.toWater)}`);
@@ -80,7 +80,8 @@ From a checkout of this repository, `pnpm install && pnpm -r build` produces
   file, which throws on a mark some editors write.
 
   Success is a `DecodedDocument`: an envelope that passed the version gate and
-  carries a non-empty collection. Nothing inside a collection has been read —
+  holds an object in `beans` or in `recipes`. Nothing inside a collection has
+  been read —
   its elements are `unknown`, and `normalize` is the typed read. `CoffeeJSONDocument` is the
   producer shape, what `encodePayload` takes.
 
@@ -90,19 +91,29 @@ From a checkout of this repository, `pnpm install && pnpm -r build` produces
   `SUPPORTED_MAJOR` the major this build reads, and `MEDIA_TYPE` the type a
   document travels under.
 
-- **`normalize(unknown) → NormalizedDoc`** — a total function: any JSON value in,
-  well-typed view-model out. It drops invalid fragments and resolves
-  associated-bean pairing and ratio derivation, so an untrusted payload cannot
-  crash a renderer built on it. It projects all three collections, including
+- **`normalize(unknown, { locale? }) → NormalizedDoc`** — a total function: any JSON value in,
+  well-typed view-model out. It drops what it cannot read, reads a document
+  that breaks a producer rule as the format's
+  [repairs](https://coffeejson.org/docs/spec/07-versioning.md#repairs) say, and
+  resolves associated-bean pairing and ratio derivation, so an untrusted
+  payload cannot crash a renderer built on it. It projects all three
+  collections, including
   `tastings`. It projects **a chosen subset of each entity**, what a card
   renders. It leaves these on the wire, for a consumer to read from the
-  document itself: a recipe's `images` and `localizations`; a bean's `certifications`, `decaf`,
-  `form`, `images`, `lang`, `localizations`, `preferred_extraction`,
-  `production_roaster` and `rest_days`; an origin's `type`; an addition's
-  `temperature` and `note`; a step's `action_duration_s`. A step's `text` is
-  its `label`, or its `instruction` when the step has no label, so a consumer that
-  needs both reads them off the document.
-- **Formatters** — measurement, m:ss clock, ratio, gear labels, and
+  document itself: a recipe's `images`; a bean's `certifications`, `decaf`,
+  `form`, `images`, `lang`, `preferred_extraction`,
+  `production_roaster` and `rest_days`; an origin's `type`; a step's
+  `action_duration_s`. A `ratio` taken from a window's midpoint sets
+  `ratioDerived`, and `formatRatio(ratio, ratioDerived)` marks it `≈`. A step's `text` is
+  its `label`, or its `instruction` when the step has no label or a blank one, so a consumer that
+  needs both reads them off the document. Pass the reader's languages as `locale`,
+  one BCP-47 tag or a list such as `navigator.languages`, and the human text comes
+  from the `localizations` entry that matches, by BCP-47 lookup, and from the
+  document's own text where none does. `en-US` takes an `en` entry, and a reader
+  who lists the document's own language first keeps the original. The view holds
+  one language, so share the document and never the view.
+- **Formatters** — measurement, m:ss clock, finish time or window, ratio,
+  additions, gear labels, and
   `vocabularyLabel` for any closed set; `summary()`
   one-liners for link previews.
 - **Schema** — the published JSON Schema ships with the package:
@@ -115,6 +126,8 @@ From a checkout of this repository, `pnpm install && pnpm -r build` produces
   up: it reports `brand` or `model` beside a gear `id` the registry carries,
   and leaves an `id` it lacks alone. Pass it a newer copy of the file to check
   against that one.
+- **`documentWarnings(document)`** — what the format has a validator warn of and
+  no schema can state, each with its JSON Pointer.
 - **`safeUrl`** — scheme allowlist (`https:`, `http:`, `mailto:`) for anything
   that becomes an `href`.
 - **Vocabularies** — the format's closed sets, [below](#vocabularies).
@@ -186,7 +199,7 @@ with JavaScript off keeps a working link.
 | `src` | A URL that serves the document. Fetched, then checked like any decoded document. |
 | `d` | A payload, the same string a share link carries after `?d=`. Wins over `src`. Padding is accepted, so a template filter that emits padded URL-safe Base64 produces a valid value. |
 | `units` | `metric`, `imperial` or `as-authored` (the default). |
-| `lang` | A BCP-47 tag for the digits, for example `de` for a decimal comma. |
+| `lang` | A BCP-47 tag. Formats the digits, for example `de` for a decimal comma, and shows the publisher's own translation where the document carries one in that language. Without it the document shows in its own language. |
 | `viewer` | A viewer's URL, absolute or a path on your site, `http` or `https` only. Adds an "Open" link to it with the payload as `?d=`. Without it there is no such link, because the package picks no host for you. |
 | `viewer-label` | The text of that link, in your page's words and language. The default is "Open". The value is shown as text, never as markup. Without `viewer` it does nothing. |
 | `labels` | Captions in your page's words, as JSON: a `PartialLabels` object, merged over the English defaults the way the React cards' `config.labels` is, so you name only what changes. `actions.download` is the Download button. A value that is not a JSON object keeps the defaults; the element still renders and reports nothing, because the document is fine. Every label is shown as text, never as markup. |
@@ -264,8 +277,8 @@ the tag.
 | `author` | `author` | `Person`/`Organization` by the party's `type`; absent `type` reads as `Person` (the author role's default); a party without a usable `name` is omitted |
 | `based_on` | `isBasedOn` | the URL, verbatim |
 | `date_published` | `datePublished` | verbatim (both ISO 8601 calendar dates) |
-| `lang` | `inLanguage` | verbatim (both BCP-47) |
-| `finish_s` | `performTime` | ISO 8601 duration — `150` → `"PT150S"` |
+| `lang` | `inLanguage` | verbatim (both BCP-47), or the tag of the localization `locale` picked |
+| `finish_s` | `performTime` | ISO 8601 duration — `150` → `"PT150S"`. A `finish_window_s` alone exports nothing, because `performTime` holds one duration and a midpoint is not the author's |
 | `yield` | `recipeYield` | the rendered mass, for example `"47 g"` — never a fabricated cup count |
 | `coffee` + the associated bean | `recipeIngredient[0]` | `"15 g coffee — Nano Challa (Example Roastery)"`; the bean resolves by the [association rules](https://coffeejson.org/docs/spec/02-envelope.md#association-explicit-reference); unlinked → `"15 g coffee"` |
 | `water` | `recipeIngredient[]` | `"250 g water"` |
@@ -274,7 +287,8 @@ the tag.
 | `brewer` / `basket` / `grind.grinder` | `tool[]` | `HowToTool`, named by `label`, else brand + model, else the id |
 
 The optional `url` option is the page's canonical URL. It lands on the JSON-LD
-`url` member.
+`url` member. The optional `locale` is the one `normalize` takes: pass the same
+value to both, so the structured data says what the page shows.
 
 ### A bean as `Product`
 
@@ -299,11 +313,11 @@ CoffeeJSON member names, with the wire values verbatim.
 | `roaster` | `brand` | `Organization`/`Person` by the party's `type`; absent `type` reads as `Organization` (the roaster role's default); a party without a usable `name` is omitted |
 | `origin.items[].country` | `countryOfOrigin` | one `Country` node per distinct code, in stated order; a single-country origin exports one node, not an array. The code is exported as `identifier`, never as `name` |
 | `roast_date` | `productionDate` | verbatim (both ISO 8601 calendar dates) |
-| a **single lot**'s `region` · `producers[]` · `altitude` · `harvest_time` | `additionalProperty[]` | one `PropertyValue` each (`producer` per named party; `altitude` as `value` or `minValue`/`maxValue` with UN/CEFACT `unitCode` `MTR`/`FOT`). Exported only when the origin has exactly one item, so a blend exports its countries and nothing finer |
+| a **single lot**'s `region` · `producers[]` · `altitude` · `harvest_time` | `additionalProperty[]` | one `PropertyValue` each (`producer` per named party; `altitude` as `value` or `minValue`/`maxValue` with UN/CEFACT `unitCode` `MTR`/`FOT`). Exported only when the origin has exactly one item and is no stated blend, so a blend exports its countries and nothing finer |
 | `process` · `drying_method` · `varietals` · `roast_level` · `roast_agtron` · `rest_days` · `production_roaster` · `decaf` · `form` · `preferred_extraction` · `certifications` · `roaster_notes` | `additionalProperty[]` | one `PropertyValue` each, `name` = the member name, `value` = the wire value verbatim (arrays stay arrays; `rest_days` as `minValue`/`maxValue` with `unitText: "day"`) |
 | `origin.items[].process` · `origin.items[].varietals` | `additionalProperty[]` | only where the bean states none of its own. **One lot** is the bag, so both fall back to it. **Several lots**: `process` exports the distinct union across them, and `varietals` does not |
 
-Never exported: `id`, `lang`, `localizations`, `origin.type`, each producer's
+Never exported: `id`, `lang`, the `localizations` that `locale` did not pick, `origin.type`, each producer's
 `role`, and the remaining `origin.items[]` members `name` and `percentage`.
 
 ### What is never exported

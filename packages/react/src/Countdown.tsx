@@ -1,5 +1,5 @@
 import type { NormalizedRecipe, TimerState } from "@coffeejson/core";
-import { fmtClock } from "@coffeejson/core";
+import { fmtClock, fmtFinish } from "@coffeejson/core";
 import type { CoffeeJSONConfig } from "./config.js";
 import { cx, pourAmount, resolveConfig } from "./config.js";
 
@@ -32,6 +32,26 @@ export function Countdown({
       : state.nextTimedIndex !== null
         ? recipe.steps[state.nextTimedIndex]!.atS
         : null;
+
+  // A brew printed as a window has no one second that is the author's to count
+  // to, so the window is shown as printed while the clock counts up.
+  if (
+    target === "finish" &&
+    !state.finished &&
+    recipe.finishS === null &&
+    // Not `!== null`: a recipe object built by hand, or by an older reader,
+    // has no such member, and `undefined` is not null.
+    (recipe.finishWindowS ?? null) !== null
+  ) {
+    return (
+      <div className={cx("countdown", rc)}>
+        <span className={cx("countdownLabel", rc)}>
+          {rc.labels.facts.finish}
+        </span>
+        <span className={cx("countdownValue", rc)}>{fmtFinish(recipe)}</span>
+      </div>
+    );
+  }
 
   if (state.finished || targetS === null) {
     return (

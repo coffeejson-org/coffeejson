@@ -3,7 +3,7 @@ import type {
   NormalizedStep,
   TimerState,
 } from "@coffeejson/core";
-import { fmtClock, fmtStepTime } from "@coffeejson/core";
+import { brewEndS, fmtFinish, fmtStepTime } from "@coffeejson/core";
 import type { CSSProperties } from "react";
 import type { CoffeeJSONConfig, ResolvedConfig } from "./config.js";
 import { cx, fmt, pourAmount, resolveConfig } from "./config.js";
@@ -45,7 +45,10 @@ export function StepList({
   config,
 }: StepListProps) {
   const rc = resolveConfig(config);
-  const { steps, finishS } = recipe;
+  const { steps } = recipe;
+  // A connector needs one end, so it runs to the window's last second. The row
+  // shows the window itself.
+  const finishS = brewEndS(recipe);
   const done = new Set(state.doneIndexes);
 
   // Boundaries: [0, step0.atS, …, lastStep.atS, finishS], nulls carried forward
@@ -98,7 +101,7 @@ export function StepList({
           style={fillStyle(steps.length)}
         >
           <span className={cx("stepListIndex", rc)} />
-          <span className={cx("stepListTime", rc)}>{fmtClock(finishS)}</span>
+          <span className={cx("stepListTime", rc)}>{fmtFinish(recipe)}</span>
           <span className={cx("stepListLabel", rc)}>
             {rc.labels.facts.finish}
           </span>

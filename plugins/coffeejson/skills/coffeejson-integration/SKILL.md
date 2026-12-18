@@ -60,7 +60,7 @@ raw**.
 | Read documents in, from a link, a scan, a file or an HTTP body | `references/consuming.md`: the import checklist, the twelve failure reasons, the version gate |
 | Emit documents, share links, QR codes, a fallback page | `references/producing.md` |
 | Relate your storage model to the document | `references/patterns.md`: consequences per row, the carry-raw contract, where `ext` lands |
-| Use a reference SDK, or build a reader in another language | `references/sdk-surfaces.md` |
+| Use a reference SDK in TypeScript, React, Swift or Python, or build a reader in another language | `references/sdk-surfaces.md`: each package's install line and exact exports, and the `<coffee-json>` element |
 | Prove conformance, get listed, keep up when the format moves | `references/conformance.md` |
 
 ## When the format lacks what you need

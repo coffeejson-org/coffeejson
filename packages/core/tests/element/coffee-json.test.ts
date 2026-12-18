@@ -70,6 +70,30 @@ describe("where the document comes from", () => {
     expect(el.document).toEqual(bag);
   });
 
+  test("`lang` picks the publisher's own translation, in the card and the JSON-LD", async () => {
+    const bilingual = {
+      coffeejson: "1.3",
+      recipes: [
+        {
+          title: "基本",
+          lang: "ja",
+          coffee: { value: 20, unit: "gram" },
+          ratio: 15,
+          localizations: { en: { title: "Basic" } },
+        },
+      ],
+    };
+    const d = encodePayload(bilingual);
+    const el = await mount({ d, lang: "en-GB", jsonld: "" });
+    expect(title(el)).toBe("Basic");
+    const ld = document.head.querySelector(
+      'script[type="application/ld+json"]',
+    );
+    expect(JSON.parse(ld!.textContent!).name).toBe("Basic");
+    expect(el.document).toEqual(bilingual);
+    expect(title(await mount({ d }))).toBe("基本");
+  });
+
   test("a padded payload reads too, which is what a Liquid filter emits", async () => {
     const padded = Buffer.from(JSON.stringify(bag)).toString("base64url");
     const el = await mount({

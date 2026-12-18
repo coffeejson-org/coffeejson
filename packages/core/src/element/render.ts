@@ -1,5 +1,6 @@
 import {
-  fmtClock,
+  additionLine,
+  fmtFinish,
   fmtMeasurement,
   fmtStepTime,
   formatRatio,
@@ -190,7 +191,7 @@ function recipeCard(
 ) {
   const L = o.labels;
   const card = el(d, "article", "cj-card cj-recipe-card");
-  const title = el(d, "h3", "cj-title", r.title ?? "");
+  const title = el(d, "h3", "cj-title", r.title ?? L.recipeFallback);
   if (r.recommended) title.append(el(d, "span", "cj-badge", L.badge));
   const subtitle = [vocabularyLabel(L.methods, r.method), r.brewerLabel]
     .filter(Boolean)
@@ -211,9 +212,7 @@ function recipeCard(
         .join(" · ")
     : "";
   const additions = r.additions
-    .map((a) =>
-      [L.additionKinds[a.kind], fmt(a.amount)].filter(Boolean).join(" · "),
-    )
+    .map((a) => additionLine(a, L, fmt))
     .filter(Boolean)
     .join(", ");
   const firstTarget = r.steps.findIndex((s) => s.toWater !== null);
@@ -237,7 +236,7 @@ function recipeCard(
           fact(d, "coffee", L.facts.coffee, fmt(r.coffee)),
           fact(d, "water", L.facts.water, fmt(r.water)),
         ]),
-    fact(d, "ratio", L.facts.ratio, formatRatio(r.ratio)),
+    fact(d, "ratio", L.facts.ratio, formatRatio(r.ratio, r.ratioDerived)),
     fact(d, "waterTemp", L.facts.waterTemp, fmt(r.waterTemp)),
     fact(d, "additions", L.facts.additions, additions),
     fact(d, "grind", L.facts.grind, grind),
@@ -260,7 +259,7 @@ function recipeCard(
       d,
       "time",
       r.isEspresso ? L.facts.shotTime : L.facts.finish,
-      r.finishS !== null ? fmtClock(r.finishS) : "",
+      fmtFinish(r),
     ),
   );
   if (r.steps.length) {

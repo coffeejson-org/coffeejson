@@ -1,5 +1,9 @@
 import { expect, test } from "vitest";
-import { convertMeasurement } from "../src/units";
+import {
+  convertMassValue,
+  convertMeasurement,
+  convertWaterValue,
+} from "../src/units";
 
 test("as-authored is identity", () => {
   expect(
@@ -42,6 +46,21 @@ test("non-mass/temp units pass through unchanged in every system", () => {
 
 // 04-bean.md § Altitude makes converting a recognized altitude unit a consumer
 // MUST, and `ALTITUDE_UNITS` is meter and foot.
+test("brew water counts 1 mL as 1 g, and a mass conversion does not", () => {
+  expect(convertWaterValue(225, "milliliter", "gram")).toBe(225);
+  expect(convertWaterValue(225, "gram", "milliliter")).toBe(225);
+  expect(convertWaterValue(8, "ounce", "milliliter")).toBeCloseTo(226.796, 3);
+  expect(convertWaterValue(225, "milliliter", "liter")).toBeNull();
+  expect(convertMassValue(225, "milliliter", "gram")).toBeNull();
+});
+
+test("a volume shows as written in every unit system", () => {
+  for (const sys of ["as-authored", "metric", "imperial"] as const)
+    expect(convertMeasurement({ value: 225, unit: "milliliter" }, sys)).toEqual(
+      { value: 225, unit: "milliliter" },
+    );
+});
+
 test("altitude converts between meter and foot", () => {
   expect(convertMeasurement({ value: 6200, unit: "foot" }, "metric")).toEqual({
     value: 1889.8,

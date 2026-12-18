@@ -146,6 +146,50 @@ describe("guards", () => {
   });
 });
 
+describe("a refusal says what it found, in `detail`", () => {
+  const detailOf = (r: ReturnType<typeof checkEnvelope>) =>
+    r.ok ? "accepted" : r.error.detail;
+
+  test("a file that is not JSON carries the parser's own message", () => {
+    const r = decodeDocumentText('{ "coffeejson": "1.0", }');
+    expect(r.ok ? "accepted" : r.error.kind).toBe("not_json");
+    expect(detailOf(r)).toEqual(expect.any(String));
+    expect(detailOf(r)).not.toBe("");
+  });
+
+  test("a link's payload that is not JSON stays bare: a position inside a payload helps no one", () => {
+    const r = decodePayload(btoa('{ "coffeejson": "1.0", }'));
+    expect(r).toEqual({ ok: false, error: { kind: "not_json" } });
+  });
+
+  test.each([
+    ["JSON that is no object", [{ title: "V60" }], /not an object/],
+    ["no coffeejson member", { title: "V60" }, /no "coffeejson" member/],
+    ["a coffeejson that is a number", { coffeejson: 1.3 }, /not a string/],
+    ["a coffeejson that is null", { coffeejson: null }, /not a string/],
+  ])("not_a_document for %s", (_label, value, reason) => {
+    const r = checkEnvelope(value);
+    expect(r.ok ? "accepted" : r.error.kind).toBe("not_a_document");
+    expect(detailOf(r)).toMatch(reason);
+  });
+
+  test.each([
+    ["a singular recipe", { recipe: { title: "V60" } }],
+    ["empty arrays", { beans: [], recipes: [] }],
+    ["an array with no object", { recipes: [17] }],
+  ])("empty_document for %s names both collections", (_label, rest) => {
+    const r = checkEnvelope({ coffeejson: "1.0", ...rest });
+    expect(r.ok ? "accepted" : r.error.kind).toBe("empty_document");
+    expect(detailOf(r)).toMatch(/"beans".*"recipes"/);
+  });
+
+  test("an unsupported version is still the version alone", () => {
+    expect(detailOf(checkEnvelope({ coffeejson: "2.0", recipes: [{}] }))).toBe(
+      "2.0",
+    );
+  });
+});
+
 // A well-formed envelope carrying nothing decodes cleanly all the way to the
 // non-empty-collection rule, so nothing before that point can catch it.
 describe("the envelope carries something", () => {
@@ -173,6 +217,24 @@ describe("the envelope carries something", () => {
     expect(kindOf({ coffeejson: "1.0", recipes: { title: "t" } })).toBe(
       "empty_document",
     );
+  });
+  test("an element that is not an object does not count", () => {
+    expect(kindOf({ coffeejson: "1.0", recipes: [17, null] })).toBe(
+      "empty_document",
+    );
+    expect(
+      kindOf({ coffeejson: "1.0", beans: [null], recipes: ["Sunday V60"] }),
+    ).toBe("empty_document");
+    expect(kindOf({ coffeejson: "1.0", recipes: [17, { title: "t" }] })).toBe(
+      "accepted",
+    );
+    expect(
+      kindOf({
+        coffeejson: "1.0",
+        beans: [null, { name: "b" }],
+        recipes: [17],
+      }),
+    ).toBe("accepted");
   });
   test("either collection alone is enough", () => {
     expect(kindOf({ coffeejson: "1.0", recipes: [{ title: "t" }] })).toBe(
@@ -364,6 +426,7 @@ describe("checkEnvelope — a parsed value, no transport in front of it", () => 
     ["both empty", { beans: [], recipes: [] }],
     ["tastings only", { tastings: [{ rating: 4 }] }],
     ["recipes not an array", { recipes: { title: "x" } }],
+    ["recipes that hold no object", { recipes: [17, null, "x", []] }],
   ])("%s is empty_document", (_label, rest) => {
     const r = checkEnvelope({ coffeejson: FORMAT_VERSION, ...rest });
     expect(r.ok).toBe(false);

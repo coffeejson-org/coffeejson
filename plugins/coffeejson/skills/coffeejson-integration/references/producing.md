@@ -3,7 +3,7 @@
 The normative build order is `docs/integration-guide.md`, section Producing,
 and the compact statement of what a producer owes is
 `docs/spec/07-versioning.md`, section Conformant producer. This page walks the
-five steps and says what each looks like in code.
+six steps and says what each looks like in code.
 
 ## 1. Emit canonical, locale-neutral identifiers
 
@@ -71,6 +71,16 @@ surface at a time rather than blocking on it.
 To choose between a self-contained and a hosted code, read `docs/transport.md`,
 section QR code. Keep documents lean so the code stays scannable. Trim content
 rather than truncating a document.
+
+## 6. Map a flat coffee onto one origin item
+
+A model that keeps one producer or one elevation on the coffee itself writes
+it on one origin item. It writes a list of varieties as the bean's
+`varietals`. Read `docs/integration-guide.md`, section Producing, step 6,
+before you write an elevation whose text gives no number.
+
+**`producer` and `altitude` on the bean itself are unknown members.** Every
+reader ignores them, so a coffee written that way arrives with neither.
 
 ## The file and HTTP bindings, on the write side
 

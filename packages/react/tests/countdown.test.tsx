@@ -72,6 +72,35 @@ test("target=finish counts to finishS", () => {
   expect(html).toContain("0:50"); // 150 - 100
 });
 
+test("target=finish shows the window where the recipe prints one, and never a dash", () => {
+  const html = renderToStaticMarkup(
+    <Countdown
+      recipe={{ ...v60, finishS: null, finishWindowS: { min: 120, max: 150 } }}
+      state={st({ nextTimedIndex: 2 })}
+      elapsedS={100}
+      target="finish"
+    />,
+  );
+  expect(html).toContain(">Finish<");
+  expect(html).toContain(">2:00–2:30<");
+  expect(html).not.toContain("—");
+  expect(html).not.toContain("cj-countdown--idle");
+});
+
+test("target=finish on a recipe object with no finishWindowS member is idle, as one with neither time is", () => {
+  const { finishWindowS: _window, ...without } = { ...v60, finishS: null };
+  const html = renderToStaticMarkup(
+    <Countdown
+      recipe={without as typeof v60}
+      state={st({ nextTimedIndex: 2 })}
+      elapsedS={100}
+      target="finish"
+    />,
+  );
+  expect(html).toContain("cj-countdown--idle");
+  expect(html).toContain("—");
+});
+
 test("no next cue → idle dash", () => {
   const html = renderToStaticMarkup(
     <Countdown

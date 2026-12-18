@@ -7,7 +7,9 @@ import { type Io, run } from "../src/cli.js";
 const repo = fileURLToPath(new URL("../../..", import.meta.url));
 const fixture = (...parts: string[]) => join(repo, "fixtures", ...parts);
 
-function cli(argv: string[], files: Record<string, Uint8Array | string> = {}) {
+type Files = Record<string, Uint8Array | string>;
+
+function printed(argv: string[], files: Files = {}) {
   const out: string[] = [];
   const err: string[] = [];
   const io: Io = {
@@ -19,9 +21,24 @@ function cli(argv: string[], files: Record<string, Uint8Array | string> = {}) {
       return typeof inline === "string" ? Buffer.from(inline) : inline;
     },
   };
-  const status = run(argv, io);
+  return { status: run(argv, io), out, err };
+}
+
+function cli(argv: string[], files: Files = {}) {
+  const { status, out, err } = printed(argv, files);
   return { status, out: out.join("\n"), err: err.join("\n") };
 }
+
+const holdsControl = (line: string) =>
+  Array.from(line).some((c) => {
+    const code = c.codePointAt(0) ?? 0;
+    return (
+      code < 0x20 ||
+      (code >= 0x7f && code <= 0x9f) ||
+      code === 0x2028 ||
+      code === 0x2029
+    );
+  });
 
 describe("validate", () => {
   it.each(readdirSync(fixture("valid")))(
@@ -75,6 +92,95 @@ describe("validate", () => {
       ],
     });
 
+  // The cases every validator runs, so this command and the Python one are
+  // held to one list.
+  const { vectors } = JSON.parse(
+    readFileSync(fixture("warning", "warning-vectors.json"), "utf8"),
+  ) as { vectors: { name: string; document: unknown; warnings: string[] }[] };
+  // Not two sorted lists: a validator may warn of two things at one place, and
+  // a vector names the place once.
+  const expectPlaces = (warned: (string | undefined)[], stated: string[]) =>
+    expect(new Set(warned)).toEqual(new Set(stated));
+  it.each(vectors.map((v) => [v.name, v] as const))(
+    "passes the warning vector %s, and warns where it says",
+    (_, vector) => {
+      for (const flags of [[], ["--strict"]]) {
+        const r = cli(["validate", ...flags, "x.json"], {
+          "x.json": JSON.stringify(vector.document),
+        });
+        expect(r.status).toBe(0);
+        expect(r.out).toBe("x.json: valid");
+        const warned = (r.err === "" ? [] : r.err.split("\n")).map(
+          (line) => /^x\.json: warning: (\S+): ./.exec(line)?.[1],
+        );
+        expectPlaces(warned, vector.warnings);
+      }
+    },
+  );
+
+  it("compares the places of a warning vector as a set: one warned of twice is one place, and one too many or too few fails", () => {
+    expectPlaces(["/a", "/a"], ["/a"]);
+    expect(() => expectPlaces(["/a", "/b"], ["/a"])).toThrow();
+    expect(() => expectPlaces([], ["/a"])).toThrow();
+  });
+
+  it("passes a ratio beside water by volume with no warning", () => {
+    const r = cli(["validate", "x.json"], {
+      "x.json": recipeDoc({
+        water: { value: 225, unit: "milliliter" },
+        ratio: 15,
+        steps: [
+          { to_water: { value: 45, unit: "gram" } },
+          { to_water: { value: 225, unit: "milliliter" } },
+        ],
+      }),
+    });
+    expect(r.status).toBe(0);
+    expect(r.out).toBe("x.json: valid");
+    expect(r.err).toBe("");
+  });
+
+  it("keeps each warning on one line, whatever the file holds", () => {
+    const shared = "a\u009b2J\u2028";
+    const r = printed(["validate", "x.json"], {
+      "x.json": JSON.stringify({
+        coffeejson: "1.3",
+        recipes: [
+          {
+            id: shared,
+            title: "T",
+            coffee: { value: 15, unit: "gram" },
+            ratio: 16,
+            steps: [{ at_s: 0 }],
+            localizations: { "x\n\u001b[2Jy": { steps: [{}, {}] } },
+          },
+          {
+            id: shared,
+            title: "U",
+            coffee: { value: 15, unit: "gram" },
+            ratio: 16,
+          },
+        ],
+      }),
+    });
+    const warned = r.err.filter((line) => line.includes(": warning: "));
+    expect(warned).toHaveLength(3);
+    expect(warned[0]).toMatch(
+      /^x\.json: warning: \/recipes\/0\/localizations\/x\\u000a\\u001b\[2Jy\/steps: 2 for a recipe of 1 steps; /,
+    );
+    expect(warned[1]).toContain('"a\\u009b2J\\u2028" is on 2 recipes');
+    expect([...r.out, ...r.err].filter(holdsControl)).toEqual([]);
+  });
+
+  it("counts issues and not warnings", () => {
+    const r = cli(["validate", "x.json"], {
+      "x.json": recipeDoc({ method: "espresso", finish_s: -1 }),
+    });
+    expect(r.status).toBe(1);
+    expect(r.out).toMatch(/^\/recipes\/0\/finish_s: minimum: /);
+    expect(r.err).toMatch(/^x\.json: warning: .*\nx\.json: 1 issue\(s\)$/);
+  });
+
   it("names a misspelled key with --strict", () => {
     const r = cli(["validate", "--strict", "x.json"], {
       "x.json": recipeDoc({ watr_temp: { value: 93, unit: "celsius" } }),
@@ -123,6 +229,28 @@ describe("validate", () => {
       '/recipes/0/localizations/"ja\\nfake.json: valid"/title: type: ',
     );
     for (const line of r.out.split("\n")) expect(line).toMatch(/^\//);
+  });
+
+  it("escapes a control character that a JSON string keeps, in a place and in a key", () => {
+    const r = printed(["validate", "--strict", "x.json"], {
+      "x.json": recipeDoc({
+        "a\u009b2J": 1,
+        lang: "ja",
+        localizations: { "ja\u2028\u007f": { title: 5 } },
+      }),
+    });
+    expect(r.status).toBe(1);
+    expect(r.out).toContain(
+      '/recipes/0: additionalProperties: must NOT have additional properties: "a\\u009b2J"',
+    );
+    expect(
+      r.out.filter((line) =>
+        line.startsWith(
+          '/recipes/0/localizations/"ja\\u2028\\u007f"/title: type: ',
+        ),
+      ),
+    ).toHaveLength(1);
+    expect([...r.out, ...r.err].filter(holdsControl)).toEqual([]);
   });
 
   it("does not report a misspelled gear id, which the registry lacks", () => {
@@ -218,7 +346,65 @@ describe("validate", () => {
 
   it("refuses JSON that is not a document by its decode kind", () => {
     const r = cli(["validate", "x.json"], { "x.json": '{"title":"V60"}' });
-    expect(r).toMatchObject({ status: 1, err: "error: not_a_document" });
+    expect(r.status).toBe(1);
+    expect(r.err).toMatch(/^error: not_a_document \(.+\)$/);
+  });
+
+  it.each([
+    [
+      "a trailing comma",
+      '{ "coffeejson": "1.3", "recipes": [ { "title": "V60" }, ] }',
+      /^error: not_json \(.+\)$/,
+    ],
+    [
+      "a recipe with no envelope around it",
+      '{ "title": "V60", "coffee": { "value": 15, "unit": "gram" } }',
+      /^error: not_a_document \(no "coffeejson" member\)$/,
+    ],
+    [
+      "a version written as a number",
+      '{ "coffeejson": 1.3, "recipes": [ { "title": "V60" } ] }',
+      /^error: not_a_document \("coffeejson" is not a string\)$/,
+    ],
+    [
+      "a list where the document belongs",
+      '[ { "title": "V60" } ]',
+      /^error: not_a_document \(.*not an object\)$/,
+    ],
+    [
+      "a singular recipe member",
+      '{ "coffeejson": "1.3", "recipe": { "title": "V60" } }',
+      /^error: empty_document \(.*"beans".*"recipes".*\)$/,
+    ],
+    [
+      "a version with a patch number",
+      '{ "coffeejson": "1.3.0", "recipes": [ { "title": "V60" } ] }',
+      /^error: unsupported_version \(1\.3\.0: .*MAJOR\.MINOR.*\)$/,
+    ],
+  ])("says what is wrong with %s", (_, text, line) => {
+    const r = cli(["validate", "x.json"], { "x.json": text });
+    expect(r.status).toBe(1);
+    expect(r.out).toBe("");
+    expect(r.err).toMatch(line);
+  });
+
+  it("gives a major it does not read as the version alone", () => {
+    const r = cli(["validate", "x.json"], {
+      "x.json": '{ "coffeejson": "2.0", "recipes": [ { "title": "V60" } ] }',
+    });
+    expect(r).toMatchObject({
+      status: 1,
+      err: "error: unsupported_version (2.0)",
+    });
+  });
+
+  it("keeps a reason on one line, whatever the file holds", () => {
+    const r = cli(["validate", "x.json"], {
+      "x.json": '{ "coffeejson": "1.3\\n\\u001b[2Jx" }',
+    });
+    expect(r.status).toBe(1);
+    expect(r.err.split("\n")).toHaveLength(1);
+    expect(r.err).not.toContain("\u001b");
   });
 
   it("reports a missing file as an error, not a crash", () => {
@@ -265,7 +451,7 @@ describe("validate", () => {
       const [c, gone, d] = r.err.split("\n");
       expect(c).toBe("c.json: error: not_utf8");
       expect(gone).toContain(`${missing}: error: ENOENT`);
-      expect(d).toBe("d.json: error: not_a_document");
+      expect(d).toMatch(/^d\.json: error: not_a_document \(.+\)$/);
     });
 
     it("applies --strict to every file", () => {

@@ -6,27 +6,190 @@ fixture corpus. The SDKs version independently
 The `coffeejson` version string tracks the format
 ([Versioning](docs/spec/07-versioning.md)). A wording-only release of the spec
 takes a patch number, as in `1.1.1`. Documents declare `major.minor` only.
-A correction is listed under **Corrected**, and a breaking change waits for a
-major ([How the format changes](docs/spec/07-versioning.md#how-the-format-changes)).
+A correction is listed under **Corrected**. A new or replaced rule for reading a
+document is listed under **Changed**, with the earlier rule if there was one. A
+breaking change waits for a major
+([How the format changes](docs/spec/07-versioning.md#how-the-format-changes)).
 The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
 ### Added
 
-- A scan vector pins a bare `+` in a share link's query: form decoding reads it
-  as a space, which a reader removes as whitespace, so the payload shifts and
-  is refused. The standard alphabet survives in a link only percent-encoded
+- `finish_window_s` carries a whole brew's time that the source prints as a
+  window: `min` and `max` in seconds from brew start, at least one of them. It
+  is the same moment as `finish_s`, which stays one time, and a producer never
+  writes a midpoint there. A consumer shows the window, and a timer runs to its
+  `max`, or to `min` where there is no `max`. 1.3 had no member for it and sent
+  a published window to `notes` or a step's `instruction`. A reader of an
+  earlier minor ignores the member, so it shows no brew time for a document
+  that states the window alone. Fixture: `finish-window`
+  ([Recipe § Finish window](docs/spec/03-recipe.md#finish-window)).
+- A validator SHOULD warn when `finish_s` lies outside `finish_window_s`, on a
+  `to_water` lower than an earlier one, and on `method: "espresso"` without
+  `basis: "yield"`
+  ([Recipe § Finish window](docs/spec/03-recipe.md#finish-window),
+  [§ Cumulative water](docs/spec/03-recipe.md#cumulative-water),
+  [§ `method` vocabulary](docs/spec/03-recipe.md#method-vocabulary)).
+- A consumer that cannot represent a recipe MAY skip it, and tells its user
+  ([Versioning § Conformant consumer](docs/spec/07-versioning.md#conformant-consumer)).
+- A consumer that edits an imported document SHOULD keep every member it did
+  not change. From each localization it removes only the wording of the text it
+  changed
+  ([Overview § Preservation on re-share](docs/spec/01-overview.md#preservation-on-re-share)).
+- A consumer MAY show its own estimate of a grinder setting, marked as its own,
+  and MUST NOT emit it as `setting` beside the sender's `grinder`
+  ([Recipe § Grind object](docs/spec/03-recipe.md#grind-object)).
+- A producer SHOULD state `kind` on a step that adds no brew water
+  ([Recipe § Step object](docs/spec/03-recipe.md#step-object)), and omits a
+  piece of custom gear it has no name for
+  ([Vocabularies § Gear registry](docs/spec/06-vocabularies.md#gear-registry)).
+  One that merges sources renames a colliding `id` with its references
+  ([Envelope § Association](docs/spec/02-envelope.md#association-explicit-reference)).
+- `https://coffeejson.org/r` is a format host: any producer's share link can
+  point at it. The page neither stores nor logs the payload, and its web server
+  receives the payload in the request
+  ([Transport § Deep-linking](docs/transport.md#deep-linking-and-the-fallback-page)).
+- A reader that does not fetch a hosted document tells its user that the code
+  points at one it did not open
+  ([Transport § QR code](docs/transport.md#qr-code)).
+- Three sets of [vectors](fixtures/README.md) that any implementation can run:
+  `repair-vectors.json` for a reader that meets a document breaking a producer
+  rule, `round-trip-vectors.json` for a consumer that writes back what it read,
+  and `warning-vectors.json` for a validator. A scan vector pins a bare `+` in
+  a share link.
+- Two corpus documents that held a coffee alone carry the pour-over and the
+  espresso recipe that their source page prints: `sweet-bloom-augusto-castillo`
+  and `sweet-bloom-hermenegildo-marin`.
+
+### Changed
+
+Most of these are rules for reading. They change no document: every member
+states what it stated, and no schema accepts more or less for them.
+
+- A minor may add or replace a rule for reading a document. 1.3 named two kinds
+  of change for a minor, additions and corrections
+  ([Versioning § How the format changes](docs/spec/07-versioning.md#how-the-format-changes)).
+- For brew water, 1 mL counts as 1 g. This is the format's nominal conversion, a
+  convention and not a measurement: a recipe printed as 225 cc is brewed by
+  pouring to 225 on a scale, and two readers of one file must show one figure.
+  Earlier versions defined no conversion. So:
+  - 15 g of coffee to 225 mL of water has the ratio 1:15, where it had none. A
+    `ratio` stated beside such water is read as one beside a mass, so the
+    measurements decide where the two differ.
+  - A consumer shows `225 mL` or `225 g` and marks neither. It had to show a
+    mass as its own estimate, such as `≈ 217 g`. An estimate from its own
+    density model now stands beside the nominal figure, never in its place.
+  - A volume and a mass compare on one scale, and a volume scales as a mass
+    does.
+
+  The conversion is for reading `water` and `to_water` alone. The file keeps
+  `milliliter`, and a dose, a `yield` or an addition's `amount` stays a mass.
+  Fixture: `water-by-volume-with-ratio`
+  ([Recipe § Water quantity](docs/spec/03-recipe.md#water-quantity),
+  [§ Ratio](docs/spec/03-recipe.md#ratio)).
+- A consumer ignores a member of the wrong JSON type, at any depth, as it
+  ignores an unknown one, and never refuses a document over it. It refuses a
+  whole document only when it is not JSON, names no major the consumer
+  supports, or holds no non-empty `beans` or `recipes`. 1.3 had no rule for
+  such a member, so a consumer could refuse the document. A table lists what a
+  consumer reads in place of a broken value
+  ([Versioning § Repairs](docs/spec/07-versioning.md#repairs)).
+- An element of `beans`, `recipes` or `tastings` that is not an object is
+  ignored, and the rest of the document is read. In 1.3 an importer SHOULD have
+  rejected the document, and a renderer MAY have skipped the element
+  ([Envelope § Fields](docs/spec/02-envelope.md#fields)).
+- Text shown to a person that is empty or whitespace alone reads as absent. A
+  step with a blank `label` shows its `instruction`, gear falls back to the
+  next name it has, and a blank localized `title` gives way to the recipe's
+  own. A recipe with no `title`, or a blank one, is kept under a placeholder.
+  1.3 had a reader treat a blank title as an invalid document, let a lenient
+  one skip the recipe, show a placeholder or fall back from a localized title,
+  and had no rule for other blank text
+  ([Versioning § Repairs](docs/spec/07-versioning.md#repairs)).
+- A mass, a quantity of brew water or a pressure at or below 0 reads as absent.
+  A step whose `to_water` is 0 keeps its place and is not scheduled. 1.3 called
+  such a quantity invalid and did not say how to read it
+  ([Recipe § Water quantity](docs/spec/03-recipe.md#water-quantity)).
+- Three more broken values have one reading, where 1.3 had none. Beside `min`
+  or `max`, a consumer reads `value`. Beside `basis: "yield"`, it reads neither
+  `water` nor `ratio`. A number in a grind's `setting` reads as its text, `22`
+  as `"22"` ([Versioning § Repairs](docs/spec/07-versioning.md#repairs)).
+- The recipe's `yield` stands in for a tasting's `measured.yield` only where the
+  tasting states none. A weighed yield that a consumer cannot use, such as 0 g,
+  gives no extraction yield. 1.3 did not say that the recipe's target must stay
+  out of that figure ([Tasting § Measured](docs/spec/05-tasting.md#measured)).
+- `custom` gear with no `label` shows its `brand` and `model`, and no name
+  without them. 1.3 gave that order for an unknown `id` and ended it at the `id`
+  itself, which for `custom` names nothing
+  ([Recipe § Gear object](docs/spec/03-recipe.md#gear-object)).
+- A consumer compares two grinder settings only when both name the same `id` and
+  do not state two different `variant`s, because one `id` can cover generations
+  whose dials differ. Where a `variant` is missing the settings can be compared,
+  and the consumer shows the one that is stated. Case, spaces and punctuation
+  make no difference between two `variant`s. 1.3 had no rule
+  ([Vocabularies § Gear registry](docs/spec/06-vocabularies.md#gear-registry)).
+- A consumer MUST form-decode a share link's query before it reads the payload,
+  so a bare `+` is a space and a link that carries one is refused. 1.3 said how
+  form decoding reads a `+`, and did not require it
   ([Transport § Encoding](docs/transport.md#encoding)).
+- A validator is asked to warn of a localization's `steps` of another length
+  than the recipe's only where the list is not empty. 1.3 asked on any other
+  length ([Recipe § Localizations](docs/spec/03-recipe.md#localizations)).
+- 29 corpus recipes state `finish_window_s`, each from its source page, and 20
+  of them are espresso. None had a brew time as data before.
+- The corpus document `tetsu-kasuya-4-6-basic` is in Japanese, the language of
+  the page it cites, with the publisher's own English under `localizations`. No
+  quantity changes.
+
+### Fixed
+
+These say what the text meant, and give the wording they replace.
+
+- `to_water` is the brew water poured so far, the reading of a scale zeroed with
+  the coffee in the brewer and any ice in the server. 1.3 said "in the cup",
+  which a closed valve or a server of ice made wrong. It also said "pour-type
+  steps only", where the data-guard rule schedules a step of any kind that
+  carries `at_s` and `to_water`. The step keeps its kind
+  ([Recipe § Step object](docs/spec/03-recipe.md#step-object)).
+- Brew start is the moment water first meets the coffee, and for espresso the
+  start of the pump, so `finish_s` includes `preinfusion_s`. 1.3 said "from
+  start" and did not name the moment
+  ([Recipe § Fields](docs/spec/03-recipe.md#fields)).
+- `water` is what is poured over the coffee or loaded with it, without rinse or
+  preheat water. 1.3 said "total brew water". A volume printed as the size of a
+  cup is beverage, not `water`
+  ([Recipe § Fields](docs/spec/03-recipe.md#fields),
+  [§ Water quantity](docs/spec/03-recipe.md#water-quantity)).
+- `yield` is what the brew produces before any addition joins it. 1.3 said both
+  "in the cup" and "the beverage a brew produces"
+  ([Recipe § Fields](docs/spec/03-recipe.md#fields)).
+- A consumer reads the basis from `basis`, never from `method`. 1.3 said that
+  `espresso` sets `basis: "yield"`, which is the producer's part
+  ([Recipe § `method` vocabulary](docs/spec/03-recipe.md#method-vocabulary)).
+- A stated origin `type` stands whatever the item count, so a blend may list one
+  item. 1.3 did not say what a stated `blend` of one item means
+  ([Bean § Origin object](docs/spec/04-bean.md#origin-object)).
+- Quantities come from the recipe's own members, never from localized text
+  ([Recipe § Localizations](docs/spec/03-recipe.md#localizations)).
+- The schema's `format` keywords are assertions
+  ([Versioning § The published schema](docs/spec/07-versioning.md#the-published-schema)).
+- Five corpus documents follow their source pages: `sightglass-v60` in its
+  pours, water temperature and filter, `onyx-monarch-fellow-series-1` in its
+  shot time of 25 seconds, `equator-moka-pot` and `onibus-drip-iced` in the
+  `kind` of a step that adds no brew water, and `lightup-acacia-hills-sl28` in
+  the archived copy of a page that is gone.
 
 ### Corrected
 
-- A producer MUST NOT write the same key twice in one object. An old document
-  that does is nonconformant, and what a consumer reads from it is undefined
+- The `label` of `custom` gear is never empty and never whitespace alone,
+  because nothing else names the gear. A reader treats a blank one in an old
+  document as missing. Fixtures: `gear-custom-label-empty` and
+  `gear-custom-label-blank`
+  ([Recipe § Gear object](docs/spec/03-recipe.md#gear-object)).
+- A producer MUST NOT write the same key twice in one object. What a consumer
+  reads from an old document that does is undefined
   ([Envelope § JSON text](docs/spec/02-envelope.md#json-text)).
-- A consumer MUST form-decode a share link's query before it reads the payload,
-  so a bare `+` is a space. An old link with a bare `+` is refused
-  ([Transport § Encoding](docs/transport.md#encoding)).
 
 ## [1.3] — 2026-12-04
 

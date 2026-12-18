@@ -1,7 +1,9 @@
 import { createRequire } from "node:module";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import {
+  additionLine,
   fmtClock,
+  fmtFinish,
   fmtMeasurement,
   fmtStepTime,
   formatRatio,
@@ -12,6 +14,8 @@ import {
 } from "../src/format";
 import { gearLabelsFor } from "../src/gear-labels";
 import type { GearRegistry } from "../src/gear-registry";
+import { defaultLabels, mergeLabels } from "../src/labels";
+import { type NormalizedRecipe, normalize } from "../src/normalize";
 
 const require = createRequire(import.meta.url);
 const registry: GearRegistry = require("@coffeejson/core/registries/gear.json");
@@ -46,6 +50,46 @@ test("formatRatio: integers plain, fractions to one decimal, .0 stripped, null e
   expect(formatRatio(47 / 19)).toBe("1 : 2.5");
   expect(formatRatio(15.04)).toBe("1 : 15");
   expect(formatRatio(null)).toBe("");
+});
+
+test("formatRatio: a derived ratio is marked as an approximation", () => {
+  expect(formatRatio(250 / 15, true)).toBe("≈ 1 : 16.7");
+  expect(formatRatio(null, true)).toBe("");
+});
+
+describe("additionLine shows every member an addition states", () => {
+  const line = (a: object, labels = defaultLabels) =>
+    additionLine(
+      normalize({
+        coffeejson: "1.3",
+        recipes: [{ title: "t", additions: [a] }],
+      }).recipes[0]!.additions[0]!,
+      labels,
+    );
+  test("type, amount, temperature and note", () => {
+    expect(
+      line({
+        type: "milk",
+        amount: { value: 60, unit: "gram" },
+        temperature: { value: 65, unit: "celsius" },
+        note: "steamed",
+      }),
+    ).toBe("milk · 60 g · 65 °C · steamed");
+  });
+  test("ice with no amount keeps its label and note", () => {
+    expect(line({ type: "ice", note: "to fill the glass" })).toBe(
+      "Ice · to fill the glass",
+    );
+  });
+  test("a type the labels name reads as the label, and any other as itself", () => {
+    const labels = mergeLabels({ additionKinds: { milk: "ミルク" } });
+    expect(line({ type: "milk" }, labels)).toBe("ミルク");
+    expect(line({ type: "house cordial" }, labels)).toBe("house cordial");
+    expect(line({ type: "constructor" }, labels)).toBe("constructor");
+    expect(line({ amount: { value: 5, unit: "gram" } }, labels)).toBe(
+      "Other · 5 g",
+    );
+  });
 });
 
 test("gearLabel: label wins, then brand+model, then id, tolerant of garbage", () => {
@@ -116,12 +160,26 @@ test("gearLabel: an alias the registry removed reads as an unknown id", () => {
   expect(gearLabel({ id: "wafo-basket" })).toBe("wafo-basket");
 });
 
-test("gearLabel: an empty label states nothing, and `custom` is never a name", () => {
-  expect(gearLabel({ id: "custom", label: "", variant: "02" })).toBe("");
-  // An empty label must not swallow the brand and model behind it.
-  expect(
-    gearLabel({ id: "custom", label: "", brand: "Acme", model: "Mill" }),
-  ).toBe("Acme Mill");
+test("fmtFinish: one time, a window, one bound, and both", () => {
+  const at = (finishS: number | null, finishWindowS: object | null = null) =>
+    fmtFinish({ finishS, finishWindowS } as NormalizedRecipe);
+  expect(at(210)).toBe("3:30");
+  expect(at(null, { min: 150, max: 180 })).toBe("2:30–3:00");
+  expect(at(null, { min: null, max: 180 })).toBe("≤3:00");
+  expect(at(null, { min: 25, max: null })).toBe("0:25+");
+  expect(at(27, { min: 25, max: 30 })).toBe("0:27 (0:25–0:30)");
+  expect(at(null)).toBe("");
+});
+
+test("gearLabel: a blank label states nothing, and `custom` is never a name", () => {
+  for (const label of ["", " ", "\u3000\n"]) {
+    expect(gearLabel({ id: "custom", label, variant: "02" })).toBe("");
+    // A blank label must not swallow the brand and model behind it.
+    expect(
+      gearLabel({ id: "custom", label, brand: "Acme", model: "Mill" }),
+    ).toBe("Acme Mill");
+    expect(gearLabel({ id: "not-registered", label })).toBe("not-registered");
+  }
   // `custom` is the escape hatch for off-registry gear, never a product name.
   expect(gearLabel({ id: "custom", variant: "02" })).toBe("");
   expect(gearLabel({ id: "not-registered", variant: "02" })).toBe(
@@ -265,8 +323,7 @@ test("every schema unit renders magnitude and symbol", () => {
   }
 });
 
-// The spec forbids converting a volume into a mass — water's density varies with
-// temperature — so `milliliter` renders as itself.
+// The file keeps the unit its source stated, so `milliliter` renders as itself.
 test("milliliter renders as a volume, point and window alike", () => {
   expect(fmtMeasurement({ value: 320, unit: "milliliter" })).toBe("320 mL");
   expect(fmtMeasurement({ min: 300, max: 320, unit: "milliliter" })).toBe(

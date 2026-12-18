@@ -22,7 +22,7 @@ first, then to a field-proposal issue, and stops there.
 | `references/patterns.md` | The pattern consequences, the carry-raw contract, and where `ext` lands under each pattern. |
 | `references/consuming.md` | The import checklist step by step, the twelve failure names, the version gate, and the read side of the transport bindings. |
 | `references/producing.md` | The export checklist, the authoring lint, the share link and its fallback page, and the QR choice. |
-| `references/sdk-surfaces.md` | The reference SDKs by exact export, and what to implement from the prose in a language that has none. |
+| `references/sdk-surfaces.md` | The reference SDKs in TypeScript, React, Swift and Python, by install line and exact export, and what to implement from the prose in a language that has none. |
 | `references/conformance.md` | The corpora as a test suite, the registry listing, and the update pass when the format moves. |
 
 ## Why each line exists

@@ -171,3 +171,18 @@ test("labels.brew re-words the derived row label", () => {
   expect(html).toContain("Aufgießen bis 60 g");
   expect(html).not.toContain("Pour to");
 });
+
+test("the finish row shows a window, and its connector runs to the window's end", () => {
+  const recipe = {
+    ...v60,
+    finishS: null,
+    finishWindowS: { min: 120, max: 180 },
+  };
+  const html = renderToStaticMarkup(
+    <StepList recipe={recipe} state={st({})} elapsedS={135} />,
+  );
+  const finish = html.slice(html.indexOf("cj-steplist-row--finish"));
+  expect(finish).toContain(">2:00–3:00<");
+  // Half of 90 s, the last pour, to 180 s.
+  expect(finish).toContain("--cj-fill:50%");
+});

@@ -8,12 +8,56 @@ export interface TimerState {
   finished: boolean;
 }
 
+/**
+ * The second a timer runs to: the finish the recipe states, else the last
+ * second of the window its source prints, because a brew printed as 2:00 to
+ * 2:30 is not over at its last pour. `null` where the recipe states neither,
+ * and a timer then ends at its last cue. A second taken from a window is
+ * derived: show the window, which `fmtFinish` gives, and never this second as
+ * the author's time.
+ */
+export function brewEndS(
+  recipe: Pick<NormalizedRecipe, "finishS"> &
+    Partial<Pick<NormalizedRecipe, "finishWindowS">>,
+): number | null {
+  return (
+    recipe.finishS ??
+    recipe.finishWindowS?.max ??
+    recipe.finishWindowS?.min ??
+    null
+  );
+}
+
+/** Where a brew stands `elapsedS` seconds in. Given the recipe, the timer finds
+ *  the end of the brew itself, with `brewEndS`. */
+export function timerState(
+  recipe: Pick<NormalizedRecipe, "steps" | "finishS"> &
+    Partial<Pick<NormalizedRecipe, "finishWindowS">>,
+  elapsedS: number,
+  acked: ReadonlySet<number>,
+): TimerState;
+/** Given the steps and the one second to run to, for a caller with an end of
+ *  its own. `finishS: null` ends the brew at its last cue. */
 export function timerState(
   steps: NormalizedStep[],
   finishS: number | null,
   elapsedS: number,
   acked: ReadonlySet<number>,
+): TimerState;
+export function timerState(
+  brew:
+    | NormalizedStep[]
+    | (Pick<NormalizedRecipe, "steps" | "finishS"> &
+        Partial<Pick<NormalizedRecipe, "finishWindowS">>),
+  second: number | null,
+  third: number | ReadonlySet<number>,
+  fourth?: ReadonlySet<number>,
 ): TimerState {
+  const fromRecipe = !Array.isArray(brew);
+  const steps = fromRecipe ? brew.steps : brew;
+  const finishS = fromRecipe ? brewEndS(brew) : second;
+  const elapsedS = (fromRecipe ? second : third) as number;
+  const acked = (fromRecipe ? third : fourth) as ReadonlySet<number>;
   // Everything before the latest fired cue is done, auto-acknowledging untimed
   // steps in between, because array order is authoritative.
   let lastFired = -1;

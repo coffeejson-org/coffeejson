@@ -3,7 +3,7 @@
 //
 // JSON Schema validates each member against its own rules. It cannot compare
 // two siblings, so a document can satisfy every rule and still say something
-// that cannot be true. This format has three such cases.
+// that cannot be true. Four checks cover them.
 //
 //   1. `ratio` against `coffee` and `water`. Recipe § Ratio makes the
 //      measurements authoritative and the ratio a convenience, so a document
@@ -21,9 +21,14 @@
 //      water makes both halves a SHOULD, since water can arrive outside the
 //      pours, so a miss is a warning and never a failure.
 //
+//   4. What `documentWarnings` in `@coffeejson/core` reports, which is also what
+//      `coffeejson validate` prints: the rules that say a validator SHOULD warn.
+//
 // Neither of the first two is a value the forward-compatibility contract asks anyone to
 // tolerate — that contract covers members and vocabulary values a consumer
 // does not recognize, not arithmetic that cannot hold.
+
+import { documentWarnings } from "../packages/core/dist/index.js";
 
 /** Exact, per the schema's own `ounce` description. */
 const GRAMS_PER_OUNCE = 28.349523125;
@@ -53,23 +58,22 @@ function grams(measure, key) {
   if (typeof n !== "number") return null;
   if (measure.unit === "gram") return n;
   if (measure.unit === "ounce") return n * GRAMS_PER_OUNCE;
-  return null; // milliliter: Water quantity declines to define the conversion, and so does this
+  return null;
 }
 
-/**
- * The low and high end of a quantity in one unit both sides share: grams for a
- * mass, the unit itself otherwise. Null when the two cannot be compared.
- */
-function span(measure, unit) {
-  const pick = (key) =>
-    unit === "gram"
-      ? grams(measure, key)
-      : measure?.unit === unit
-        ? measure[key]
-        : null;
-  const value = pick("value");
-  const low = value ?? pick("min");
-  const high = value ?? pick("max");
+/** Grams of brew water. Recipe § Water quantity: 1 mL counts as 1 g, for brew water alone. */
+function waterGrams(measure, key) {
+  const n = measure?.[key];
+  return typeof n === "number" && measure.unit === "milliliter"
+    ? n
+    : grams(measure, key);
+}
+
+/** The low and high end of a quantity of brew water, in grams. Null when it states neither. */
+function span(measure) {
+  const value = waterGrams(measure, "value");
+  const low = value ?? waterGrams(measure, "min");
+  const high = value ?? waterGrams(measure, "max");
   return typeof low === "number" && typeof high === "number"
     ? [low, high]
     : null;
@@ -116,7 +120,7 @@ export function consistencyFindings(file, doc) {
     // `ratio` is the only field that says so — so both ends are checkable, not neither.
     for (const end of ["value", "min", "max"]) {
       const c = grams(coffee, end);
-      const w = grams(water, end);
+      const w = waterGrams(water, end);
       if (c === null || w === null || c <= 0) continue;
       const measured = w / c;
       if (Math.abs(measured - ratio) / measured <= RATIO_TOLERANCE) continue;
@@ -134,18 +138,18 @@ export function consistencyFindings(file, doc) {
     }
   }
 
+  for (const { path, message } of documentWarnings(doc))
+    warn(`${file} ${path}`, message);
+
   for (const [i, r] of (doc?.recipes ?? []).entries()) {
     const steps = Array.isArray(r?.steps) ? r.steps : [];
     const pours = steps
       .map((s, j) => [j, s?.to_water])
       .filter(([, m]) => m && typeof m === "object");
     if (!r?.water || pours.length === 0) continue;
-    const unit =
-      grams(r.water, "value") !== null || grams(r.water, "min") !== null
-        ? "gram"
-        : r.water.unit;
-    const water = span(r.water, unit);
-    const reads = pours.map(([j, m]) => [j, span(m, unit)]);
+    const unit = r.water.unit === "milliliter" ? "milliliter" : "gram";
+    const water = span(r.water);
+    const reads = pours.map(([j, m]) => [j, span(m)]);
     if (!water || reads.some(([, s]) => s === null)) continue;
     const [, waterHigh] = water;
     const fmt = (n) => `${Math.round(n * 10) / 10} ${unit}`;

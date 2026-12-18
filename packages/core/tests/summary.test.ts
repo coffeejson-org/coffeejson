@@ -31,6 +31,18 @@ test("derived ratio appears when explicit ratio is absent", () => {
   ).toBe("20 g coffee · 300 g water · 1:15");
 });
 
+test("a ratio from a window's midpoint is marked as an approximation", () => {
+  expect(
+    summary(
+      recipeOf({
+        title: "t",
+        coffee: { value: 15, unit: "gram" },
+        water: { min: 240, max: 260, unit: "gram" },
+      }),
+    ),
+  ).toBe("15 g coffee · 240–260 g water · ≈1:16.7");
+});
+
 test("espresso: dose, derived yield ratio, no water part", () => {
   expect(
     summary(
@@ -52,19 +64,41 @@ test("values round to one decimal; missing parts are skipped; empty recipe → e
   expect(summary(recipeOf({ title: "t" }))).toBe("");
 });
 
-// `ratio` is water ÷ coffee BY MASS, so a volume water summarizes with its unit
-// and still derives no ratio.
-test("volume water summarizes with its unit and derives no ratio", () => {
+test("volume water summarizes with its unit, and its ratio at 1 mL to 1 g", () => {
   expect(
     summary(
       recipeOf({
         title: "t",
         method: "pour_over",
-        coffee: { value: 20, unit: "gram" },
-        water: { value: 320, unit: "milliliter" },
+        coffee: { value: 15, unit: "gram" },
+        water: { value: 225, unit: "milliliter" },
       }),
     ),
-  ).toBe("20 g coffee · 320 mL water");
+  ).toBe("15 g coffee · 225 mL water · 1:15");
+});
+
+test("a ratio beside volume water gives way to the measurements, and water on a yield basis is left out", () => {
+  expect(
+    summary(
+      recipeOf({
+        title: "t",
+        coffee: { value: 15, unit: "gram" },
+        water: { value: 225, unit: "milliliter" },
+        ratio: 16,
+      }),
+    ),
+  ).toBe("15 g coffee · 225 mL water · 1:15");
+  expect(
+    summary(
+      recipeOf({
+        title: "t",
+        basis: "yield",
+        coffee: { value: 15, unit: "gram" },
+        yield: { value: 36, unit: "gram" },
+        water: { value: 50, unit: "gram" },
+      }),
+    ),
+  ).toBe("15 g coffee · 1:2.4");
 });
 
 // A magnitude with no unit says nothing, so the whole part drops.

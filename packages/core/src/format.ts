@@ -1,7 +1,9 @@
 import { gearLabelsFor } from "./gear-labels.js";
+import { present } from "./json.js";
 import type { LabelSet } from "./labels.js";
 import { defaultLabels } from "./labels.js";
 import type {
+  NormalizedAddition,
   NormalizedOriginItem,
   NormalizedParty,
   NormalizedRecipe,
@@ -68,17 +70,39 @@ export const unitSymbol = (u?: string | null): string => (u && UNIT[u]) || "";
 export const fmtClock = (s: number): string =>
   `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
+/**
+ * When the brew finishes, as the recipe states it: one time, the window, or the
+ * time with its window beside it. Never a midpoint, because the spec forbids
+ * presenting a derived point as the author's number.
+ */
+export function fmtFinish(
+  r: Pick<NormalizedRecipe, "finishS" | "finishWindowS">,
+): string {
+  const time = r.finishS !== null ? fmtClock(r.finishS) : "";
+  const { min, max } = r.finishWindowS ?? { min: null, max: null };
+  const window =
+    min !== null && max !== null
+      ? `${fmtClock(min)}–${fmtClock(max)}`
+      : min !== null
+        ? `${fmtClock(min)}+`
+        : max !== null
+          ? `≤${fmtClock(max)}`
+          : "";
+  return time && window ? `${time} (${window})` : time || window;
+}
+
 // Every render surface calls this, so the untimed placeholder stays one decision.
 export const fmtStepTime = (atS: number | null): string =>
   atS !== null ? fmtClock(atS) : "—";
 
-// Formatting only; the ratio itself is derived in normalize().
-export function formatRatio(ratio: number | null): string {
+/** `derived` marks a ratio taken from a window's midpoint — pass a normalized
+ *  recipe's `ratioDerived`. */
+export function formatRatio(ratio: number | null, derived = false): string {
   if (ratio === null) return "";
   const n = Number.isInteger(ratio)
     ? String(ratio)
     : ratio.toFixed(1).replace(/\.0$/, "");
-  return `1 : ${n}`;
+  return `${derived ? "≈ " : ""}1 : ${n}`;
 }
 
 /** Whether `text` already names `variant`, bounded so a run of letters or digits
@@ -97,11 +121,10 @@ export function gearLabel(
   if (typeof g !== "object" || g === null || Array.isArray(g)) return "";
   const o = g as Record<string, unknown>;
   const id = typeof o["id"] === "string" ? o["id"] : "";
-  // An empty label states nothing, so it is absent rather than a name of "".
-  const label =
-    typeof o["label"] === "string" && o["label"] !== "" ? o["label"] : null;
-  const brand = typeof o["brand"] === "string" ? o["brand"] : null;
-  const model = typeof o["model"] === "string" ? o["model"] : null;
+  const label = present(o["label"]);
+  const variant = present(o["variant"]);
+  const brand = present(o["brand"]);
+  const model = present(o["model"]);
   const brandModel = [brand, model].filter(Boolean).join(" ");
   // Spec order (03-recipe.md § Gear object). A KNOWN id resolves to the consumer's
   // own label first, because the id is the wire form and the display string is the
@@ -118,9 +141,8 @@ export function gearLabel(
     // A stated label often already names the variant, so it is added only when the
     // label leaves it out. The match is bounded, so an `S` inside "Switch" is not
     // the variant `S`.
-    const stated = typeof o["variant"] === "string" ? o["variant"] : "";
-    return stated && !namesVariant(label, stated)
-      ? `${label} ${stated}`
+    return variant && !namesVariant(label, variant)
+      ? `${label} ${variant}`
       : label;
   }
   // `custom` marks off-registry gear and is never a product name, so it is the
@@ -129,10 +151,6 @@ export function gearLabel(
   if (!base) return "";
   // The registry names the family; `variant` names which one of it, and no lookup
   // can supply it — so a consumer that drops it loses what the document knew.
-  const variant =
-    typeof o["variant"] === "string" && o["variant"] !== ""
-      ? o["variant"]
-      : null;
   return variant ? `${base} ${variant}` : base;
 }
 
@@ -193,7 +211,8 @@ export function summary(r: NormalizedRecipe): string {
   if (c) parts.push(`${c} coffee`);
   const w = part(r.water);
   if (w) parts.push(`${w} water`);
-  if (r.ratio !== null) parts.push(`1:${round1(r.ratio)}`);
+  if (r.ratio !== null)
+    parts.push(`${r.ratioDerived ? "≈" : ""}1:${round1(r.ratio)}`);
   const t = part(r.waterTemp);
   if (t) parts.push(t);
   return parts.join(" · ");
@@ -224,6 +243,26 @@ export const producerLine = (
       return role ? `${p.name} (${role})` : p.name;
     })
     .join(", ");
+
+/**
+ * One addition as a line of facts joined by " · ". The type shows as itself
+ * where `labels.additionKinds` does not name it. `measurement` is `originLine`'s.
+ */
+export const additionLine = (
+  a: NormalizedAddition,
+  labels: LabelSet,
+  measurement: (m: Measurement | null) => string = fmtMeasurement,
+): string =>
+  [
+    a.type
+      ? roleLabel(labels.additionKinds, a.type)
+      : labels.additionKinds.other,
+    measurement(a.amount),
+    measurement(a.temperature),
+    a.note ?? "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
 /**
  * One origin item as a line of facts joined by " · ". `measurement` renders the

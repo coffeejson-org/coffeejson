@@ -7,13 +7,24 @@ import {
   measurement,
   num,
   objItems,
+  onYieldBasis,
   partyName,
+  present,
+  presentArr,
   str,
   strArr,
 } from "./json.js";
+import { localized, type ReaderLocale } from "./localize.js";
+import { recipeAsRead } from "./repair.js";
 
-const beansOf = (doc: unknown): Association<Record<string, unknown>> =>
-  associate(isObj(doc) ? objItems(doc["beans"]) : [], (b) => str(b["id"]));
+const beansOf = (
+  doc: unknown,
+  locale: ReaderLocale | undefined,
+): Association<Record<string, unknown>> =>
+  associate(
+    (isObj(doc) ? objItems(doc["beans"]) : []).map((b) => localized(b, locale)),
+    (b) => str(b["id"]),
+  );
 
 /**
  * CoffeeJSON → schema.org `Recipe` JSON-LD, for `<script type="application/ld+json">`.
@@ -27,22 +38,25 @@ export function recipeJsonLd(
   options?: {
     /** The page's canonical URL — page knowledge, not document data. */
     url?: string;
+    /** The locale the page shows, as `normalize` takes it, so the two agree. */
+    locale?: ReaderLocale | undefined;
   },
 ): Record<string, unknown> | null {
-  return recipeNode(doc, recipeIndex, beansOf(doc), options);
+  return recipeNode(doc, recipeIndex, beansOf(doc, options?.locale), options);
 }
 
 function recipeNode(
   doc: unknown,
   recipeIndex: number,
   beans: Association<Record<string, unknown>>,
-  options?: { url?: string },
+  options?: { url?: string; locale?: ReaderLocale | undefined },
 ): Record<string, unknown> | null {
   if (!isObj(doc)) return null;
   // Indexed against the RAW array, because `recipeIndex` is a position in the
   // caller's own document and filtering unreadable entries would shift it.
-  const r = arr(doc["recipes"])[recipeIndex];
-  if (!isObj(r)) return null;
+  const stated = arr(doc["recipes"])[recipeIndex];
+  if (!isObj(stated)) return null;
+  const r = recipeAsRead(stated, options?.locale);
   const name = str(r["title"])?.trim();
   if (!name) return null;
 
@@ -52,7 +66,7 @@ function recipeNode(
     name,
   };
   if (options?.url) ld["url"] = options.url;
-  const description = str(r["description"]);
+  const description = present(r["description"]);
   if (description) ld["description"] = description;
   const images = strArr(r["images"]);
   if (images.length) ld["image"] = images;
@@ -121,15 +135,15 @@ function ingredientStrings(
         : `${coffee} coffee`,
     );
   }
-  const water = fmtMeasurement(measurement(r["water"]));
+  const water = onYieldBasis(r) ? "" : fmtMeasurement(measurement(r["water"]));
   if (water) out.push(`${water} water`);
   for (const a of objItems(r["additions"])) {
-    const type = str(a["type"]);
+    const type = present(a["type"]);
     if (!type) continue;
     // `ice` with no amount still marks the recipe iced, so an unquantified
     // addition exports as its type alone.
     const amount = fmtMeasurement(measurement(a["amount"]));
-    const noteText = str(a["note"]);
+    const noteText = present(a["note"]);
     const note = noteText ? ` (${noteText})` : "";
     out.push(amount ? `${amount} ${type}${note}` : `${type}${note}`);
   }
@@ -145,7 +159,7 @@ function stepNode(s: Record<string, unknown>): Record<string, unknown> | null {
     str(s["instruction"])?.trim() || (target ? `Pour to ${target}` : "");
   if (!text) return null;
   const node: Record<string, unknown> = { "@type": "HowToStep", text };
-  const label = str(s["label"]);
+  const label = present(s["label"]);
   if (label) node["name"] = label;
   return node;
 }
@@ -172,12 +186,15 @@ export function beanJsonLd(
      * and each bag's own `sameAs` names its listing.
      */
     url?: string;
+    /** The locale the page shows, as `normalize` takes it. */
+    locale?: ReaderLocale | undefined;
   },
 ): Record<string, unknown> | null {
   if (!isObj(doc)) return null;
   // Indexed against the RAW array, as `recipeJsonLd` is, for the same reason.
-  const b = arr(doc["beans"])[beanIndex];
-  if (!isObj(b)) return null;
+  const stated = arr(doc["beans"])[beanIndex];
+  if (!isObj(stated)) return null;
+  const b = localized(stated, options?.locale);
   const name = str(b["name"])?.trim();
   if (!name) return null;
 
@@ -191,14 +208,19 @@ export function beanJsonLd(
   // (the roaster embedding this on their own product page), `url` already says so.
   const listing = str(b["url"]);
   if (listing && listing !== options?.url) ld["sameAs"] = listing;
-  const description = str(b["description"]);
+  const description = present(b["description"]);
   if (description) ld["description"] = description;
   const images = strArr(b["images"]);
   if (images.length) ld["image"] = images;
   const brand = roasterNode(b["roaster"]);
   if (brand) ld["brand"] = brand;
 
-  const items = isObj(b["origin"]) ? objItems(b["origin"]["items"]) : [];
+  const origin = isObj(b["origin"]) ? b["origin"] : {};
+  const items = objItems(origin["items"]);
+  // A stated blend of one item has components it does not list, so that item is
+  // not the whole coffee.
+  const lot =
+    items.length === 1 && origin["type"] !== "blend" ? items[0]! : null;
   const countries = [
     ...new Set(
       items.map((it) => str(it["country"])).filter((c): c is string => !!c),
@@ -223,9 +245,8 @@ export function beanJsonLd(
   // Lot-level facts export only when there is exactly one lot to attribute them
   // to. A blend's per-component region or altitude belongs to a component the
   // node cannot name, so a blend exports its countries and nothing finer.
-  if (items.length === 1) {
-    const lot = items[0]!;
-    const region = str(lot["region"]);
+  if (lot) {
+    const region = present(lot["region"]);
     if (region) prop("region", region);
     for (const p of objItems(lot["producers"])) {
       const producer = partyName(p);
@@ -233,11 +254,11 @@ export function beanJsonLd(
     }
     const altitude = altitudeNode(lot["altitude"]);
     if (altitude) props.push(altitude);
-    const harvest = str(lot["harvest_time"]);
+    const harvest = present(lot["harvest_time"]);
     if (harvest) prop("harvest_time", harvest);
   }
   const set = (key: string) => {
-    const values = strArr(b[key]);
+    const values = presentArr(b[key]);
     if (values.length) prop(key, values);
   };
   // A member the bag does not state may still be stated by its lots. One lot IS
@@ -247,11 +268,11 @@ export function beanJsonLd(
   // already sanctions. No such reading exists for `varietals`, and every lot's
   // varieties flattened into one list describes no coffee in the bag.
   const fromLots = (key: string): string[] => {
-    const stated = strArr(b[key]);
+    const stated = presentArr(b[key]);
     if (stated.length) return stated;
-    if (items.length === 1) return strArr(items[0]![key]);
+    if (lot) return presentArr(lot[key]);
     return key === "process"
-      ? [...new Set(items.flatMap((it) => strArr(it[key])))]
+      ? [...new Set(items.flatMap((it) => presentArr(it[key])))]
       : [];
   };
   const setFromLots = (key: string) => {
@@ -259,7 +280,7 @@ export function beanJsonLd(
     if (values.length) prop(key, values);
   };
   const text = (key: string) => {
-    const value = str(b[key]);
+    const value = present(b[key]);
     if (value) prop(key, value);
   };
   setFromLots("process");
@@ -342,7 +363,7 @@ function restDaysNode(v: unknown): Record<string, unknown> | null {
  */
 export function documentJsonLd(
   doc: unknown,
-  options?: { url?: string },
+  options?: { url?: string; locale?: ReaderLocale | undefined },
 ): Record<string, unknown>[] {
   const recipes = isObj(doc) ? arr(doc["recipes"]) : [];
   const beans = isObj(doc) ? arr(doc["beans"]) : [];
@@ -351,13 +372,14 @@ export function documentJsonLd(
   ): x is Record<string, unknown> => x !== null;
   // The test is presence, not exportability. An untitled recipe is still what
   // the page is about, and a Product node beside it would describe the wrong
-  // subject.
-  if (recipes.length) {
-    const beanOf = beansOf(doc);
+  // subject. An element that is not an object is no recipe and no bean.
+  if (recipes.some(isObj)) {
+    const beanOf = beansOf(doc, options?.locale);
     return recipes
       .map((_, i) => recipeNode(doc, i, beanOf, options))
       .filter(keep);
   }
-  const beanOptions = beans.length === 1 ? options : undefined;
+  const beanOptions =
+    beans.filter(isObj).length === 1 ? options : { locale: options?.locale };
   return beans.map((_, i) => beanJsonLd(doc, i, beanOptions)).filter(keep);
 }

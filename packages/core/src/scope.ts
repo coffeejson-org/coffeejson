@@ -1,6 +1,6 @@
 import { associate } from "./association.js";
 import type { DecodedDocument } from "./codec.js";
-import { arr, isObj, str } from "./json.js";
+import { arr, isObj, objItems, str } from "./json.js";
 
 // Projections, each a part of a document as a document of its own. Nothing is
 // invented or rewritten, and every member keeps its value. The input is
@@ -30,21 +30,23 @@ function project(
   return out as unknown as DecodedDocument;
 }
 
-const idOf = (m: unknown): string | null => (isObj(m) ? str(m["id"]) : null);
+const idOf = (m: Record<string, unknown>): string | null => str(m["id"]);
 
-// Rule in `association.ts`. A tasting's own coffee wins over the recipe's, so the
-// recipe's bean alone would hand over a cup whose coffee is missing. Source order,
-// so a one-recipe document projects to itself byte for byte.
+// Rule in `association.ts`, over the objects alone: an element that is not an
+// object is ignored and does not count, so one bean beside a `null` is still the
+// co-located bean. A tasting's own coffee wins over the recipe's, so the recipe's
+// bean alone would hand over a cup whose coffee is missing. Source order, so a
+// one-recipe document projects to itself byte for byte.
 function beansFor(
   doc: Record<string, unknown>,
   recipe: Record<string, unknown>,
-  tastings: readonly unknown[],
+  tastings: readonly Record<string, unknown>[],
 ): unknown[] {
-  const beans = arr(doc["beans"]);
+  const beans = objItems(doc["beans"]);
   const beanOf = associate(beans, idOf);
-  const wanted = new Set<unknown>(beanOf.all(str(recipe["bean_ref"])));
+  const wanted = new Set(beanOf.all(str(recipe["bean_ref"])));
   for (const tasting of tastings) {
-    const named = beanOf.one(isObj(tasting) ? str(tasting["bean_ref"]) : null);
+    const named = beanOf.one(str(tasting["bean_ref"]));
     if (named !== null) wanted.add(named);
   }
   return beans.filter((b) => wanted.has(b));
@@ -55,12 +57,12 @@ function beansFor(
 function tastingsFor(
   doc: Record<string, unknown>,
   refKey: "recipe_ref" | "bean_ref",
-  members: unknown[],
+  members: unknown,
   target: unknown,
-): unknown[] {
-  const memberOf = associate(members, idOf);
-  return arr(doc["tastings"]).filter(
-    (t) => memberOf.one(isObj(t) ? str(t[refKey]) : null) === target,
+): Record<string, unknown>[] {
+  const memberOf = associate(objItems(members), idOf);
+  return objItems(doc["tastings"]).filter(
+    (t) => memberOf.one(str(t[refKey])) === target,
   );
 }
 
@@ -78,7 +80,7 @@ export function scopeToRecipe(
   // own document and dropping unreadable entries would shift every later one.
   const recipe = arr(doc["recipes"])[index];
   if (!isObj(recipe)) return null;
-  const tastings = tastingsFor(doc, "recipe_ref", arr(doc["recipes"]), recipe);
+  const tastings = tastingsFor(doc, "recipe_ref", doc["recipes"], recipe);
   return project(doc, {
     beans: beansFor(doc, recipe, tastings),
     recipes: [recipe],
@@ -101,6 +103,6 @@ export function scopeToBean(
   return project(doc, {
     beans: [bean],
     recipes: null,
-    tastings: tastingsFor(doc, "bean_ref", arr(doc["beans"]), bean),
+    tastings: tastingsFor(doc, "bean_ref", doc["beans"], bean),
   });
 }

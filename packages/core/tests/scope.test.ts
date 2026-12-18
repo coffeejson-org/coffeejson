@@ -286,6 +286,34 @@ describe("association rule", () => {
   });
 });
 
+describe("a collection element that is not an object is ignored", () => {
+  const doc = {
+    coffeejson: "1.0",
+    beans: [null, bean("b1", "Sermon")],
+    recipes: [17, recipe("Dwell")],
+    tastings: ["x", { id: "t1", rating: 4 }],
+  };
+
+  it("does not count as a bean, so the one bean that is read is still the co-located one", () => {
+    expect(scopeToRecipe(doc, 1)).toEqual({
+      coffeejson: "1.0",
+      beans: [doc.beans[1]],
+      recipes: [doc.recipes[1]],
+      tastings: [doc.tastings[1]],
+    });
+    expect(scopeToBean(doc, 1)).toEqual({
+      coffeejson: "1.0",
+      beans: [doc.beans[1]],
+      tastings: [doc.tastings[1]],
+    });
+  });
+
+  it("is no entity to project", () => {
+    expect(scopeToRecipe(doc, 0)).toBeNull();
+    expect(scopeToBean(doc, 0)).toBeNull();
+  });
+});
+
 describe("projecting tastings", () => {
   const library = {
     coffeejson: "1.0",

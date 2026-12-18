@@ -7,6 +7,7 @@
 | `fixtures/valid/` | Every conformant shape the format defines | Your **consumer** imports each one cleanly |
 | `fixtures/invalid/` | The producer gate | Your **emitter** never produces these shapes. Your importer stays lenient about most of them |
 | `fixtures/transport/scan-vectors.json` | Link intake, acceptance and rejection both | Your scanner or link handler gives each vector's stated outcome, and gives a rejection the vector's own stated reason |
+| `fixtures/repair/repair-vectors.json` | How your reader reads a document that breaks a producer rule | Your reader gives each `document` the result it gives its `reads_as`, refuses each `refuse` vector for its stated reason, and computes the `extraction_yields` a vector states, if it computes any |
 
 `fixtures/README.md` tables what each individual fixture exercises. Read them
 when one fails.

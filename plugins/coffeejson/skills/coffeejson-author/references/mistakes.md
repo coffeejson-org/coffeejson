@@ -19,7 +19,7 @@ mistakes in `/agents.md` on the canonical host.
 | `"type": "pour"` on a step | `"kind": "pour"` | The member is `kind`. Not `type`, not `step`, not `action`. |
 | `"duration_s": 10` | `"action_duration_s": 10` | `action_duration_s` is how long the action takes. There is no `duration_s`. |
 | `"label": "Bloom"` | omit `label`, and set `"kind": "bloom"` | A derived or default label freezes one language into the data. Each consumer renders its own. |
-| `"action_duration_s": null`, `"beans": []`, `"brand": ""` | leave the member out | Absence is the null. The authoring schema rejects the empty forms; the runtime schema carries them in silence. |
+| `"action_duration_s": null`, `"beans": []`, `"brand": ""` | leave the member out | Absence is the null. The authoring schema rejects the first two, and no schema rejects an empty `brand`. |
 | `"unit": "cc"` | `"unit": "milliliter"` | `cc` is a display spelling of the same unit and is not a wire value. |
 
 ## Shapes a table row cannot show

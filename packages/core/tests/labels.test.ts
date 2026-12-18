@@ -196,3 +196,12 @@ test("every decode reason has a default sentence, and re-wording is key-by-key",
     defaultLabels.decodeErrors.no_payload,
   );
 });
+
+test("an untitled recipe has a fallback label, as a bean has", () => {
+  expect(defaultLabels.recipeFallback).toBe("Untitled recipe");
+  expect(mergeLabels().recipeFallback).toBe("Untitled recipe");
+  expect(mergeLabels({ recipeFallback: "無題のレシピ" }).recipeFallback).toBe(
+    "無題のレシピ",
+  );
+  expect(mergeLabels({ badge: "Pick" }).recipeFallback).toBe("Untitled recipe");
+});

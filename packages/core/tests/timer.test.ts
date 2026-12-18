@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import type { NormalizedRecipe, NormalizedStep } from "../src/normalize";
 import { normalize } from "../src/normalize";
-import { hasSchedule, timerState } from "../src/timer";
+import { brewEndS, hasSchedule, timerState } from "../src/timer";
 
 const recipe = (name: string): NormalizedRecipe =>
   normalize(
@@ -159,5 +159,52 @@ describe("hasSchedule — gates the brew-along affordance", () => {
         }),
       ),
     ).toBe(false);
+  });
+});
+
+describe("the timer finds the end of the brew in the recipe", () => {
+  const steps: NormalizedStep[] = [
+    { kind: null, atS: 0, toWater: null, pourDelta: null, text: "Bloom" },
+    { kind: null, atS: 90, toWater: null, pourDelta: null, text: "Pour" },
+  ];
+  const timed = (
+    finishS: number | null,
+    finishWindowS: { min: number | null; max: number | null } | null,
+  ) => ({ steps, finishS, finishWindowS });
+
+  test("a stated finish is the end, whatever window stands beside it", () => {
+    expect(brewEndS(timed(150, null))).toBe(150);
+    expect(brewEndS(timed(150, { min: 120, max: 180 }))).toBe(150);
+  });
+
+  test("a brew printed as a window ends when the window does", () => {
+    expect(brewEndS(timed(null, { min: 120, max: 150 }))).toBe(150);
+    expect(brewEndS(timed(null, { min: null, max: 180 }))).toBe(180);
+    expect(brewEndS(timed(null, { min: 120, max: null }))).toBe(120);
+  });
+
+  test("a recipe that states neither has no end of its own", () => {
+    expect(brewEndS(timed(null, null))).toBeNull();
+    expect(brewEndS({ finishS: null })).toBeNull();
+  });
+
+  test("given the recipe, the timer is not finished at its last cue while the window is open", () => {
+    const windowed = timed(null, { min: 120, max: 150 });
+    expect(timerState(windowed, 100, none).finished).toBe(false);
+    expect(timerState(windowed, 149, none).finished).toBe(false);
+    expect(timerState(windowed, 150, none).finished).toBe(true);
+  });
+
+  test("given the recipe, it answers as it does for the same steps and end", () => {
+    const stated = timed(150, null);
+    for (const elapsed of [0, 40, 95, 149, 150, 400])
+      expect(timerState(stated, elapsed, none)).toEqual(
+        timerState(steps, 150, elapsed, none),
+      );
+  });
+
+  test("the call with steps and one end second still ends where it is told to", () => {
+    expect(timerState(steps, null, 95, none).finished).toBe(true);
+    expect(timerState(steps, 150, 95, none).finished).toBe(false);
   });
 });

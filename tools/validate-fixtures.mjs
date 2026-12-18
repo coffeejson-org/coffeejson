@@ -16,6 +16,12 @@
 //      ones at the newest released format and the ones here;
 //   8. every release in spec/ holds the bytes that spec/SHA256SUMS recorded,
 //      and every format tag is a release in spec/ or one from before it.
+//   9. every round-trip vector in fixtures/round-trip/ survives the writers
+//      @coffeejson/core has, and fails a writer that emits grams for it.
+//  10. every repair vector in fixtures/repair/ reads as its stated document, or
+//      is refused for its stated reason.
+//  11. every warning vector in fixtures/warning/ draws a warning from
+//      @coffeejson/core at each place it names, and at no other.
 // Exits non-zero on any unexpected result.
 
 import { execFile } from "node:child_process";
@@ -1371,8 +1377,30 @@ const citableHeadings = headingsOf(
     ].map((f) => join(root, f)),
   ].map((f) => readFileSync(f, "utf8")),
 );
+// The reference implementations, as the status table of the versioning chapter
+// names them in its first cell.
+const referencePackages = [
+  ...(
+    readFileSync(join(root, "docs/spec/07-versioning.md"), "utf8")
+      .split("\n")
+      .find(
+        (line) =>
+          line.startsWith("|") && line.includes("Reference implementations"),
+      )
+      ?.split("|")[1] ?? ""
+  ).matchAll(/`([^`]+)`/g),
+].map((m) => m[1]);
+referencePackages.length > 0
+  ? ok(
+      `skills — the specification names ${referencePackages.length} reference implementations`,
+    )
+  : fail(
+      "skills — the specification names its reference implementations",
+      "no row of the status table in docs/spec/07-versioning.md says so: re-point the extractor",
+    );
 const skillProblems = skillFindings({
   files: skillFiles,
+  referencePackages,
   exists: (rel) =>
     rel.includes("*")
       ? globSync(rel, { cwd: root }).length > 0
@@ -1551,6 +1579,16 @@ for (const [rule, label, seed, options] of [
     "empty",
     "a plugin with no plugin.json",
     (files) => files.delete("plugins/coffeejson/plugin.json"),
+  ],
+  [
+    "packages",
+    "a reference implementation the SDK page has no section for",
+    (files) =>
+      files.set(
+        "plugins/coffeejson/skills/coffeejson-integration/references/sdk-surfaces.md",
+        "# The reference SDKs\n\n## `@coffeejson/core`\n",
+      ),
+    { referencePackages: ["@coffeejson/core", "coffeejson-python"] },
   ],
 ])
   probeFindings(seed, options).some(
@@ -1973,7 +2011,22 @@ consistencyFindings("probe", {
       "consistency probe: a coupled window whose low end misses the ratio is caught",
       "seeded document produced no finding",
     );
-// Ounce is a mass, so it compares against grams; only the volume unit declines.
+// Recipe § Water quantity: water by volume counts 1 mL as 1 g, so its ratio is checked.
+consistencyFindings("probe", {
+  recipes: [
+    {
+      coffee: { value: 15, unit: "gram" },
+      water: { value: 225, unit: "milliliter" },
+      ratio: 17,
+    },
+  ],
+}).some((f) => f.error?.includes("authoritative"))
+  ? ok("consistency probe: a ratio beside water by volume is compared")
+  : fail(
+      "consistency probe: a ratio beside water by volume is compared",
+      "seeded document produced no finding",
+    );
+// Ounce is a mass, so it compares against grams.
 consistencyFindings("probe", {
   recipes: [
     {
@@ -2010,6 +2063,71 @@ for (const [what, doc, expect] of [
     "a milliliter schedule that reaches it",
     pours("milliliter", 225, 225),
     null,
+  ],
+  // One of the warnings `documentWarnings` gives, to show that they reach this
+  // sweep. Where each is drawn is in fixtures/warning/, checked below.
+  [
+    "a per-pour amount written as the target",
+    pours("milliliter", 60, 50, 40, 60),
+    "lower than an earlier",
+  ],
+  [
+    "a falling target on a recipe that states a ratio and no water",
+    {
+      recipes: [
+        {
+          coffee: { value: 15, unit: "gram" },
+          ratio: 16,
+          steps: [
+            { to_water: { value: 5, unit: "ounce" } },
+            { to_water: { value: 100, unit: "gram" } },
+          ],
+        },
+      ],
+    },
+    "lower than an earlier",
+  ],
+  [
+    "a ratio beside water by volume that the measurements bear out",
+    {
+      recipes: [
+        {
+          coffee: { value: 15, unit: "gram" },
+          water: { value: 225, unit: "milliliter" },
+          ratio: 15,
+        },
+      ],
+    },
+    null,
+  ],
+  [
+    "a schedule in grams that reaches water in milliliters",
+    {
+      recipes: [
+        {
+          coffee: { value: 15, unit: "gram" },
+          water: { value: 225, unit: "milliliter" },
+          steps: [
+            { to_water: { value: 45, unit: "gram" } },
+            { to_water: { value: 225, unit: "gram" } },
+          ],
+        },
+      ],
+    },
+    null,
+  ],
+  [
+    "a pour in grams above water in milliliters",
+    {
+      recipes: [
+        {
+          coffee: { value: 15, unit: "gram" },
+          water: { value: 225, unit: "milliliter" },
+          steps: [{ to_water: { value: 240, unit: "gram" } }],
+        },
+      ],
+    },
+    "above",
   ],
 ]) {
   const warned = consistencyFindings("probe", doc).filter(
@@ -2121,9 +2239,13 @@ const decodeShareUrl = (input) => {
     return {
       rejected: "a coffeejson major version this consumer does not support",
     };
-  // docs/spec/02-envelope.md: absent and empty state the same thing, so one test
-  // covers both, and a non-array reads as absent.
-  const carries = (key) => Array.isArray(doc[key]) && doc[key].length > 0;
+  // docs/spec/02-envelope.md: absent and empty state the same thing, a non-array
+  // reads as absent, and an element that is not an object does not count.
+  const carries = (key) =>
+    Array.isArray(doc[key]) &&
+    doc[key].some(
+      (e) => typeof e === "object" && e !== null && !Array.isArray(e),
+    );
   if (!carries("beans") && !carries("recipes"))
     return {
       rejected: "neither a non-empty beans nor a non-empty recipes collection",
@@ -2237,6 +2359,201 @@ if (bomDoc) {
   validate(bomDoc)
     ? ok("the mark discarded, the document validates")
     : fail("the mark discarded, the document validates", errorText());
+}
+
+section(
+  "round-trip vectors — what a consumer reads and writes back keeps what it states",
+);
+// A consumer's writer is its own, so the vector states only what the written
+// document must hold, at a JSON Pointer. The reference writer here passes the
+// document through; core has no writer from its normalized model to a document,
+// and `encodePayload` refuses one.
+const pointerAt = (doc, pointer) =>
+  pointer
+    .split("/")
+    .slice(1)
+    .map((t) => t.replace(/~1/g, "/").replace(/~0/g, "~"))
+    .reduce((node, token) => (node == null ? undefined : node[token]), doc);
+const lostFrom = (written, preserve) =>
+  preserve
+    .filter(
+      ({ pointer, value }) =>
+        !isDeepStrictEqual(pointerAt(written, pointer), value),
+    )
+    .map(
+      ({ pointer, value }) =>
+        `${pointer} holds ${JSON.stringify(pointerAt(written, pointer))}, not ${JSON.stringify(value)}`,
+    );
+const {
+  checkEnvelope,
+  documentWarnings,
+  normalize,
+  encodePayload,
+  scopeToRecipe,
+} = await builtCore();
+const roundTrip = JSON.parse(
+  readFileSync(
+    join(root, "fixtures", "round-trip", "round-trip-vectors.json"),
+    "utf8",
+  ),
+);
+const referenceWriters = {
+  "a share link built and scanned back": (doc) => {
+    const r = decodeScanned(`https://coffeejson.org/r?d=${encodePayload(doc)}`);
+    return r.ok ? r.document : null;
+  },
+  "each recipe scoped to a document of its own": (doc) => scopeToRecipe(doc, 0),
+};
+// The probe a vector must fail: a writer that turns the stated milliliters into
+// their nominal grams, the way a consumer storing only a mass writes back.
+const gramsWriter = (doc) =>
+  JSON.parse(JSON.stringify(doc), (_key, v) =>
+    v && typeof v === "object" && v.unit === "milliliter"
+      ? { ...v, unit: "gram" }
+      : v,
+  );
+for (const vector of roundTrip.vectors) {
+  const label = `round-trip ${vector.name}`;
+  validate(vector.document)
+    ? ok(`${label}: the document validates`)
+    : fail(`${label}: the document validates`, errorText());
+  const unread = lostFrom(vector.document, vector.preserve);
+  unread.length === 0
+    ? ok(`${label}: the document states what the vector preserves`)
+    : fail(
+        `${label}: the document states what the vector preserves`,
+        unread.join("\n"),
+      );
+  for (const [name, write] of Object.entries(referenceWriters)) {
+    const written = write(vector.document);
+    const lost = written
+      ? lostFrom(written, vector.preserve)
+      : ["the writer gave no document"];
+    lost.length === 0
+      ? ok(`${label}: ${name}`)
+      : fail(`${label}: ${name}`, lost.join("\n"));
+  }
+  const recipe = normalize(vector.document).recipes[0];
+  const water = vector.preserve.find((p) => p.pointer === "/recipes/0/water");
+  !water || isDeepStrictEqual(recipe?.water, water.value)
+    ? ok(`${label}: normalize keeps the stated water`)
+    : fail(
+        `${label}: normalize keeps the stated water`,
+        JSON.stringify(recipe?.water),
+      );
+  if (!vector.preserve.some(({ value }) => value?.unit === "milliliter"))
+    continue;
+  lostFrom(gramsWriter(vector.document), vector.preserve).length > 0
+    ? ok(`${label}: a writer that emits grams fails it`)
+    : fail(
+        `${label}: a writer that emits grams fails it`,
+        "the grams writer kept every preserved value",
+      );
+}
+
+section(
+  "repair vectors — a document that breaks a producer rule reads as the vector says",
+);
+// A vector asks nothing of a reader's model: `document` and `reads_as` go
+// through one reader, and the two results are compared.
+const repair = JSON.parse(
+  readFileSync(join(root, "fixtures", "repair", "repair-vectors.json"), "utf8"),
+);
+for (const vector of repair.vectors) {
+  const label = `repair ${vector.name}`;
+  // Checked both ways, as `reads_as_conformant` is below.
+  const accepted = vector.document_conformant === true;
+  const expected = `${label}: the authoring schema ${accepted ? "accepts" : "refuses"} the document`;
+  validateAuthoring(vector.document) === accepted
+    ? ok(expected)
+    : fail(
+        expected,
+        accepted
+          ? JSON.stringify(validateAuthoring.errors?.slice(0, 2))
+          : "it accepts it",
+      );
+  if ("refuse" in vector) {
+    const refused = checkEnvelope(vector.document);
+    !refused.ok && refused.error.kind === vector.refuse
+      ? ok(`${label}: refused as ${vector.refuse}`)
+      : fail(`${label}: refused as ${vector.refuse}`, JSON.stringify(refused));
+    continue;
+  }
+  if ("extraction_yields" in vector) {
+    const derived = normalize(vector.document).tastings.map(
+      (t) => t.extractionYield,
+    );
+    isDeepStrictEqual(derived, vector.extraction_yields)
+      ? ok(`${label}: the extraction yields are as stated`)
+      : fail(
+          `${label}: the extraction yields are as stated`,
+          JSON.stringify(derived),
+        );
+    continue;
+  }
+  if (!("reads_as" in vector)) {
+    fail(label, "the vector states no result");
+    continue;
+  }
+  // Checked both ways, so a vector cannot keep the mark after its `reads_as`
+  // became a document the schema accepts.
+  const conformant = vector.reads_as_conformant !== false;
+  const stated = `${label}: reads_as is ${conformant ? "conformant" : "nonconformant, as the vector says"}`;
+  validate(vector.reads_as) === conformant
+    ? ok(stated)
+    : fail(stated, conformant ? errorText() : "the schema accepts it");
+  isDeepStrictEqual(normalize(vector.document), normalize(vector.reads_as))
+    ? ok(`${label}: normalize reads both alike`)
+    : fail(
+        `${label}: normalize reads both alike`,
+        JSON.stringify(normalize(vector.document)),
+      );
+}
+
+section(
+  "warning vectors — a validator warns at each place a vector names, and at no other",
+);
+// Compared as a set of JSON Pointers: the order and the words of a warning are
+// each validator's own. Not as two sorted lists, which fail a validator that
+// warns of two things at one place.
+const samePlaces = (warned, stated) =>
+  isDeepStrictEqual(new Set(warned), new Set(stated));
+for (const [what, warned, same] of [
+  ["a place warned of twice is that place once", ["/a", "/a"], true],
+  ["a place too many is caught", ["/a", "/b"], false],
+  ["a place too few is caught", [], false],
+])
+  samePlaces(warned, ["/a"]) === same
+    ? ok(`warning probe: ${what}`)
+    : fail(
+        `warning probe: ${what}`,
+        `${JSON.stringify(warned)} compared with ["/a"]`,
+      );
+const warningVectors = JSON.parse(
+  readFileSync(
+    join(root, "fixtures", "warning", "warning-vectors.json"),
+    "utf8",
+  ),
+);
+for (const vector of warningVectors.vectors) {
+  const label = `warning ${vector.name}`;
+  validate(vector.document)
+    ? ok(`${label}: the document validates`)
+    : fail(`${label}: the document validates`, errorText());
+  // The command line's `--strict` must answer "valid" for it as well.
+  validateAuthoring(vector.document)
+    ? ok(`${label}: the document passes the authoring schema`)
+    : fail(
+        `${label}: the document passes the authoring schema`,
+        JSON.stringify(validateAuthoring.errors?.slice(0, 2)),
+      );
+  const warned = documentWarnings(vector.document).map((w) => w.path);
+  samePlaces(warned, vector.warnings)
+    ? ok(`${label}: warned of at ${vector.warnings.join(", ") || "no place"}`)
+    : fail(
+        `${label}: warned of at ${vector.warnings.join(", ") || "no place"}`,
+        `warned of at ${warned.join(", ") || "no place"}`,
+      );
 }
 
 closeSection();

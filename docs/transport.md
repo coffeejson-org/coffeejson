@@ -170,6 +170,15 @@ consequences shape what a share link can do:
   with no app. Under the query binding it can also render a server-side
   preview (for example link-unfurl cards) if the operator chooses.
 
+A **format host** serves that page for any producer's links, so a producer needs
+no domain of its own. `https://coffeejson.org/r` is one:
+`https://coffeejson.org/r?d=…` opens a document from any producer, with no
+registration. Printed codes carry that address, so it stays, with its `d`
+parameter and both [payload forms](#encoding). The page decodes the document in
+the browser, and neither stores nor logs the payload. Its web server receives the
+payload in the request, as every host's does
+([Privacy](#privacy-honestly)).
+
 ## QR code
 
 A QR code encodes the **same payload** as the share URL: either the
@@ -182,11 +191,13 @@ density, a short hosted URL that resolves to the document.
   registration, from [any host's](#accepting-links-from-any-host) code. The
   cost is a denser code as the payload grows.
 - A **hosted-URL QR** stays sparse and is updatable after printing. The cost
-  is a resolver and a network connection to fetch the document.
+  is a resolver and a network connection to fetch the document. A reader that
+  does not fetch tells the user that the code points at a hosted document it did
+  not open.
 
 The choice is the producer's. The binding is host-agnostic. A roaster prints
 the QR against its **own domain** if it wants the scan to land on its page, or
-against a neutral format host.
+against a neutral [format host](#deep-linking-and-the-fallback-page).
 
 ### Printed on a bag
 

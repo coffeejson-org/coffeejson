@@ -130,16 +130,37 @@ const parsed = (text) => {
   }
 };
 
+// The page that names each reference implementation by its exact exports.
+const SDK_PAGE =
+  "plugins/coffeejson/skills/coffeejson-integration/references/sdk-surfaces.md";
+
 export function skillFindings({
   files,
   exists,
   headings,
   versionAllow,
   isLink,
+  referencePackages = [],
 }) {
   const findings = [];
   const report = (rule, path, error) =>
     findings.push({ label: `${rule} ${path}`, error });
+
+  // An agent that reads the page takes its list as the whole of it, so a
+  // reference implementation the specification names and the page leaves out
+  // is one the agent never offers.
+  if (files.has(SDK_PAGE)) {
+    const sections = new Set(
+      [...files.get(SDK_PAGE).matchAll(/^## `([^`]+)`$/gm)].map((m) => m[1]),
+    );
+    for (const name of referencePackages)
+      if (!sections.has(name))
+        report(
+          "packages",
+          SDK_PAGE,
+          `no section for ${name}, a reference implementation the specification names`,
+        );
+  }
 
   const skillRoots = [...files.keys()]
     .map((path) => /^(plugins\/[^/]+)\/skills\/([^/]+)\/SKILL\.md$/.exec(path))

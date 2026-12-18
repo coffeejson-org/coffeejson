@@ -74,6 +74,7 @@ describe("the same label overrides re-word both renderers alike", () => {
     grindSizes: { medium: "Mittel" },
     producerRoles: { farm: "Hof" },
     beanFallback: "Kaffee",
+    recipeFallback: "Rezept ohne Titel",
     badge: "Empfohlen",
   };
 
@@ -147,5 +148,28 @@ describe("the element's stylesheet is the React skin's card rules", () => {
     expect(props.length).toBeGreaterThan(5);
     for (const [, name, value] of props)
       expect(ours.get(":host")).toContain(`${name}: ${value};`);
+  });
+});
+
+describe("a recipe with no title reads the same in both", () => {
+  const doc = {
+    coffeejson: "1.0",
+    recipes: [{ title: " ", coffee: { value: 15, unit: "gram" } }],
+  };
+  test.each([
+    ["Untitled recipe", undefined],
+    ["Rezept ohne Titel", { recipeFallback: "Rezept ohne Titel" }],
+  ])("%s", (shown, labels) => {
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(
+      <CoffeeJSONView doc={doc} config={labels ? { labels } : undefined} />,
+    );
+    const element = renderView(
+      normalize(doc),
+      { labels: mergeLabels(labels), units: "as-authored", locale: "en" },
+      document,
+    );
+    expect(words(host.querySelector(".cj-title"))).toBe(shown);
+    expect(words(element?.querySelector(".cj-title") ?? null)).toBe(shown);
   });
 });

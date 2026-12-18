@@ -50,7 +50,7 @@ test("decode a share link and read a recipe", () => {
 
   const lines = [
     recipe.title,
-    `${recipe.method} · ${fmtMeasurement(recipe.coffee)} → ${fmtMeasurement(recipe.water)} · ${formatRatio(recipe.ratio)}`,
+    `${recipe.method} · ${fmtMeasurement(recipe.coffee)} → ${fmtMeasurement(recipe.water)} · ${formatRatio(recipe.ratio, recipe.ratioDerived)}`,
     ...recipe.steps.map(
       (s) => `${fmtClock(s.atS!)} ${s.text} → ${fmtMeasurement(s.toWater)}`,
     ),

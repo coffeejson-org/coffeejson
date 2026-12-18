@@ -1,5 +1,9 @@
-import type { NormalizedStep, TimerState } from "@coffeejson/core";
-import { timerState } from "@coffeejson/core";
+import type {
+  NormalizedRecipe,
+  NormalizedStep,
+  TimerState,
+} from "@coffeejson/core";
+import { brewEndS, timerState } from "@coffeejson/core";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 export interface BrewAlongState {
@@ -25,13 +29,36 @@ const leadingUntimed = (steps: readonly NormalizedStep[]): Set<number> => {
 // `steps` or `finishS`, because a consumer calling normalize() in a component body
 // passes a new array every render and an effect listing it would restart each
 // time. The inputs live in a ref and the effect depends on `running` alone.
+/**
+ * Given the recipe, the clock runs to the end of the brew, which for one
+ * printed as a window is the window's last second. `autoStart` (default) starts
+ * on mount. Pass `false` to hold idle at 0, behind a "Start" button or a
+ * pre-start countdown, until the consumer calls `start()`.
+ */
+export function useBrewAlong(
+  recipe: Pick<NormalizedRecipe, "steps" | "finishS"> &
+    Partial<Pick<NormalizedRecipe, "finishWindowS">>,
+  autoStart?: boolean,
+): BrewAlongState;
+/** Given the steps and the one second to run to, for a consumer with an end of
+ *  its own. `finishS: null` ends the brew at its last cue. */
 export function useBrewAlong(
   steps: NormalizedStep[],
   finishS: number | null,
-  // Auto-start on mount (default). Pass `false` to hold idle at 0 — e.g. behind a
-  // "Start" button or a pre-start countdown — until the consumer calls `start()`.
-  autoStart = true,
+  autoStart?: boolean,
+): BrewAlongState;
+export function useBrewAlong(
+  brew:
+    | NormalizedStep[]
+    | (Pick<NormalizedRecipe, "steps" | "finishS"> &
+        Partial<Pick<NormalizedRecipe, "finishWindowS">>),
+  second?: number | null | boolean,
+  third = true,
 ): BrewAlongState {
+  const fromRecipe = !Array.isArray(brew);
+  const steps = fromRecipe ? brew.steps : brew;
+  const finishS = fromRecipe ? brewEndS(brew) : (second as number | null);
+  const autoStart = fromRecipe ? second !== false : third;
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(autoStart);
   const [, force] = useReducer((n: number) => n + 1, 0);
@@ -48,9 +75,9 @@ export function useBrewAlong(
 
   // Kept current by an effect rather than a dependency list, so `tick` reads a
   // value at most one commit old — immaterial against a 250 ms tick.
-  const inputs = useRef({ steps, finishS, elapsed });
+  const inputs = useRef({ steps, finishS, elapsed, running });
   useEffect(() => {
-    inputs.current = { steps, finishS, elapsed };
+    inputs.current = { steps, finishS, elapsed, running };
   });
 
   useEffect(() => {
@@ -108,8 +135,15 @@ export function useBrewAlong(
       pausedTotal.current += performance.now() - pausedAt.current;
       pausedAt.current = null;
       setRunning(true);
+      return;
     }
-  }, []);
+    // Idle at zero, after a reset or with `autoStart` off, the control a
+    // consumer draws for a stopped clock is this one, so it starts the brew.
+    // Through `rewind` and not by setting `running` alone: a reset stamps its
+    // own time, and the clock would begin at however long the person waited. A
+    // finished brew stands past zero, and stays finished.
+    if (!inputs.current.running && inputs.current.elapsed === 0) rewind(true);
+  }, [rewind]);
   const reset = useCallback(() => rewind(false), [rewind]);
   // One identity for the life of the component, because depending on `elapsed`
   // would re-render every consumer holding it four times a second.

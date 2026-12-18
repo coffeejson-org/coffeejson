@@ -15,6 +15,7 @@ export const OWNER = {
   "document.generator": { ts: ["DocumentGenerator"], swift: ["Generator"] },
   "bean.rest_days": { ts: ["RestWindow"], swift: ["RestDays"] },
   recipe: { ts: ["Recipe"], swift: ["Recipe"] },
+  "recipe.finish_window_s": { ts: ["FinishWindow"], swift: ["FinishWindow"] },
   bean: { ts: ["Bean"], swift: ["Bean"] },
   tasting: { ts: ["Tasting"], swift: ["Tasting"] },
   "tasting.perceived": { ts: ["PerceivedAxes"], swift: ["PerceivedAxes"] },

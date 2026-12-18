@@ -23,7 +23,7 @@ export const DECODE_ERROR_KINDS = [
   "unrecognized_encoding",
   /** A damaged zlib stream — bad frame or failed checksum. */
   "damaged_compression",
-  /** The document exceeds the 8192-byte cap, as sent or after inflating. */
+  /** The JSON document is past 8192 bytes, plain or after inflating. */
   "too_large",
   "not_utf8",
   /** Valid UTF-8, but not JSON. */
@@ -32,8 +32,8 @@ export const DECODE_ERROR_KINDS = [
   "not_a_document",
   /** A major version this build does not support. */
   "unsupported_version",
-  /** Neither a non-empty `beans` nor a non-empty `recipes` — the envelope
-   *  requires one, so this document names nothing to act on. */
+  /** Neither `beans` nor `recipes` holds an object — the envelope requires
+   *  one, so this document names nothing to act on. */
   "empty_document",
   /** The scanned text is not a URL at all — `decodeScanned` only. */
   "not_a_url",
@@ -46,11 +46,11 @@ export type DecodeError = {
   detail?: string;
 };
 /**
- * All that a decode establishes is an envelope past the version gate,
- * carrying a non-empty `beans` or `recipes`. Nothing inside a collection was
- * read, so its elements are `unknown` — `normalize` is the typed read, and it
- * takes an unchecked value. A `CoffeeJSONDocument` is one of these; a decode
- * does not prove the reverse.
+ * All that a decode establishes is an envelope past the version gate, with an
+ * object in `beans` or in `recipes`. Nothing inside a collection was read, and
+ * another element of it can be anything, so its elements are `unknown` —
+ * `normalize` is the typed read, and it takes an unchecked value. A
+ * `CoffeeJSONDocument` is one of these; a decode does not prove the reverse.
  */
 export interface DecodedDocument {
   coffeejson: string;
@@ -152,8 +152,10 @@ export function decodeDocumentText(text: string): DecodeResult {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text.replace(/^\uFEFF/, ""));
-  } catch {
-    return err("not_json");
+  } catch (e) {
+    // The parser's own words say where the text breaks. A link's payload gets
+    // none, because a position inside a payload helps no one.
+    return err("not_json", e instanceof Error ? e.message : undefined);
   }
   return checkEnvelope(parsed);
 }
@@ -162,14 +164,17 @@ export function decodeDocumentText(text: string): DecodeResult {
  * The envelope check on already-parsed JSON — a POST body, an uploaded file, a
  * paste. Same rules and same reason vocabulary as a decoded share link, so two
  * paths into one app do not answer differently. It accepts a JSON object
- * carrying a `coffeejson` version of a major this build reads, naming at least
- * one non-empty `beans` or `recipes`. Nothing past that; see `DecodeError`.
+ * carrying a `coffeejson` version of a major this build reads, with at least
+ * one object in `beans` or in `recipes`. Nothing past that; see `DecodeError`.
  */
 export function checkEnvelope(value: unknown): DecodeResult {
   if (typeof value !== "object" || value === null || Array.isArray(value))
-    return err("not_a_document");
+    return err("not_a_document", "the JSON is not an object");
   const version = (value as Record<string, unknown>)["coffeejson"];
-  if (typeof version !== "string") return err("not_a_document");
+  if (version === undefined)
+    return err("not_a_document", 'no "coffeejson" member');
+  if (typeof version !== "string")
+    return err("not_a_document", '"coffeejson" is not a string');
   // MAJOR.MINOR, no patch component and no leading zero on the major — the wire
   // grammar the schema pins. A spelling outside it names no major to gate on.
   const major = /^(0|[1-9][0-9]*)\.[0-9]+$/.exec(version)?.[1];
@@ -177,14 +182,19 @@ export function checkEnvelope(value: unknown): DecodeResult {
     return err("unsupported_version", version);
   // Absent and empty are one claim, and a `tastings`-only document is the same
   // rejection — a tasting evaluates something the document must also carry.
-  // After the version gate on purpose, because this build cannot judge a newer
-  // major's envelope.
+  // An element that is not an object is ignored and does not count, so a
+  // collection of nothing else is empty too. After the version gate on purpose,
+  // because this build cannot judge a newer major's envelope.
   const collections = value as Record<string, unknown>;
   const carries = (key: string): boolean => {
     const item = collections[key];
-    return Array.isArray(item) && item.length > 0;
+    return Array.isArray(item) && item.some(isObj);
   };
-  if (!carries("beans") && !carries("recipes")) return err("empty_document");
+  if (!carries("beans") && !carries("recipes"))
+    return err(
+      "empty_document",
+      'neither "beans" nor "recipes" is an array that holds an object',
+    );
   return { ok: true, document: value as DecodedDocument };
 }
 

@@ -8,9 +8,9 @@ and several beans](02-envelope.md#single-vs-multiple-beans) and the
 [bag-to-brew](02-envelope.md#association-co-location) case.
 
 A **blend is one Bean**. Its [origin](#origin-object) has `type: "blend"` with
-several `items`, or with no `items` when the components are not published. A
-multi-element `beans` array is for several *distinct* coffees, never the
-components of a single blend.
+several `items`, with one when its components are not published apart, or with
+none when they are not published. A multi-element `beans` array is for several
+*distinct* coffees, never the components of a single blend.
 
 Every field is optional. A Bean carries no inventory or personal state
 ([Overview, principle 4](01-overview.md#how-the-data-is-modeled)).
@@ -263,10 +263,12 @@ specific to a Bean:
 | Field | Type | Req? | Notes |
 | --- | --- | --- | --- |
 | `type` | string (enum) | no | `single` · `blend`. Defaults to `single` when there is one item, `blend` when there are several. State it explicitly when `items` is absent, where it carries the only origin fact known. |
-| `items` | array of [OriginItem](#originitem-object) | no | One item for a single origin; several for a blend (proportions may be unknown). Omit when the components are not published; an absent `items` means **unknown**, never none. |
+| `items` | array of [OriginItem](#originitem-object) | no | One item for a single origin; several for a blend (proportions may be unknown), or one when its components are not published apart. Omit when the components are not published; an absent `items` means **unknown**, never none. |
 
-`type` is a convenience label. A consumer **SHOULD** derive the effective type
-from `items.length` when `type` is absent (one item → single, more → blend).
+`type` is a convenience label. A stated `type` stands whatever the item count. A
+blend may list one item, when its components are not published apart. The count
+supplies the type only when `type` is absent or unrecognized: a consumer
+**SHOULD** then derive it from `items.length` (one item → single, more → blend).
 
 Both can be omitted independently, and `type` alone is a complete statement. A
 producer that knows only "this is a blend" **MUST** be able to say exactly

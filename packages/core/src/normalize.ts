@@ -6,12 +6,18 @@ import {
   measurement,
   num,
   objItems,
+  onYieldBasis,
   partyName,
+  positiveMeasurement,
+  present,
+  presentArr,
   str,
   strArr,
 } from "./json.js";
+import { localized, type ReaderLocale } from "./localize.js";
+import { recipeAsRead } from "./repair.js";
 import type { Measurement } from "./types.js";
-import { convertMassValue, mapMagnitudes } from "./units.js";
+import { convertMassValue, convertWaterValue, mapMagnitudes } from "./units.js";
 
 export interface NormalizedStep {
   kind: string | null;
@@ -77,17 +83,30 @@ export interface NormalizedBean {
 }
 export interface NormalizedAddition {
   kind: "ice" | "other";
+  /** As authored. The registry is open, so an unrecognized one is carried for
+   *  display. Null only when the document states none. */
+  type: string | null;
   amount: Measurement | null;
+  temperature: Measurement | null;
+  note: string | null;
 }
 /** The brew filter as stated. The material is what the wire carries, and the label names the product. */
 export interface NormalizedFilter {
   material: string;
   label: string | null;
 }
+/** The whole brew's time as a window, in seconds from brew start. At least one
+ *  bound is stated. */
+export interface NormalizedFinishWindow {
+  min: number | null;
+  max: number | null;
+}
 export interface NormalizedRecipe {
   /** Document-scoped identifier, so this recipe can be named from outside the
    *  document — what a tasting's `recipe_ref` resolves against. */
   id: string | null;
+  /** Null where the document states no title, or one that is empty or blank:
+   *  show `recipeFallback` from the labels, or a placeholder of your own. */
   title: string | null;
   method: string | null;
   isEspresso: boolean;
@@ -96,6 +115,9 @@ export interface NormalizedRecipe {
   water: Measurement | null;
   yield: Measurement | null;
   ratio: number | null;
+  /** Whether `ratio` comes from a window's midpoint, so a surface that shows it
+   *  must mark it. False for a ratio the author stated. */
+  ratioDerived: boolean;
   waterTemp: Measurement | null;
   grind: NormalizedGrind | null;
   pressure: Measurement | null;
@@ -104,6 +126,9 @@ export interface NormalizedRecipe {
   filter: NormalizedFilter | null;
   steps: NormalizedStep[];
   finishS: number | null;
+  /** The window the source prints for the whole brew's time. A surface that needs
+   *  one time uses `finishS`, or derives one from this and says so. */
+  finishWindowS: NormalizedFinishWindow | null;
   recommended: boolean;
   bean: NormalizedBean | null;
   notes: string | null;
@@ -113,7 +138,8 @@ export interface NormalizedRecipe {
   author: NormalizedParty | null;
   basedOn: string | null;
   description: string | null;
-  /** BCP-47 tag for this recipe's own human text. */
+  /** BCP-47 tag for this recipe's human text: the document's `lang`, or the tag
+   *  of the localization a `locale` picked, where that gave the title. */
   lang: string | null;
   /** `YYYY-MM-DD`, and absent when the string names no day the calendar has. */
   datePublished: string | null;
@@ -174,7 +200,7 @@ const parties = (v: unknown): NormalizedParty[] => {
     if (name !== null)
       out.push({
         name,
-        role: str(p["role"]),
+        role: present(p["role"]),
         url: str(p["url"]),
         type: str(p["type"]),
       });
@@ -187,7 +213,7 @@ const parties = (v: unknown): NormalizedParty[] => {
 const filterOf = (v: unknown): NormalizedFilter | null => {
   if (!isObj(v)) return null;
   const material = str(v["material"]);
-  return material ? { material, label: str(v["label"]) } : null;
+  return material ? { material, label: present(v["label"]) } : null;
 };
 
 // A window scales bound by bound and stays a window. A measurement with no
@@ -198,9 +224,8 @@ const scaleMagnitudes = (m: Measurement, by: number): Measurement | null =>
     : mapMagnitudes(m, (n) => n * by, m.unit);
 
 // `ratio` is water ÷ coffee BY MASS, so both operands come to grams before they
-// divide. A unit with no mass conversion derives nothing: water stated by volume
-// would need its temperature-dependent density, which the spec leaves undefined,
-// and an unrecognized unit is treated as absent.
+// divide. A unit with no mass conversion derives nothing: an unrecognized unit
+// is treated as absent, and so is a dose or a yield by volume.
 const grams = (m: Measurement | null): number | null => {
   const value = magnitude(m);
   return m === null || value === null
@@ -208,13 +233,34 @@ const grams = (m: Measurement | null): number | null => {
     : convertMassValue(value, m.unit, "gram");
 };
 
+const waterGrams = (m: Measurement | null): number | null => {
+  const value = magnitude(m);
+  return m === null || value === null
+    ? null
+    : convertWaterValue(value, m.unit, "gram");
+};
+
 const additions = (v: unknown): NormalizedAddition[] =>
-  objItems(v).map(
-    (a): NormalizedAddition => ({
-      kind: str(a["type"]) === "ice" ? "ice" : "other",
+  objItems(v).map((a): NormalizedAddition => {
+    const type = present(a["type"]);
+    return {
+      kind: type === "ice" ? "ice" : "other",
+      type,
       amount: measurement(a["amount"]),
-    }),
-  );
+      temperature: measurement(a["temperature"]),
+      note: present(a["note"]),
+    };
+  });
+
+const finishWindowOf = (v: unknown): NormalizedFinishWindow | null => {
+  if (!isObj(v)) return null;
+  const min = num(v["min"]);
+  const max = num(v["max"]);
+  return min === null && max === null ? null : { min, max };
+};
+
+const isWindow = (m: Measurement | null): boolean =>
+  m !== null && m.value === undefined;
 
 const normalizeStepBase = (
   v: Record<string, unknown>,
@@ -222,7 +268,7 @@ const normalizeStepBase = (
   kind: str(v["kind"]),
   atS: num(v["at_s"]),
   toWater: measurement(v["to_water"]),
-  text: str(v["label"]) ?? str(v["instruction"]) ?? "",
+  text: present(v["label"]) ?? present(v["instruction"]) ?? "",
 });
 
 // pourDelta depends on the *sequence* of steps, where every other field is a pure
@@ -239,7 +285,7 @@ function pourDeltaFor(
       ? 0
       : prevMagnitude === null
         ? null
-        : convertMassValue(prevMagnitude, lastCumulative.unit, toWater.unit);
+        : convertWaterValue(prevMagnitude, lastCumulative.unit, toWater.unit);
   if (prevInCurrentUnit === null) return null;
   const current = magnitude(toWater);
   if (current === null) return null;
@@ -263,30 +309,30 @@ function normalizeBean(v: Record<string, unknown>): NormalizedBean {
   const origin = isObj(v["origin"]) ? v["origin"] : null;
   return {
     id: str(v["id"]),
-    name: str(v["name"]),
+    name: present(v["name"]),
     roaster: parties([v["roaster"]])[0] ?? null,
     url: str(v["url"]),
     originItems: origin
       ? objItems(origin["items"]).map((it) => ({
-          name: str(it["name"]),
+          name: present(it["name"]),
           country: str(it["country"]),
-          region: str(it["region"]),
+          region: present(it["region"]),
           producers: parties(it["producers"]),
           altitude: measurement(it["altitude"]),
-          varietals: strArr(it["varietals"]),
+          varietals: presentArr(it["varietals"]),
           process: strArr(it["process"]),
-          harvestTime: str(it["harvest_time"]),
+          harvestTime: present(it["harvest_time"]),
           percentage: num(it["percentage"]),
         }))
       : [],
     process: strArr(v["process"]),
-    dryingMethod: str(v["drying_method"]),
-    varietals: strArr(v["varietals"]),
+    dryingMethod: present(v["drying_method"]),
+    varietals: presentArr(v["varietals"]),
     roastLevel: str(v["roast_level"]),
     roastAgtron: num(v["roast_agtron"]),
     roastDate: calendarDay(v["roast_date"]),
-    roasterNotes: strArr(v["roaster_notes"]),
-    description: str(v["description"]),
+    roasterNotes: presentArr(v["roaster_notes"]),
+    description: present(v["description"]),
   };
 }
 
@@ -295,29 +341,24 @@ function normalizeRecipe(
   beans: Association<NormalizedBean>,
 ): NormalizedRecipe {
   const method = str(v["method"]);
-  const basis = str(v["basis"]);
   const coffee = measurement(v["coffee"]);
-  const water = measurement(v["water"]);
   const yield_ = measurement(v["yield"]);
-  const explicitRatio = num(v["ratio"]);
-  const isEspresso =
-    basis === "yield" ||
-    (basis !== null &&
-      basis !== "water" &&
-      water === null &&
-      explicitRatio === null &&
-      yield_ !== null);
+  const isEspresso = onYieldBasis(v);
+  // A yield-basis recipe carries neither `water` nor `ratio`. A document that
+  // states one there breaks a producer rule, and the reader ignores it.
+  const water = isEspresso ? null : measurement(v["water"]);
+  const explicitRatio = isEspresso ? null : num(v["ratio"]);
   const doseGrams = grams(coffee);
   const dose = doseGrams !== null && doseGrams > 0 ? doseGrams : null;
   const yieldGrams = grams(yield_);
-  const waterGrams = grams(water);
+  const waterMass = waterGrams(water);
   // The measurements are authoritative and `ratio` is a convenience, so a stated
   // ratio stands only where `coffee` and `water` state none of their own.
   const rawRatio = isEspresso
     ? yieldGrams !== null && dose !== null
       ? yieldGrams / dose
       : null
-    : ((waterGrams !== null && dose !== null ? waterGrams / dose : null) ??
+    : ((waterMass !== null && dose !== null ? waterMass / dose : null) ??
       explicitRatio);
   // Drop non-finite or non-positive ratios rather than letting a renderer
   // display "1 : Infinity" verbatim.
@@ -325,6 +366,12 @@ function normalizeRecipe(
     rawRatio !== null && Number.isFinite(rawRatio) && rawRatio > 0
       ? rawRatio
       : null;
+  // A stated ratio that couples two windows is the author's number, even where
+  // the midpoints give the same one.
+  const ratioDerived =
+    ratio !== null &&
+    ratio !== explicitRatio &&
+    (isWindow(coffee) || isWindow(isEspresso ? yield_ : water));
   // A recipe states its water or the ratio it follows from, so each fixes the
   // other and "20 g at 1:15" renders with water. A windowed dose derives a
   // windowed water, because a midpoint would publish a number the author never
@@ -343,7 +390,7 @@ function normalizeRecipe(
   const bean = beans.one(str(v["bean_ref"]));
   return {
     id: str(v["id"]),
-    title: str(v["title"]),
+    title: present(v["title"]),
     method,
     isEspresso,
     brewerLabel: gearLabel(v["brewer"]),
@@ -351,11 +398,12 @@ function normalizeRecipe(
     water: water ?? waterFromRatio,
     yield: yield_,
     ratio,
+    ratioDerived,
     waterTemp: measurement(v["water_temp"]),
     grind: grind
       ? {
           grinderLabel: gearLabel(grind["grinder"]),
-          setting: str(grind["setting"]),
+          setting: present(grind["setting"]),
           micronsApprox: num(grind["microns_approx"]),
           size: str(grind["size"]),
         }
@@ -366,13 +414,14 @@ function normalizeRecipe(
     filter: filterOf(v["filter"]),
     steps: normalizeSteps(v["steps"]),
     finishS: num(v["finish_s"]),
+    finishWindowS: finishWindowOf(v["finish_window_s"]),
     recommended: v["recommended"] === true,
     bean,
-    notes: str(v["notes"]),
+    notes: present(v["notes"]),
     additions: additions(v["additions"]),
     author: parties([v["author"]])[0] ?? null,
     basedOn: str(v["based_on"]),
-    description: str(v["description"]),
+    description: present(v["description"]),
     lang: str(v["lang"]),
     datePublished: calendarDay(v["date_published"]),
   };
@@ -392,16 +441,20 @@ function perceivedOf(v: unknown): NormalizedPerceived | null {
 function measuredOf(v: unknown): NormalizedMeasured | null {
   if (!isObj(v)) return null;
   const tds = num(v["tds"]);
-  const yield_ = measurement(v["yield"]);
+  // A tasting has this one reader, so the weighed cup is read here and not in
+  // the pass a recipe and a bean go through.
+  const yield_ = positiveMeasurement(v["yield"]);
   return tds === null && yield_ === null ? null : { tds, yield: yield_ };
 }
 
 // (beverage mass × TDS %) ÷ dose, as a percentage. The format does not carry it —
 // beside its inputs it would have two homes that can disagree. Beverage mass is
-// the tasting's own `measured.yield`, else the recipe's target `yield`. Windows
-// collapse to midpoints. Unrounded.
+// the tasting's own `measured.yield`, and the recipe's target `yield` only where
+// the document states none: a target in place of a reading that cannot be used
+// gives a figure the cup did not have. Windows collapse to midpoints. Unrounded.
 function extractionYieldOf(
   measured: NormalizedMeasured | null,
+  statesWeighed: boolean,
   recipe: NormalizedRecipe | null,
 ): number | null {
   const tds = measured?.tds ?? null;
@@ -410,7 +463,7 @@ function extractionYieldOf(
   const doseMagnitude = magnitude(dose);
   if (dose === null || doseMagnitude === null || doseMagnitude <= 0)
     return null;
-  const beverage = measured?.yield ?? recipe.yield;
+  const beverage = statesWeighed ? (measured?.yield ?? null) : recipe.yield;
   const beverageMagnitude = magnitude(beverage);
   if (beverage === null || beverageMagnitude === null || beverageMagnitude <= 0)
     return null;
@@ -437,31 +490,46 @@ function normalizeTasting(
   const recipeRef = str(v["recipe_ref"]);
   const recipe = recipeRef === null ? null : recipes.one(recipeRef);
   const measured = measuredOf(v["measured"]);
+  const statesWeighed =
+    isObj(v["measured"]) && v["measured"]["yield"] !== undefined;
   return {
     id: str(v["id"]),
     rating: num(v["rating"]),
     perceived: perceivedOf(v["perceived"]),
-    descriptors: strArr(v["descriptors"]),
-    note: str(v["note"]),
+    descriptors: presentArr(v["descriptors"]),
+    note: present(v["note"]),
     lang: str(v["lang"]),
     measured,
-    extractionYield: extractionYieldOf(measured, recipe),
+    extractionYield: extractionYieldOf(measured, statesWeighed, recipe),
     recipe,
     bean: beans.one(str(v["bean_ref"])),
   };
 }
 
 // THE crash-safety boundary, a total function — any JSON value in, well-typed
-// view-model out. Invalid fragments are dropped, not repaired, and downstream code
-// never re-checks. No version gate (that is the codec's) and no schema validation
-// (rendering is tolerant).
-export function normalize(input: unknown): NormalizedDoc {
+// view-model out. A fragment the format repairs is read as repaired (`repair.ts`),
+// any other invalid one is dropped, and downstream code never re-checks. No
+// version gate (that is the codec's) and no schema validation (rendering is
+// tolerant).
+/**
+ * Any JSON value as a typed view. With `locale`, human text comes from the
+ * `localizations` entry that matches the reader's language, by BCP-47 lookup,
+ * and from the document's own text where none does. Quantities never change.
+ * Gear names stay the registry's; `gearLabelsFor` gives those for a language.
+ */
+export function normalize(
+  input: unknown,
+  options?: { locale?: ReaderLocale | undefined },
+): NormalizedDoc {
   if (!isObj(input))
     return { beans: [], recipes: [], tastings: [], generator: null };
-  const beans = objItems(input["beans"]).map(normalizeBean);
+  const locale = options?.locale;
+  const beans = objItems(input["beans"]).map((b) =>
+    normalizeBean(localized(b, locale)),
+  );
   const beanOf = associate(beans, (b) => b.id);
   const recipes = objItems(input["recipes"]).map((r) =>
-    normalizeRecipe(r, beanOf),
+    normalizeRecipe(recipeAsRead(r, locale), beanOf),
   );
   const recipeOf = associate(recipes, (r) => r.id);
   const tastings = objItems(input["tastings"]).map((t) =>
@@ -478,7 +546,7 @@ export function normalize(input: unknown): NormalizedDoc {
 // A generator naming no software states nothing, so it is absent.
 function generatorOf(v: unknown): NormalizedGenerator | null {
   if (!isObj(v)) return null;
-  const name = str(v["name"]);
-  if (name === null || name === "") return null;
-  return { name, version: str(v["version"]), url: str(v["url"]) };
+  const name = present(v["name"]);
+  if (name === null) return null;
+  return { name, version: present(v["version"]), url: str(v["url"]) };
 }

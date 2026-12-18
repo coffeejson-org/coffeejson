@@ -127,7 +127,7 @@ export type PreferredExtraction = (typeof PREFERRED_EXTRACTIONS)[number];
 export const MASS_UNITS = ["gram", "ounce"] as const;
 export type MassUnit = (typeof MASS_UNITS)[number];
 
-/** Brew water — mass, or the volume a source published. `milliliter` has no defined conversion to mass. */
+/** Brew water — mass, or the volume a source published. A reader counts 1 `milliliter` as 1 gram. */
 export const WATER_UNITS = ["gram", "ounce", "milliliter"] as const;
 export type WaterUnit = (typeof WATER_UNITS)[number];
 

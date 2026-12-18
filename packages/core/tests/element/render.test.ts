@@ -63,6 +63,25 @@ describe("renderView — a document as DOM", () => {
     expect(v.querySelector('[data-cj-fact="varietals"]')).toBeNull();
   });
 
+  test("a recipe with no title shows the fallback label, and a blank title is no title", () => {
+    const untitled = (title?: unknown, o: RenderOptions = opts) =>
+      view(
+        {
+          coffeejson: "1.0",
+          recipes: [{ title, coffee: { value: 15, unit: "gram" } }],
+        },
+        o,
+      )!.querySelector(".cj-recipe-card .cj-title")!.textContent;
+    expect(untitled()).toBe("Untitled recipe");
+    expect(untitled(" ")).toBe("Untitled recipe");
+    expect(
+      untitled(" ", {
+        ...opts,
+        labels: { ...defaultLabels, recipeFallback: "Rezept ohne Titel" },
+      }),
+    ).toBe("Rezept ohne Titel");
+  });
+
   test("a recipe with more than one pour lays its water out in columns", () => {
     const v = view({
       coffeejson: "1.1",

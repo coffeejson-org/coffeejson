@@ -34,11 +34,14 @@ document that carries only tastings is invalid.
 
 Every element of `beans`, `recipes` and `tastings` **MUST** be a JSON object. A
 collection that holds anything else, such as `null`, a number, a string or a
-nested array, is malformed. Such an element is **not** an unknown member under
-the [forward-compatibility contract](01-overview.md#the-forward-compatibility-contract-summary).
-A consumer that imports into a store **SHOULD** reject the document and name
-the collection. A consumer that only renders **MAY** skip the element and
-render the rest. Both are conformant.
+nested array, is malformed. A consumer **MUST NOT** refuse a document over
+such an element. It ignores the element, as it ignores a member of the wrong
+JSON type ([Versioning § Repairs](07-versioning.md#repairs)), and reads the
+rest of the document. An ignored element does not count. A collection left
+with no object is empty, so a document whose `beans` and `recipes` are both
+left empty is refused as an empty one, and
+[co-location](#association-co-location) counts the beans that are read. A
+consumer **SHOULD** tell its user that it left an entry out.
 
 Each collection is always an array, because a shape that varies with the
 number of elements makes every consumer branch before it can use the data.
@@ -194,7 +197,12 @@ wins, and co-location covers the single-bean case**.
 Every `id` present **MUST** be unique within its own collection: `beans`
 ([Bean § `id`](04-bean.md#id)), `recipes` or `tastings`. If several elements
 share an id, the document is malformed. A consumer **MUST NOT** fail and
-**SHOULD** treat references to that id as unresolved.
+**SHOULD** treat references to that id as unresolved
+([Versioning § Repairs](07-versioning.md#repairs)).
+
+A producer that builds one document from several sources makes each `id` unique
+within its collection. It renames a colliding `id` and every reference to it, or
+omits an `id` that nothing refers to.
 
 A multi-element `beans` array whose recipes carry no `bean_ref` remains a
 **valid** document, and a consumer **MUST NOT** treat it as an error. It

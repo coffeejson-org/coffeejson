@@ -1,6 +1,7 @@
 import type { NormalizedRecipe, NormalizedStep } from "@coffeejson/core";
 import {
-  fmtClock,
+  additionLine,
+  fmtFinish,
   fmtStepTime,
   formatRatio,
   vocabularyLabel,
@@ -141,11 +142,7 @@ export function RecipeCard({
         .join(" · ")
     : "";
   const additionsText = r.additions
-    .map((a) =>
-      [rc.labels.additionKinds[a.kind], fmt(a.amount, rc)]
-        .filter(Boolean)
-        .join(" · "),
-    )
+    .map((a) => additionLine(a, rc.labels, (m) => fmt(m, rc)))
     .filter(Boolean)
     .join(", ");
   const subtitle = rc.show.gear
@@ -161,7 +158,7 @@ export function RecipeCard({
   return (
     <article className={`${cx("card", rc)} ${cx("recipeCard", rc)}`}>
       <h3 className={cx("title", rc)}>
-        {r.title}
+        {r.title ?? rc.labels.recipeFallback}
         {r.recommended ? <Badge rc={rc} /> : null}
       </h3>
       {subtitle ? <p className={cx("subtitle", rc)}>{subtitle}</p> : null}
@@ -191,7 +188,7 @@ export function RecipeCard({
       <Fact
         id="ratio"
         label={rc.labels.facts.ratio}
-        value={formatRatio(r.ratio)}
+        value={formatRatio(r.ratio, r.ratioDerived)}
         rc={rc}
       />
       <Fact
@@ -250,7 +247,7 @@ export function RecipeCard({
       <Fact
         id="time"
         label={r.isEspresso ? rc.labels.facts.shotTime : rc.labels.facts.finish}
-        value={r.finishS !== null ? fmtClock(r.finishS) : ""}
+        value={fmtFinish(r)}
         rc={rc}
       />
       {rc.show.steps && r.steps.length > 0 ? (

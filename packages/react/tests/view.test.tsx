@@ -143,3 +143,22 @@ test("empty/garbage docs render the fallback (default: nothing)", () => {
   );
   expect(html).toBe('<p class="nothing">no recipe here</p>');
 });
+
+test("config.locale picks the publisher's own translation, and its absence keeps the document's language", () => {
+  const bilingual = JSON.parse(
+    readFileSync(
+      new URL("../../../fixtures/valid/bilingual-bag.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const shown = (config?: { locale: string }) =>
+    renderToStaticMarkup(<CoffeeJSONView doc={bilingual} config={config} />);
+  for (const text of ["4:6 Method", "Ethiopia Yirgacheffe", "third pour"])
+    expect(shown({ locale: "en-US" })).toContain(text);
+  for (const config of [undefined, { locale: "ja" }, { locale: "fr" }]) {
+    expect(shown(config)).toContain("4:6メソッド");
+    expect(shown(config)).not.toContain("4:6 Method");
+  }
+  for (const wrong of [null, 7, ["en", null]])
+    expect(shown({ locale: wrong as unknown as string })).toBe(shown());
+});

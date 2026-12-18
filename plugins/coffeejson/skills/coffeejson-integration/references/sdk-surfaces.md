@@ -7,6 +7,10 @@ signatures and for anything added since.
 
 ## `@coffeejson/core`
 
+The TypeScript core, on npm. `npm install @coffeejson/core`, or `pnpm add` or
+`bun add`. Its source is this repository's `packages/core/README.md` and the
+code beside it.
+
 **The intake.** `decodeScanned(text)` is the whole share-link binding as one
 call. `decodePayload` and `encodePayload` are the layer beneath it.
 `payloadFromLocation(search)` reads the `?d=` query.
@@ -61,11 +65,20 @@ schema.org `Recipe` JSON-LD, returning `null` when the input is unexportable.
 When serializing JSON-LD into an inline `<script>`, escape `<` so no string
 member can close the tag.
 
+**The element.** `<coffee-json>` draws a document as a card in any page, with
+no framework. Import `@coffeejson/core/element/auto` to register it, or call
+`defineCoffeeJson(tag)` from `@coffeejson/core/element` to register it under a
+name of your own. Its attributes, events and styling are in
+`packages/core/README.md`, under The `<coffee-json>` element.
+
 ## `@coffeejson/react`
+
+The React components, on npm. `npm install @coffeejson/react @coffeejson/core`,
+or `pnpm add` or `bun add`.
 
 `CoffeeJSONView` renders a whole document. `RecipeCard` and `BeanCard` render
 one entity each from a `normalize` projection. `BrewAlong` is the brew timer,
-with `useBrewAlong(steps, finishS)` as the clock beneath it, and `StepCard`,
+with `useBrewAlong(recipe)` as the clock beneath it, and `StepCard`,
 `Countdown`, `Timeline`, `StepList`, `PourCounter` and `BrewControls` for
 arrangements it does not cover. `hasSchedule(recipe)` from the core package
 answers whether to offer a timer.
@@ -81,7 +94,9 @@ compile error rather than a slug on a card.
 
 ## `coffeejson-swift`
 
-The Swift core. Apple platforms only.
+The Swift core. Apple platforms only. Add
+`https://github.com/coffeejson-org/coffeejson-swift` as a Swift package
+dependency.
 
 **Transport.** `ShareLink.importDocument(fromScanned:)` for text a scanner
 hands you, `ShareLink.importDocument(from:)` for a `URL`, and
@@ -121,6 +136,36 @@ states the contract this implements.
 targets only, and never linked into a shipping target. `SchemaSource` finds the
 schema in a spec checkout. Gate each test on `SchemaSource.isAvailable`.
 `SchemaSource.scanVectorsPath` names the shared scan-vector corpus.
+
+## `coffeejson-python`
+
+The Python core, on PyPI as `coffeejson`. `pip install coffeejson`, or
+`uv add coffeejson`. Its source and README are at
+`https://github.com/coffeejson-org/coffeejson-python`.
+
+**The intake.** `decode_scanned(text)` is the whole share-link binding as one
+call, with `decode_payload` beneath it. `decode_document_text` and
+`decode_document_bytes` read a file, and `check_envelope(value)` applies the
+same envelope rules to an already-parsed value. Each returns the document as a
+`dict`. A failure raises `DecodeError`, whose `kind` is one of
+`DECODE_ERROR_KINDS`, the format's shared vocabulary.
+
+**The checks.** `validate(document)` gives the schema's issues and `is_valid`
+answers yes or no. `gear_registry_issues` looks a document's gear up in the
+registry the package ships, and `document_warnings` reports what a validator
+warns of and no schema can state. None of them is an import gate.
+
+**The read.** `normalize(value)` is a total function, as in `@coffeejson/core`,
+and returns a `NormalizedDoc`.
+
+**The write.** `encode_payload` and `share_url` build a share link, with
+numbers spelled as the reference encoder spells them. `dumps` and `dump` write
+a document as the text of a file.
+
+**The rest.** `FORMAT_VERSION`, `SUPPORTED_MAJOR` and `MEDIA_TYPE`, the
+vocabularies under the names `@coffeejson/core` gives them,
+`convert_measurement`, and `gear_label` with `gear_labels_for`.
+`python -m coffeejson` is the command line: `validate`, `decode` and `encode`.
 
 ## Building a reader in another language
 

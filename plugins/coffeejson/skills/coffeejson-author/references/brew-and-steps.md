@@ -17,8 +17,12 @@
 
 ## Units the source did not use
 
+**A volume printed as a cup size is not `water`.** "For one cup (120 mL)" says
+how much coffee you get, not how much water you pour. Leave it in prose.
+
 **Never convert between mass and volume.** A page that prints 250 g is `gram`
-and a page that prints 250 mL is `milliliter`.
+and a page that prints 250 mL is `milliliter`. A reader counts 1 mL of brew
+water as 1 g. The document still states what the page printed.
 
 **Never convert Celsius to Fahrenheit or back.** 93 C stays `celsius`.
 
@@ -37,6 +41,7 @@ Where the guide prints a range or one bound, read `docs/spec/03-recipe.md`,
 section Stated windows.
 
 - Never invent a midpoint. A printed range is `min` and `max`.
+- The whole brew's time as a range is `finish_window_s`, not `finish_s`.
 
 ## The basis switch
 
@@ -54,7 +59,8 @@ espresso recipe is the common failure. The document then claims to be water
 basis and a `water` it does not have is demanded.
 
 Where the guide states the machine, the pressure or the steps of a shot, read
-`docs/spec/03-recipe.md`, section Espresso. The shot time is `finish_s`.
+`docs/spec/03-recipe.md`, section Espresso. The shot time is `finish_s`, or
+`finish_window_s` where the guide prints a window.
 
 ## Ratio
 
@@ -67,8 +73,9 @@ printed 1:16 is `16`.
   14.3, so a printed 1:14 goes in `notes`.
 - **Never compute one.** A consumer derives a missing ratio itself, and a
   computed ratio in the document asserts that the source printed it.
-- A recipe whose `water` is a **volume** states no mass ratio, so it omits
-  `ratio` entirely.
+- A ratio printed beside water by **volume** is transcribed like any other. A
+  reader counts 1 mL as 1 g, so a printed 1:15 beside 15 g and 225 mL stands,
+  and the contradiction check above runs on that count.
 - A ratio is often what couples two windows. A press guide stating 25 to 45 g
   of coffee to 375 to 675 g of water states one ratio of 15 across the range,
   and `ratio` is the only field that says so.

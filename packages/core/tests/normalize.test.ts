@@ -47,8 +47,7 @@ describe("shape", () => {
     expect(r!.water).toBeNull();
     expect(r!.steps[0]!.toWater).toBeNull();
   });
-  test("a collection element that is not an object is skipped, the rest rendered", () => {
-    // Envelope § Fields: a renderer MAY skip such an element; an importer rejects.
+  test("a collection element that is not an object is ignored, the rest read", () => {
     const n = normalize({ coffeejson: "1.0", recipes: [17, { title: "t" }] });
     expect(n.recipes).toHaveLength(1);
     expect(n.recipes[0]!.title).toBe("t");
@@ -347,18 +346,33 @@ describe("pourDelta derivation (vs. last known cumulative to_water)", () => {
     expect(steps[0]!.pourDelta).toEqual({ value: 50, unit: "gram" });
   });
 
-  test("a step with an incomparable unit still becomes the new cumulative baseline", () => {
-    // "milliliter" is not convertible against step 1's "gram", so step 2's own
-    // delta is null — but its 200 mL still becomes the baseline step 3 compares against.
+  test("a target by volume after one by mass counts on one scale, at 1 mL to 1 g", () => {
     const steps = withSteps([
       { at_s: 0, to_water: { value: 60, unit: "gram" } },
       { at_s: 10, to_water: { value: 200, unit: "milliliter" } },
       { at_s: 20, to_water: { value: 300, unit: "milliliter" } },
+      { at_s: 30, to_water: { value: 12, unit: "ounce" } },
     ]);
     expect(steps.map((s) => s.pourDelta)).toEqual([
-      { value: 60, unit: "gram" }, // initial fill
-      null, // milliliter vs. gram — incomparable, no delta
+      { value: 60, unit: "gram" },
+      { value: 140, unit: "milliliter" },
       { value: 100, unit: "milliliter" },
+      { value: 12 - 300 / 28.349523125, unit: "ounce" },
+    ]);
+  });
+
+  test("a step with an incomparable unit still becomes the new cumulative baseline", () => {
+    // A temperature is no quantity of water, so step 2's own delta is null — but
+    // its target still becomes the baseline step 3 compares against.
+    const steps = withSteps([
+      { at_s: 0, to_water: { value: 60, unit: "gram" } },
+      { at_s: 10, to_water: { value: 200, unit: "celsius" } },
+      { at_s: 20, to_water: { value: 300, unit: "celsius" } },
+    ]);
+    expect(steps.map((s) => s.pourDelta)).toEqual([
+      { value: 60, unit: "gram" },
+      null,
+      { value: 100, unit: "celsius" },
     ]);
   });
 });
@@ -634,8 +648,25 @@ test("normalizes recipe notes and an ice addition", () => {
   expect(r.additions).toHaveLength(1);
   expect(r.additions[0]).toEqual({
     kind: "ice",
+    type: "ice",
     amount: { value: 80, unit: "gram" },
+    temperature: null,
+    note: null,
   });
+});
+
+test("an addition keeps the type, temperature and note the document states", () => {
+  const r = normalize(load("fixtures/valid/additions-milk-temp.json"))
+    .recipes[0]!;
+  expect(r.additions).toEqual([
+    {
+      kind: "other",
+      type: "milk",
+      amount: { value: 100, unit: "gram" },
+      temperature: { value: 65, unit: "celsius" },
+      note: "oat",
+    },
+  ]);
 });
 
 test("an unknown addition type normalizes to 'other'; absent notes/additions are null/empty", () => {
@@ -1154,12 +1185,75 @@ describe("ratio derivation brings both operands to one mass unit", () => {
         yield: { value: 36, unit: "gram" },
       }).ratio,
     ).toBeNull();
+  });
+
+  test("brew water by volume counts 1 mL as 1 g, and the file's unit stays", () => {
+    const water = { value: 225, unit: "milliliter" };
+    const n = r({ coffee: { value: 15, unit: "gram" }, water });
+    expect(n.ratio).toBe(15);
+    expect(n.ratioDerived).toBe(false);
+    expect(n.water).toEqual(water);
+    expect(
+      r({ coffee: { value: 0.5, unit: "ounce" }, water }).ratio,
+    ).toBeCloseTo(225 / (0.5 * 28.349523125), 6);
+  });
+
+  test("a ratio stated beside water by volume is read as one beside a mass", () => {
+    const coffee = { value: 15, unit: "gram" };
+    const water = { value: 225, unit: "milliliter" };
+    expect(r({ coffee, water, ratio: 15 }).ratio).toBe(15);
+    // The measurements are authoritative, by volume as by mass.
+    expect(r({ coffee, water, ratio: 16 }).ratio).toBe(15);
+    const windowed = r({
+      coffee: { min: 25, max: 45, unit: "gram" },
+      water: { min: 375, max: 675, unit: "milliliter" },
+      ratio: 15,
+    });
+    expect(windowed.ratio).toBe(15);
+    expect(windowed.ratioDerived).toBe(false);
+  });
+
+  test("a window of water by volume reduces as a window of mass does", () => {
+    const n = r({
+      coffee: { value: 15, unit: "gram" },
+      water: { min: 200, max: 250, unit: "milliliter" },
+    });
+    expect(n.ratio).toBe(15);
+    expect(n.ratioDerived).toBe(true);
+  });
+
+  test("the conversion is for brew water alone: a dose or a yield by volume derives nothing", () => {
     expect(
       r({
-        coffee: { value: 15, unit: "gram" },
-        water: { value: 250, unit: "milliliter" },
+        coffee: { value: 15, unit: "milliliter" },
+        water: { value: 225, unit: "gram" },
       }).ratio,
     ).toBeNull();
+    expect(
+      r({
+        coffee: { value: 15, unit: "milliliter" },
+        water: { value: 225, unit: "milliliter" },
+      }).ratio,
+    ).toBeNull();
+    expect(
+      r({
+        basis: "yield",
+        coffee: { value: 18, unit: "gram" },
+        yield: { value: 36, unit: "milliliter" },
+      }).ratio,
+    ).toBeNull();
+  });
+
+  test("a yield-basis recipe has no water, stated or not", () => {
+    const n = r({
+      basis: "yield",
+      coffee: { value: 15, unit: "gram" },
+      yield: { value: 36, unit: "gram" },
+      water: { value: 50, unit: "gram" },
+      ratio: 3,
+    });
+    expect(n.water).toBeNull();
+    expect(n.ratio).toBeCloseTo(36 / 15);
   });
 
   test("a window on one side still derives, from its midpoint", () => {
@@ -1175,6 +1269,39 @@ describe("ratio derivation brings both operands to one mass unit", () => {
         water: { min: 9, max: 11, unit: "ounce" },
       }).ratio,
     ).toBeCloseTo((10 * 28.349523125) / 19, 6);
+  });
+
+  test("a ratio taken from a window's midpoint says it is derived", () => {
+    const water = { min: 240, max: 260, unit: "gram" };
+    const coffee = { value: 15, unit: "gram" };
+    expect(r({ coffee, water }).ratioDerived).toBe(true);
+    expect(r({ coffee, water, ratio: 12 }).ratioDerived).toBe(true);
+    expect(
+      r({
+        basis: "yield",
+        coffee: { min: 18, max: 19, unit: "gram" },
+        yield: { value: 37, unit: "gram" },
+      }).ratioDerived,
+    ).toBe(true);
+  });
+
+  test("a ratio of two stated points, or the author's own, is not derived", () => {
+    const coffee = { value: 15, unit: "gram" };
+    expect(
+      r({ coffee, water: { value: 250, unit: "gram" } }).ratioDerived,
+    ).toBe(false);
+    expect(r({ coffee, ratio: 16 }).ratioDerived).toBe(false);
+    expect(
+      r({ coffee: { min: 14, max: 16, unit: "gram" }, ratio: 16 }).ratioDerived,
+    ).toBe(false);
+    expect(
+      r({
+        coffee: { min: 25, max: 45, unit: "gram" },
+        water: { min: 375, max: 675, unit: "gram" },
+        ratio: 15,
+      }).ratioDerived,
+    ).toBe(false);
+    expect(r({ coffee }).ratioDerived).toBe(false);
   });
 
   test("a dose in a unit with no mass conversion derives no water from a ratio", () => {
@@ -1278,13 +1405,6 @@ describe("the measurements are authoritative, the stated ratio a convenience", (
       }).recipes[0]!;
     expect(r({ coffee: { value: 20, unit: "gram" } }).ratio).toBe(16.7);
     expect(r({ water: { value: 300, unit: "gram" } }).ratio).toBe(16.7);
-    // A volume water states no mass ratio, so it does not displace the stated one.
-    expect(
-      r({
-        coffee: { value: 20, unit: "gram" },
-        water: { value: 300, unit: "milliliter" },
-      }).ratio,
-    ).toBe(16.7);
   });
 });
 
@@ -1443,5 +1563,330 @@ describe("a recipe's provenance", () => {
   });
   test("a published date the calendar does not have is absent", () => {
     expect(recipeOf({ date_published: "2026-02-31" }).datePublished).toBeNull();
+  });
+});
+
+describe("a brew time stated as a window", () => {
+  const read = (members: object) =>
+    normalize({
+      coffeejson: "1.3",
+      recipes: [{ title: "t", ...members }],
+    }).recipes[0]!;
+
+  test("keeps its bounds, and never becomes a finish time", () => {
+    const r = read({ finish_window_s: { min: 25, max: 30 } });
+    expect(r.finishWindowS).toEqual({ min: 25, max: 30 });
+    expect(r.finishS).toBeNull();
+  });
+
+  test("one bound is a whole statement", () => {
+    expect(read({ finish_window_s: { max: 180 } }).finishWindowS).toEqual({
+      min: null,
+      max: 180,
+    });
+  });
+
+  test("stands beside a stated finish time", () => {
+    const r = read({ finish_s: 27, finish_window_s: { min: 25, max: 30 } });
+    expect([r.finishS, r.finishWindowS]).toEqual([27, { min: 25, max: 30 }]);
+  });
+
+  test("a window that states no bound is absent", () => {
+    for (const bad of [{}, { min: "25" }, [], 25, "25-30", null])
+      expect(read({ finish_window_s: bad }).finishWindowS).toBeNull();
+    expect(read({}).finishWindowS).toBeNull();
+  });
+});
+
+describe("a mass, brew water or a pressure at or below 0 reads as absent", () => {
+  const gram = (value: number) => ({ value, unit: "gram" });
+  const read = (recipe: object, rest: object = {}) =>
+    normalize({
+      coffeejson: "1.0",
+      recipes: [
+        { title: "Sunday V60", coffee: gram(15), water: gram(250), ...recipe },
+      ],
+      ...rest,
+    });
+
+  test("a step's to_water of 0: the step keeps its place and its other members, and takes no pour", () => {
+    const [bloom, pour] = read({
+      steps: [
+        {
+          kind: "bloom",
+          at_s: 0,
+          to_water: gram(0),
+          instruction: "wet the bed",
+        },
+        { at_s: 45, to_water: gram(250) },
+      ],
+    }).recipes[0]!.steps;
+    expect(bloom).toEqual({
+      kind: "bloom",
+      atS: 0,
+      toWater: null,
+      pourDelta: null,
+      text: "wet the bed",
+    });
+    expect(pour!.pourDelta).toEqual(gram(250));
+  });
+
+  test("a 0 after a pour does not move the baseline the next pour counts from", () => {
+    const steps = read({
+      steps: [
+        { kind: "bloom", at_s: 0, to_water: gram(50) },
+        { at_s: 30, to_water: gram(0) },
+        { at_s: 60, to_water: gram(250) },
+      ],
+    }).recipes[0]!.steps;
+    expect(steps.map((s) => s.pourDelta)).toEqual([gram(50), null, gram(200)]);
+  });
+
+  test("a target below 0, and a window with one bound at 0, are absent whole", () => {
+    const steps = read({
+      steps: [
+        { to_water: gram(-10) },
+        { to_water: { min: 0, max: 50, unit: "gram" } },
+        { to_water: { min: 40, max: 0, unit: "milliliter" } },
+      ],
+    }).recipes[0]!.steps;
+    expect(steps.map((s) => s.toWater)).toEqual([null, null, null]);
+  });
+
+  test("a dose, the water, a yield and a pressure", () => {
+    const [r] = read({
+      coffee: gram(0),
+      water: gram(-250),
+      yield: { min: 0, max: 40, unit: "gram" },
+      pressure: { value: 0, unit: "bar" },
+    }).recipes;
+    expect([r!.coffee, r!.water, r!.yield, r!.pressure, r!.ratio]).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  test("water of 0 beside a stated ratio leaves the ratio to give the water", () => {
+    const [r] = read({ water: gram(0), ratio: 16 }).recipes;
+    expect(r!.ratio).toBe(16);
+    expect(r!.water).toEqual(gram(240));
+  });
+
+  test("an addition's amount, and the cup a tasting weighed", () => {
+    const n = read(
+      {
+        additions: [
+          {
+            type: "ice",
+            amount: gram(0),
+            temperature: { value: 0, unit: "celsius" },
+          },
+        ],
+      },
+      { tastings: [{ measured: { tds: 1.35, yield: gram(0) } }] },
+    );
+    expect(n.recipes[0]!.additions).toEqual([
+      {
+        kind: "ice",
+        type: "ice",
+        amount: null,
+        temperature: { value: 0, unit: "celsius" },
+        note: null,
+      },
+    ]);
+    expect(n.tastings[0]!.measured).toEqual({ tds: 1.35, yield: null });
+  });
+
+  test("a temperature and an altitude at or below 0 are read as written", () => {
+    const n = normalize({
+      coffeejson: "1.0",
+      beans: [
+        {
+          name: "Sea level",
+          origin: {
+            items: [
+              { altitude: { value: 0, unit: "meter" } },
+              { altitude: { min: -5, max: 10, unit: "meter" } },
+            ],
+          },
+        },
+      ],
+      recipes: [
+        {
+          title: "Cold drip",
+          coffee: gram(40),
+          water: gram(500),
+          water_temp: { value: -2, unit: "celsius" },
+        },
+      ],
+    });
+    expect(n.recipes[0]!.waterTemp).toEqual({ value: -2, unit: "celsius" });
+    expect(n.beans[0]!.originItems.map((i) => i.altitude)).toEqual([
+      { value: 0, unit: "meter" },
+      { min: -5, max: 10, unit: "meter" },
+    ]);
+  });
+});
+
+describe("a value beside a window reads as the value alone", () => {
+  const gram = (value: number) => ({ value, unit: "gram" });
+  const read = (recipe: object) =>
+    normalize({
+      coffeejson: "1.0",
+      recipes: [
+        { title: "Sunday V60", coffee: gram(15), water: gram(250), ...recipe },
+      ],
+    }).recipes[0]!;
+
+  test("the bounds beside a value are not read", () => {
+    const r = read({
+      coffee: { value: 15, min: 14, max: 16, unit: "gram" },
+      water_temp: { value: 93, min: 92, unit: "celsius" },
+    });
+    expect(r.coffee).toEqual(gram(15));
+    expect(r.waterTemp).toEqual({ value: 93, unit: "celsius" });
+  });
+
+  test("a bound at or below 0 beside a value leaves the value standing", () => {
+    const r = read({
+      coffee: { value: 15, min: 0, unit: "gram" },
+      pressure: { value: 9, min: -1, max: 10, unit: "bar" },
+      steps: [
+        { at_s: 0, to_water: { value: 250, min: 0, max: 300, unit: "gram" } },
+      ],
+    });
+    expect(r.coffee).toEqual(gram(15));
+    expect(r.pressure).toEqual({ value: 9, unit: "bar" });
+    expect(r.steps[0]!.toWater).toEqual(gram(250));
+    expect(r.steps[0]!.pourDelta).toEqual(gram(250));
+  });
+
+  test("a value of the wrong type is ignored first, so the window beside it stands", () => {
+    expect(
+      read({ coffee: { value: "15", min: 14, max: 16, unit: "gram" } }).coffee,
+    ).toEqual({ min: 14, max: 16, unit: "gram" });
+  });
+
+  test("a value at 0 beside a window above it is absent whole", () => {
+    expect(
+      read({ coffee: { value: 0, min: 14, max: 16, unit: "gram" } }).coffee,
+    ).toBeNull();
+  });
+});
+
+describe("a number in a grind's setting reads as its text", () => {
+  const setting = (value: unknown) =>
+    normalize({
+      coffeejson: "1.0",
+      recipes: [{ title: "t", grind: { setting: value } }],
+    }).recipes[0]!.grind!.setting;
+
+  test.each([
+    [22, "22"],
+    [6.5, "6.5"],
+    [0.1, "0.1"],
+    [-3.5, "-3.5"],
+    [0, "0"],
+  ])("%s as %j", (number, text) => {
+    expect(setting(number)).toBe(text);
+  });
+
+  test("text stays as written, and no other type is a setting", () => {
+    expect(setting("22 clicks")).toBe("22 clicks");
+    expect(setting("22.0")).toBe("22.0");
+    for (const other of [true, null, [22], { clicks: 22 }])
+      expect(setting(other)).toBeNull();
+  });
+});
+
+describe("a flat producer and elevation on an origin item", () => {
+  const item = (members: object) =>
+    normalize({
+      coffeejson: "1.0",
+      beans: [
+        { name: "Guji", origin: { items: [{ country: "ET", ...members }] } },
+      ],
+    }).beans[0]!.originItems[0]!;
+
+  test("a member of the wrong type goes, and the item keeps the rest", () => {
+    const read = item({
+      region: "Guji",
+      producers: "Tesfaye Bekele",
+      altitude: 1950,
+    });
+    expect(read).toEqual(item({ region: "Guji" }));
+    expect(read.region).toBe("Guji");
+  });
+
+  test("producer and altitude on the bean itself stay unknown members", () => {
+    const [bean] = normalize({
+      coffeejson: "1.0",
+      beans: [
+        {
+          name: "Guji",
+          producer: "Tesfaye Bekele",
+          altitude: 1950,
+          origin: { items: [{ country: "ET" }] },
+        },
+      ],
+    }).beans;
+    expect(bean!.originItems[0]).toMatchObject({
+      producers: [],
+      altitude: null,
+    });
+  });
+});
+
+describe("a title that is empty or blank reads as none", () => {
+  const title = (recipe: object, locale?: string) =>
+    normalize(
+      {
+        coffeejson: "1.0",
+        recipes: [{ coffee: { value: 15, unit: "gram" }, ...recipe }],
+      },
+      locale === undefined ? undefined : { locale },
+    ).recipes[0]!.title;
+
+  test.each([[""], [" "], ["\n"], ["\t\u00a0\u3000\ufeff"]])("%j", (blank) => {
+    expect(title({ title: blank })).toBeNull();
+  });
+
+  test("a title of another type, and no title, read the same way", () => {
+    for (const other of [5, null, ["Sunday V60"]])
+      expect(title({ title: other })).toBeNull();
+    expect(title({})).toBeNull();
+  });
+
+  test("a title with text keeps the space around it", () => {
+    expect(title({ title: " Sunday V60 " })).toBe(" Sunday V60 ");
+  });
+
+  test("a blank translation does not hide the title the recipe states", () => {
+    expect(
+      title(
+        {
+          title: "4:6メソッド",
+          lang: "ja",
+          localizations: { en: { title: " " } },
+        },
+        "en",
+      ),
+    ).toBe("4:6メソッド");
+  });
+
+  test("a translation stands in for a blank title", () => {
+    expect(
+      title(
+        {
+          title: " ",
+          lang: "ja",
+          localizations: { en: { title: "4:6 Method" } },
+        },
+        "en",
+      ),
+    ).toBe("4:6 Method");
   });
 });

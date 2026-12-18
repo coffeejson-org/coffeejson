@@ -4,7 +4,9 @@ import type { NormalizedStep } from "@coffeejson/core";
 import { normalize } from "@coffeejson/core";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { BrewControls } from "../src/BrewControls";
+import type { BrewAlongState } from "../src/useBrewAlong";
 import { useBrewAlong } from "../src/useBrewAlong";
 
 // createRoot needs this flag for `act()` to recognize the environment and flush
@@ -85,6 +87,42 @@ test("finishes at finishS", () => {
     "true",
   );
 });
+test("given the recipe, a brew printed as a window runs to the window's last second", () => {
+  function Windowed() {
+    const b = useBrewAlong({
+      steps,
+      finishS: null,
+      finishWindowS: { min: 120, max: 150 },
+    });
+    return <div data-finished={String(b.state.finished)} />;
+  }
+  act(() => root.render(<Windowed />));
+  const finished = () =>
+    container.querySelector("div")!.getAttribute("data-finished");
+  act(() => {
+    vi.advanceTimersByTime(100_000);
+  }); // past the last cue, at 90 s
+  expect(finished()).toBe("false");
+  act(() => {
+    vi.advanceTimersByTime(55_000);
+  });
+  expect(finished()).toBe("true");
+});
+
+test("given the recipe and autoStart=false, the clock holds at 0", () => {
+  function Idle() {
+    const b = useBrewAlong({ steps, finishS: 120, finishWindowS: null }, false);
+    return <div data-running={String(b.running)} />;
+  }
+  act(() => root.render(<Idle />));
+  act(() => {
+    vi.advanceTimersByTime(5000);
+  });
+  expect(container.querySelector("div")!.getAttribute("data-running")).toBe(
+    "false",
+  );
+});
+
 test("paused time is excluded from elapsed", () => {
   act(() => root.render(<Probe finishS={120} />));
   const el = () => container.querySelector("div")!;
@@ -195,4 +233,66 @@ test("an unstable steps identity does not restart the clock", async () => {
   // Generous so the test is not machine-speed dependent, and still three orders of
   // magnitude below a render loop.
   expect(observed).toBeLessThan(10);
+});
+
+// The controls a person presses, drawn from the real hook: the first button is
+// Pause while the clock runs and Resume while it does not.
+describe("the first control of a clock that stands idle at zero", () => {
+  let brew: BrewAlongState;
+  function Timer({
+    finishS = 300,
+    autoStart = true,
+    steps: stepsProp = steps,
+  }: {
+    finishS?: number;
+    autoStart?: boolean;
+    steps?: NormalizedStep[];
+  }) {
+    brew = useBrewAlong(stepsProp, finishS, autoStart);
+    return <BrewControls brew={brew} variant="text" />;
+  }
+  const buttons = () =>
+    [...container.querySelectorAll("button")].map((b) => b.textContent);
+  const press = (label: string | null | undefined) =>
+    act(() => {
+      [...container.querySelectorAll("button")]
+        .find((b) => b.textContent === label)!
+        .click();
+    });
+  const wait = (ms: number) =>
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+
+  test("after Start over, it starts the brew again from zero", () => {
+    act(() => root.render(<Timer />));
+    wait(10_000);
+    press("Start over");
+    wait(5_000);
+    expect(brew.running).toBe(false);
+    press(buttons()[0]);
+    wait(3_000);
+    expect(brew.running).toBe(true);
+    expect(Math.floor(brew.elapsedS)).toBe(3);
+    expect(buttons()[0]).toBe("Pause");
+  });
+
+  test("with autoStart off, it starts the brew from zero", () => {
+    act(() => root.render(<Timer autoStart={false} />));
+    wait(5_000);
+    press(buttons()[0]);
+    wait(3_000);
+    expect(brew.running).toBe(true);
+    expect(Math.floor(brew.elapsedS)).toBe(3);
+  });
+
+  test("resume() leaves a finished brew finished", () => {
+    act(() => root.render(<Timer finishS={1} steps={steps.slice(0, 1)} />));
+    wait(2_000);
+    expect(brew.state.finished).toBe(true);
+    act(() => brew.resume());
+    wait(2_000);
+    expect(brew.state.finished).toBe(true);
+    expect(brew.running).toBe(false);
+  });
 });

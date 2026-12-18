@@ -231,7 +231,40 @@ test("a volume pour schedule renders unsigned fill then signed increment", () =>
   expect(html).not.toContain("cj-step-delta--none");
 });
 
-test("a volume measurement is not converted by any unit system", () => {
+test("water by volume gives its ratio at 1 mL to 1 g, unmarked", () => {
+  const html = renderToStaticMarkup(
+    <RecipeCard
+      recipe={recipeOf({
+        title: "Volume pour-over",
+        coffee: { value: 15, unit: "gram" },
+        water: { value: 225, unit: "milliliter" },
+      })}
+    />,
+  );
+  expect(html).toContain(`<span class="cj-fact-value">225 mL</span>`);
+  expect(html).toContain(`<span class="cj-fact-value">1 : 15</span>`);
+});
+
+test("a step by volume after one by mass shows its increment", () => {
+  const html = renderToStaticMarkup(
+    <RecipeCard
+      recipe={recipeOf({
+        title: "Mixed units",
+        coffee: { value: 15, unit: "gram" },
+        water: { value: 225, unit: "milliliter" },
+        steps: [
+          { at_s: 0, to_water: { value: 45, unit: "gram" } },
+          { at_s: 45, to_water: { value: 225, unit: "milliliter" } },
+        ],
+      })}
+    />,
+  );
+  expect(stepRow(html, 1)).toContain(
+    '<span class="cj-step-delta">+180 mL</span> <strong class="cj-step-target">225 mL</strong>',
+  );
+});
+
+test("a volume shows as written in every unit system", () => {
   for (const units of ["metric", "imperial"] as const) {
     const html = renderToStaticMarkup(
       <RecipeCard recipe={volumeSchedule} config={{ units }} />,

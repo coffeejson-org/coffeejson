@@ -32,6 +32,12 @@ of the specification a document conforms to.
   [changelog](../../CHANGELOG.md) lists each one under **Corrected**, with what
   a reader does with an old document. A correction never changes what a
   meaningful document means.
+- **Reading rules.** A minor may add or replace a rule for what a consumer does
+  with a document, where every member still states what it stated. A figure that
+  a consumer derives may change, and a consumer that followed the earlier rule
+  may have to change too. The changelog lists each one under **Changed**, with
+  the earlier rule if there was one. A consumer reads every document of a major
+  by the rules of the text it implements, whatever minor the document declares.
 - **Breaks wait for a major.** A change to the meaning or shape of a
   meaningful document ships in the next major, deprecated in a minor first.
   Removing a field, changing a field's type, repurposing a value, and making
@@ -72,6 +78,10 @@ release cadence bounds the gap a producer sees. It is **never an inbound import
 gate**. A consumer MUST NOT reject a document because it fails schema validation on
 vocabulary values introduced by a newer minor. The [fallback
 rules](06-vocabularies.md) govern import.
+
+The schema's `format` keywords are assertions. A validator runs with format
+assertion on. One that reads `format` as an annotation passes a `roast_date` of
+`2026-02-30`.
 
 An **authoring variant**
 ([`coffeejson-1.0.authoring.schema.json`](../schema/coffeejson-1.0.authoring.schema.json))
@@ -169,9 +179,10 @@ A consumer **MUST NOT** silently misinterpret a newer major version as if it
 were its own.
 
 A consumer tells what a document carries by whether each member is present,
-never by the version it declares. The version says which rules the document was
-written under, and a document may declare a later minor than any member it uses
-requires ([Envelope § `coffeejson`](02-envelope.md#coffeejson)).
+never by the version it declares. The version says which rules its producer
+followed, not which ones a consumer reads it by, and a document may declare a
+later minor than any member it uses requires ([Envelope §
+`coffeejson`](02-envelope.md#coffeejson)).
 
 ## Media type
 
@@ -249,11 +260,17 @@ A consumer is conformant if it:
   canonical store and treats an unrecognized unit as absent;
 - **preserves step array order** and shows, rather than fails on, step kinds
   it does not model;
+- **reads a document that breaks a producer rule** as [Repairs](#repairs)
+  says, and refuses only what that section names;
 - never depends on the informational `generator` field.
 
 A consumer **MAY** also validate against the
 [JSON Schema](../schema/coffeejson-1.0.schema.json), but the prose
 specification is authoritative where the two differ.
+
+A consumer that cannot represent a recipe, such as a pour-over timer given an
+espresso recipe, **MAY** skip that recipe, and it tells its user that it did.
+It reads the rest of the document.
 
 Two more behaviors are RECOMMENDED. When a consumer re-emits a
 document it did not author, it **SHOULD** preserve the members it did not
@@ -262,6 +279,72 @@ recognize
 A consumer that scans QR codes or accepts links **SHOULD** attempt payload
 extraction on any host's URL, not only its own
 ([Transport § Accepting links from any host](../transport.md#accepting-links-from-any-host)).
+
+### Repairs
+
+A document can break a producer rule and still say a great deal. The schema
+and a validator tell its producer what is wrong, and a consumer reads what it
+can.
+
+**A member of the wrong JSON type is ignored**, as an unknown member is
+([Overview § The forward-compatibility
+contract](01-overview.md#the-forward-compatibility-contract-summary)): a string
+where a number belongs, an array where an object belongs, or `null`. An element
+of the wrong type in an array is ignored, and the array keeps its other
+elements in their order. A consumer **MUST NOT** refuse a document because a
+member has the wrong JSON type, at any depth. Where the table below repairs a
+member, the consumer reads the repair instead.
+
+**Text shown to a person that is empty or whitespace alone reads as absent.** A
+consumer **MUST** read it so in every document, whether or not a schema accepts
+it. A step with a blank `label` shows its `instruction`, gear falls back to the
+next name it has, a blank localized `title` gives way to the recipe's own, and
+a recipe with no title shows a placeholder of the consumer's. The rule does not
+reach `id`, `bean_ref` or `recipe_ref`, which are compared exactly.
+
+**Any other value that breaks a producer rule** is the consumer's to show or to
+leave out, where neither this section nor another chapter says how to read it.
+It is never a reason to refuse a document.
+
+**A consumer refuses a whole document only when** it is not JSON, when its
+`coffeejson` member is missing, is not a string or names no major the consumer
+supports ([The version gate](#the-version-gate)), or when, with the members of
+the wrong type ignored, it holds neither a non-empty `beans` nor a non-empty
+`recipes`. An element of a collection that is not an object is ignored too and
+does not count, so a collection left with no object is empty
+([Envelope § Fields](02-envelope.md#fields)). The list is about a document once
+it is decoded: what a consumer rejects of a link's payload before that is in
+[Transport § Encoding](../transport.md#encoding).
+
+**An ignored member can be one a recipe needs.** A recipe left without its
+`coffee`, with neither `water` nor `ratio` on a water basis, or without its
+`yield` on a yield basis, is read without that member where the consumer can
+show it. Otherwise the consumer skips the recipe and says so, as [Conformant
+consumer](#conformant-consumer) allows. Either way it reads the rest of the
+document.
+
+**The table lists the repairs.** Where a row names another section, that section
+holds the rule and says how strong it is. A row whose last cell says "this
+section" is the rule itself: a consumer that reads the case **MUST** read it as
+the row says. A value that a consumer does not know is not a broken one, and
+has no row: [Vocabularies § Index](06-vocabularies.md#index) gives the fallback
+of each vocabulary, units included.
+
+| The document states | A consumer reads | Where it is stated |
+|---|---|---|
+| a member of the wrong JSON type, at any depth | the member as absent, unless a row below repairs it | this section |
+| an element of `beans`, `recipes` or `tastings` that is not an object | the rest of the collection: the element is ignored and does not count | [Envelope § Fields](02-envelope.md#fields) |
+| `milliliter` on a dose, a `yield` or an addition's `amount` | nothing derived from it, and no ratio | [Recipe § Water quantity](03-recipe.md#water-quantity) |
+| one `id` on two elements of a collection | both elements, and each reference to that `id` as unresolved | [Envelope § Association (explicit reference)](02-envelope.md#association-explicit-reference) |
+| `value` beside `min` or `max` | `value`, before the row for figures at 0 or below | this section |
+| `water` or `ratio` beside `basis: "yield"` | neither of them | this section |
+| a localization's `steps` of another length than the recipe's | none of that array: every step keeps the recipe's own wording | [Recipe § Localizations](03-recipe.md#localizations) |
+| text shown to a person that is empty or whitespace alone | the text as absent | this section |
+| a mass, a quantity of brew water or a pressure whose `value`, `min` or `max` is 0 or below | the quantity as absent: a step keeps its place without its `to_water`, and is not scheduled | [Recipe § Water quantity](03-recipe.md#water-quantity) |
+| a number in a grind's `setting` | the number as text, as a plain decimal: `22` as `"22"`, `6.5` as `"6.5"` | [Recipe § Grind object](03-recipe.md#grind-object) |
+
+The [repair vectors](../../fixtures/repair/repair-vectors.json) pin these
+readings for any consumer.
 
 ## Registry governance
 

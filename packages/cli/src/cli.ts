@@ -7,6 +7,7 @@ import {
   decodeDocumentText,
   decodePayload,
   decodeScanned,
+  documentWarnings,
   encodePayload,
   type GearRegistry,
   gearRegistryIssues,
@@ -99,23 +100,47 @@ function readDocument(io: Io, path: string): DecodeResult {
   return decodeDocumentText(text);
 }
 
+// The wire grammar is MAJOR.MINOR, and a version outside it names no major.
+const MAJOR_MINOR = /^(0|[1-9][0-9]*)\.[0-9]+$/;
+
+// A reason, a warning and a key can quote the file: a version, the text a
+// parser stopped at, a locale tag, an id. A control character in one must not
+// start a line or reach the terminal.
+const oneLine = (text: string): string =>
+  Array.from(text, (c) => {
+    const code = c.codePointAt(0) ?? 0;
+    const control =
+      code < 0x20 ||
+      (code >= 0x7f && code <= 0x9f) ||
+      code === 0x2028 ||
+      code === 0x2029;
+    return control ? `\\u${code.toString(16).padStart(4, "0")}` : c;
+  }).join("");
+
 function reportDecodeError(
   io: Io,
   result: DecodeResult & { ok: false },
   prefix = "",
 ) {
   const { kind, detail } = result.error;
+  const reason =
+    kind === "unsupported_version" &&
+    detail !== undefined &&
+    !MAJOR_MINOR.test(detail)
+      ? `${detail}: write the version as MAJOR.MINOR`
+      : detail;
   io.err(
-    `${prefix}error: ${kind}${detail === undefined ? "" : ` (${detail})`}`,
+    `${prefix}error: ${kind}${reason === undefined ? "" : ` (${oneLine(reason)})`}`,
   );
   return 1;
 }
 
 // A key is document data: quoting anything else keeps a newline or escape
-// sequence in it from forging a line or reaching the terminal.
+// sequence in it from forging a line or reaching the terminal. Not the JSON
+// string alone, which keeps DEL, a C1 control and the two line separators.
 const PLAIN_KEY = /^[\w.-]+$/;
 const plainOrQuoted = (key: string) =>
-  PLAIN_KEY.test(key) ? key : JSON.stringify(key);
+  PLAIN_KEY.test(key) ? key : oneLine(JSON.stringify(key));
 
 function pointerPath(instancePath: string): string {
   const segments = instancePath
@@ -179,6 +204,8 @@ function validate(
       lines.add(`${issue.path}: registry: ${issue.message}`);
   const issues = [...lines];
   for (const line of issues) io.out(line);
+  for (const { path, message } of documentWarnings(read.document))
+    io.err(`${file}: warning: ${oneLine(`${path}: ${message}`)}`);
   if (issues.length > 0) {
     io.err(`${file}: ${issues.length} issue(s)`);
     return 1;

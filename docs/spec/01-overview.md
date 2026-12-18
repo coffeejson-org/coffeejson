@@ -141,7 +141,7 @@ they constrain. Where a requirement is unqualified, it applies to both.
 
 - A consumer **MUST** ignore any object member it does not recognize, at any
   depth, and **MUST** continue processing the members it does recognize. An
-  *element* of a collection that is not an object is not an unknown member
+  *element* of a collection that is not an object is ignored too
   ([Envelope § Fields](02-envelope.md#fields)).
 - A consumer **MUST NOT** reject a document solely because it contains unknown
   members or unknown enumerated values. Unknown enumerated values are handled
@@ -152,12 +152,20 @@ they constrain. Where a requirement is unqualified, it applies to both.
 
 ### Preservation on re-share
 
-When an application emits a document that carries data it did not author, two
+When an application emits a document that carries data it did not author, three
 cases differ:
 
 - **Round-trip:** the consumer re-emits a document it imported, with the
   carried data unedited (import → share on). The consumer **SHOULD preserve**
   members it did not recognize rather than strip them.
+- **Editing:** the consumer changes some members of a document it imported and
+  emits the result. It **SHOULD** keep every member it did not change, known or
+  not, and replace only what was edited. A change to one step leaves the other
+  steps as they arrived. The consumer removes, from each
+  [localization](03-recipe.md#localizations), the wording of each member whose
+  base text it changed, and keeps the rest. A localization's `steps` still has
+  one entry for each step of the recipe, and an entry with no wording left is
+  `{}`. `lang` stays.
 - **Re-authoring:** the producer rebuilds a document from its own model, such
   as an edit form or an internal library. The producer **MAY drop** what it
   does not model, and **SHOULD disclose** that the re-emitted document is its

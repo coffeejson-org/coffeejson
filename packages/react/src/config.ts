@@ -109,7 +109,9 @@ export interface CoffeeJSONConfig {
   };
   /** Measurement unit system. Default `"as-authored"` (values render unchanged). */
   units?: UnitSystem;
-  /** BCP-47 locale tag; drives `Intl.NumberFormat` for measurement/number digits. Default `"en"`. */
+  /** BCP-47 locale tag. Formats the digits, `"en"` by default. In
+   *  `CoffeeJSONView` it also picks the document's `localizations` entry; unset,
+   *  the document's own language shows. */
   locale?: string;
   /** Deep-merged over `@coffeejson/core`'s English `defaultLabels`. */
   labels?: PartialLabels;

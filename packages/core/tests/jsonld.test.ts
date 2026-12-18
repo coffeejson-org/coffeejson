@@ -840,6 +840,17 @@ describe("documentJsonLd — one page's worth", () => {
     })),
   });
 
+  test("a collection that holds no object is not there", () => {
+    const url = "https://example.com/p";
+    expect(documentJsonLd({ ...bag(1), recipes: [17, null] }, { url })).toEqual(
+      documentJsonLd(bag(1), { url }),
+    );
+    const [one] = bag(1).beans;
+    expect(
+      documentJsonLd({ coffeejson: "1.1", beans: [null, one] }, { url }),
+    ).toEqual(documentJsonLd(bag(1), { url }));
+  });
+
   test("a document with recipes exports its recipes and no bean", () => {
     const nodes = documentJsonLd(FULL, { url: "https://example.com/p" });
     expect(nodes.map((n) => n["@type"])).toEqual(
@@ -879,4 +890,181 @@ describe("documentJsonLd — one page's worth", () => {
     expect(documentJsonLd("x")).toEqual([]);
     expect(documentJsonLd({ coffeejson: "1.1" })).toEqual([]);
   });
+});
+
+test("a yield-basis recipe exports no water ingredient", () => {
+  const ld = recipeJsonLd(
+    {
+      coffeejson: "1.3",
+      recipes: [
+        {
+          title: "T",
+          basis: "yield",
+          coffee: { value: 15, unit: "gram" },
+          yield: { value: 36, unit: "gram" },
+          water: { value: 50, unit: "gram" },
+        },
+      ],
+    },
+    0,
+  )!;
+  expect(ld["recipeIngredient"]).toEqual(["15 g coffee"]);
+});
+
+const oneItem = (type?: string) => ({
+  coffeejson: "1.3",
+  beans: [
+    {
+      name: "House",
+      origin: {
+        ...(type === undefined ? {} : { type }),
+        items: [
+          {
+            country: "BR",
+            region: "Central and South America",
+            producers: [{ name: "P" }],
+            altitude: { min: 1200, max: 2000, unit: "meter" },
+            harvest_time: "2025",
+            varietals: ["Bourbon"],
+            process: ["washed"],
+          },
+        ],
+      },
+    },
+  ],
+});
+const propertyNames = (doc: unknown) =>
+  (
+    beanJsonLd(doc, 0)!["additionalProperty"] as { name: string }[] | undefined
+  )?.map((p) => p.name);
+
+test("a stated blend of one item exports its countries and processes, and no lot's facts", () => {
+  expect(beanJsonLd(oneItem("blend"), 0)!["countryOfOrigin"]).toEqual({
+    "@type": "Country",
+    identifier: "BR",
+  });
+  expect(propertyNames(oneItem("blend"))).toEqual(["process"]);
+});
+
+test("one item is the whole coffee when the type is single, absent or unrecognized", () => {
+  for (const type of ["single", undefined, "estate"])
+    expect(propertyNames(oneItem(type))).toEqual([
+      "region",
+      "producer",
+      "altitude",
+      "harvest_time",
+      "process",
+      "varietals",
+    ]);
+});
+
+test("a brew-time window exports no performTime, which holds one duration", () => {
+  const ld = (members: object) =>
+    recipeJsonLd(
+      { coffeejson: "1.3", recipes: [{ title: "T", ...members }] },
+      0,
+    )!;
+  expect(ld({ finish_window_s: { min: 25, max: 30 } })).not.toHaveProperty(
+    "performTime",
+  );
+  expect(
+    ld({ finish_s: 27, finish_window_s: { min: 25, max: 30 } })["performTime"],
+  ).toBe("PT27S");
+});
+
+test("a quantity at or below 0 is not exported: no pour to 0 g, and no 0 g of coffee", () => {
+  const gram = (value: number) => ({ value, unit: "gram" });
+  const exported = (recipe: object) =>
+    recipeJsonLd(
+      {
+        coffeejson: "1.0",
+        recipes: [
+          {
+            title: "Sunday V60",
+            coffee: gram(15),
+            water: gram(250),
+            ...recipe,
+          },
+        ],
+      },
+      0,
+    )!;
+  const pourTo = (target: string) => ({
+    "@type": "HowToStep",
+    text: `Pour to ${target}`,
+  });
+  expect(
+    exported({
+      steps: [
+        { kind: "bloom", at_s: 0, to_water: gram(0) },
+        { at_s: 45, to_water: gram(250) },
+      ],
+    })["recipeInstructions"],
+  ).toEqual([pourTo("250 g")]);
+  expect(
+    exported({
+      steps: [
+        { kind: "bloom", at_s: 0, to_water: gram(50) },
+        { at_s: 30, to_water: gram(0) },
+        { at_s: 60, to_water: gram(250) },
+      ],
+    })["recipeInstructions"],
+  ).toEqual([pourTo("50 g"), pourTo("250 g")]);
+  expect(exported({ coffee: gram(0), water: gram(-1) })).not.toHaveProperty(
+    "recipeIngredient",
+  );
+});
+
+test("an origin item exports the rest beside a member of the wrong type", () => {
+  const bean = (item: object) => ({
+    coffeejson: "1.0",
+    beans: [{ name: "Guji", origin: { items: [{ country: "ET", ...item }] } }],
+  });
+  expect(
+    beanJsonLd(
+      bean({ region: "Guji", producers: "Tesfaye Bekele", altitude: 1950 }),
+      0,
+    ),
+  ).toEqual(beanJsonLd(bean({ region: "Guji" }), 0));
+});
+
+describe("a document that breaks a producer rule exports as the document it reads as", () => {
+  const { vectors } = JSON.parse(
+    readFileSync(join(root, "fixtures/repair/repair-vectors.json"), "utf8"),
+  ) as { vectors: { name: string; document: unknown; reads_as?: unknown }[] };
+  // Every bean's own node as well, because a document with a recipe exports no
+  // bean node and a repaired bean member would go unread.
+  const beanNodes = (doc: unknown) => {
+    const beans = (doc as { beans?: unknown }).beans;
+    return (Array.isArray(beans) ? beans : [])
+      .map((_, i) => beanJsonLd(doc, i))
+      .filter((node) => node !== null);
+  };
+  test.each(
+    vectors.filter((v) => "reads_as" in v).map((v) => [v.name, v] as const),
+  )("%s", (_, vector) => {
+    expect(documentJsonLd(vector.document)).toEqual(
+      documentJsonLd(vector.reads_as),
+    );
+    expect(beanNodes(vector.document)).toEqual(beanNodes(vector.reads_as));
+  });
+});
+
+test("blank text exports nothing, as `normalize` reads it", () => {
+  const recipe = {
+    title: "T",
+    coffee: { value: 15, unit: "gram" },
+    water: { value: 250, unit: "gram" },
+  };
+  const read = (more: object) =>
+    recipeJsonLd({ coffeejson: "1.0", recipes: [{ ...recipe, ...more }] }, 0);
+  expect(
+    read({
+      description: " ",
+      additions: [{ type: "ice", note: "" }],
+      steps: [{ label: " ", instruction: "Pour" }],
+    }),
+  ).toEqual(
+    read({ additions: [{ type: "ice" }], steps: [{ instruction: "Pour" }] }),
+  );
 });

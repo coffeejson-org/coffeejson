@@ -3,6 +3,98 @@
 Changes to `@coffeejson/core`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
+## [Unreleased]
+
+### Added
+
+- `normalize(document, { locale })` shows a document's human text in the
+  reader's language where its publisher wrote one. `locale` is a BCP-47 tag or a
+  list such as `navigator.languages`, matched by lookup, so `en-US` takes an
+  `en` entry. Without it the view holds the document's own text, as before, and
+  so it does for `null`, a number, or a list that holds one.
+  `recipeJsonLd`, `beanJsonLd` and `documentJsonLd` take the same option, and
+  the `<coffee-json>` element's `lang` attribute, which set the digits alone,
+  picks the translation too.
+- A normalized recipe carries `finishWindowS`, the window its source prints for
+  the whole brew's time, and `Recipe` types `finish_window_s`.
+  `fmtFinish(recipe)` gives the finish time, the window, or both as text, and
+  the `<coffee-json>` element shows it. `recipeJsonLd` exports no `performTime`
+  for a window, because that member holds one duration.
+- `brewEndS(recipe)` gives the second a timer runs to: the stated finish, else
+  the last second of the window. `timerState(recipe, elapsedS, acked)` finds
+  that second itself. The call with `steps` and `finishS` works as before.
+- `documentWarnings(document)` reports what the format has a validator warn of
+  and no schema can state: `method: "espresso"` without `basis: "yield"`, a
+  step's `to_water` below an earlier one, a `finish_s` outside its
+  `finish_window_s`, a window whose `min` is above its `max`, an `id` that two
+  elements of one collection share, a `bean_ref` or `recipe_ref` that matches no
+  `id`, and a localization whose `steps` are not as many as the recipe's.
+  Targets in grams and in milliliters compare on one scale. Where it warns is
+  pinned by `fixtures/warning/warning-vectors.json` in the format's repository.
+- A normalized recipe carries `ratioDerived`, true when its `ratio` comes from
+  a window's midpoint. `formatRatio(ratio, derived)` marks such a ratio `≈`.
+- `additionLine` gives one addition as a line of text. `additionKinds` in
+  `mergeLabels` takes any addition type, so `{ milk: "ミルク" }` names milk.
+
+### Changed
+
+- `normalize` counts brew water in `milliliter` as 1 g to the milliliter, as the
+  format now defines. A recipe of 15 g of coffee and 225 mL of water has a
+  `ratio` of 15, where it had none, and a `ratio` stated beside such water
+  gives way to the measurements. A step's `pourDelta` is given from a target in
+  grams to one in milliliters and back. `water` and `toWater` keep the unit the
+  document states. A dose, a yield or an addition in `milliliter` still derives
+  nothing.
+- Text that is empty or whitespace alone reads as absent in `normalize`,
+  `gearLabel` and the JSON-LD export. A step with a blank `label` gives its
+  `instruction` as `text`, where it gave the blank, and gear with a blank
+  `label`, `brand`, `model` or `variant` falls back to the next name it has. A
+  blank `title` is `null`, as it is for a recipe that states none.
+- `LabelSet` has `recipeFallback`, the text a card shows for a recipe with no
+  title, and `PartialLabels` and `mergeLabels` take it. `defaultLabels` carries
+  "Untitled recipe", and the `<coffee-json>` element shows it where it drew an
+  empty heading. A consumer that builds a whole `LabelSet` by hand adds the
+  key; one that goes through `mergeLabels` sees no change.
+- `normalize` and the JSON-LD export read a mass, a quantity of brew water or a
+  pressure at or below 0 as absent: `coffee`, `water`, `yield`, `pressure`, a
+  step's `to_water`, an addition's `amount` and a tasting's `measured.yield`. A
+  step whose target is 0 keeps its place with no target, and the next pour
+  counts from the target before it. A view held a dose of 0 g, and
+  `recipeJsonLd` exported "Pour to 0 g".
+- A tasting's `extractionYield` is `null` where the tasting states a
+  `measured.yield` that cannot be used. For one in an unknown unit it was
+  computed from the recipe's target `yield`.
+- `normalize` reads a `value` beside `min` or `max` as the value alone. The
+  `Measurement` held all three.
+- `normalize` reads a number in a grind's `setting` as its text, `22` as `"22"`.
+  It dropped the setting.
+- `normalize` ignores `water` on a yield-basis recipe, as it does a `ratio`, and
+  `recipeJsonLd` lists no water for one. `summary` gave such a shot its water.
+- A collection element that is not an object is ignored and does not count.
+  `checkEnvelope`, and with it `decodePayload`, `decodeScanned` and
+  `decodeDocumentText`, gives `empty_document` for a document whose only
+  collection is `"recipes": [17]`, which decoded before. `documentJsonLd`
+  exports the beans of a document whose `recipes` holds no object, where it
+  exported nothing. `scopeToRecipe` and `scopeToBean` leave such an element out,
+  and link a tasting to the one recipe or bean beside it.
+- A refusal says what it found, in `detail`. `decodeDocumentText` gives the
+  parser's message for `not_json`, and `checkEnvelope` a reason for
+  `not_a_document` and `empty_document`. No kind changes, and a link's
+  `not_json` still carries no detail.
+- The schemas the package ships define `finish_window_s`, and refuse `custom`
+  gear whose `label` is empty or whitespace alone.
+
+### Fixed
+
+- An addition keeps its `type`, `temperature` and `note` through `normalize`,
+  and the `<coffee-json>` element shows them. A document's 60 g of milk at 65 °C
+  showed as "Other · 60 g", and the format says a reader shows all of it.
+- `summary` and the `<coffee-json>` element mark a ratio they derived from a
+  window as an approximation. It looked like the author's number.
+- `beanJsonLd` exports no region, producer, altitude, harvest or varietal of a
+  stated blend that lists one item. It wrote that item's facts as the whole
+  coffee's.
+
 ## [1.5.0] — 2026-12-12
 
 ### Added

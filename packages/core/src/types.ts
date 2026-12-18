@@ -2,6 +2,8 @@
  * A quantity on the wire. It states a single `value`, or a `min`/`max` window
  * when the source published one (an espresso yield of 32-34 g). At least one of
  * the three is present, and the spec forbids stating both a point and a window.
+ * As `normalize` reads one it holds one or the other: beside a `value`, the
+ * bounds are dropped.
  */
 export interface Measurement {
   value?: number;
@@ -85,6 +87,8 @@ export interface Recipe {
   filter?: Filter;
   steps?: Step[];
   finish_s?: number;
+  /** The whole brew's time, where the source prints a window. */
+  finish_window_s?: FinishWindow;
   lang?: string;
   /** The publisher's own translations of this recipe's human text, keyed by
    *  BCP-47 tag. Requires `lang`. */
@@ -134,6 +138,12 @@ export interface OriginItem {
 export interface Origin {
   type?: string;
   items?: OriginItem[];
+}
+
+/** Seconds from brew start, at least one bound. */
+export interface FinishWindow {
+  min?: number;
+  max?: number;
 }
 
 /** Days from the roast date, at least one bound. */

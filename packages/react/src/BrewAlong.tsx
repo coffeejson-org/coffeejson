@@ -19,7 +19,7 @@ export interface BrewAlongVariants {
 export interface BrewAlongProps {
   recipe: NormalizedRecipe;
   /**
-   * From `useBrewAlong(recipe.steps, recipe.finishS)`. The consumer owns the hook
+   * From `useBrewAlong(recipe)`. The consumer owns the hook
    * — and any platform side effects (wake-lock, vibrate, unload guard) reacting to
    * `brew.running` / `brew.state` — so this component stays pure and SSR-safe.
    */

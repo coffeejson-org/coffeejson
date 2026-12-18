@@ -100,7 +100,7 @@ there are no field-level toggles.
 
 Deep-merges over the built-in English captions, so you name only what changes.
 `LabelSet` in `@coffeejson/core` has the full shape: `facts`, the `brew` timer
-strings, `beanFallback`, `badge`, and one table per closed
+strings, `beanFallback`, `recipeFallback`, `badge`, and one table per closed
 vocabulary: `methods`, `processes`, `stepKinds`, `roastLevels`, `grindSizes`,
 `filterMaterials`, `producerRoles`; plus `decodeErrors`, one sentence per decode
 reason, and `actions`, the controls of core's `<coffee-json>` element, which
@@ -142,13 +142,22 @@ other unit passes through unchanged.
 <RecipeCard recipe={recipe} config={{ units: "metric" }} />
 ```
 
-### `locale` — number formatting
+### `locale` — digits, and the document's own translation
 
-A BCP-47 tag (default `"en"`) that formats the digits of measurements via
-`Intl.NumberFormat`. Captions still come from `labels`.
+A BCP-47 tag that formats the digits of measurements via `Intl.NumberFormat`
+(default `"en"`). Captions still come from `labels`.
 
 ```tsx
 <RecipeCard recipe={recipe} config={{ locale: "de" }} />
+```
+
+`CoffeeJSONView` also shows the publisher's own translation where the document
+carries one in that language, and the document's own text where it does not or
+where you set no `locale`. The cards take an entity that `normalize` has read, so
+there you pass the reader's languages to `normalize`:
+
+```tsx
+const recipe = normalize(doc, { locale: navigator.languages }).recipes[0];
 ```
 
 ### `classNames` — additive styling hooks
@@ -203,7 +212,7 @@ column.
 
 ## Brew timer
 
-`useBrewAlong(steps, finishS)` is the clock; the components render its state. It
+`useBrewAlong(recipe)` is the clock; the components render its state. It
 owns time-keeping *only* — wake-lock / vibrate / unload-guard stay with you.
 
 ```tsx
@@ -212,7 +221,7 @@ import { normalize, hasSchedule } from "@coffeejson/core";
 
 const recipe = normalize(doc).recipes[0];
 function Timer() {
-  const brew = useBrewAlong(recipe.steps, recipe.finishS);
+  const brew = useBrewAlong(recipe);
   // ...your own wake-lock / vibrate reacting to brew.running / brew.state...
   return <BrewAlong recipe={recipe} brew={brew} />;
 }
@@ -220,6 +229,16 @@ function Timer() {
 
 Only offer a timer when there's something to count toward — `hasSchedule(recipe)`
 is `false` for espresso or fully user-paced recipes.
+
+A source can print the brew's time as a window, and then `finishS` is `null` and
+`finishWindowS` holds it. Given the recipe, the clock runs to the window's last
+second, and the components show the window as printed, which
+`fmtFinish(recipe)` gives. A recipe that states neither finishes at its last
+step's cue. `brewEndS(recipe)` in `@coffeejson/core` is that second, for a
+surface of your own.
+
+`useBrewAlong(steps, finishS)` still works, for a clock that ends at a second of
+your choosing.
 
 ### Variations
 
@@ -263,7 +282,7 @@ connector; a consumer restyling the list reads the same property.
 ```tsx
 import { StepList, PourCounter, BrewControls, useBrewAlong } from "@coffeejson/react";
 
-const brew = useBrewAlong(recipe.steps, recipe.finishS);
+const brew = useBrewAlong(recipe);
 <>
   <PourCounter recipe={recipe} state={brew.state} />
   <StepList recipe={recipe} state={brew.state} elapsedS={brew.elapsedS} />

@@ -16,7 +16,9 @@ export {
   payloadFromLocation,
 } from "./codec.js";
 export {
+  additionLine,
   fmtClock,
+  fmtFinish,
   fmtMeasurement,
   fmtStepTime,
   formatRatio,
@@ -41,11 +43,13 @@ export { gearRegistryIssues } from "./gear-registry.js";
 export { beanJsonLd, documentJsonLd, recipeJsonLd } from "./jsonld.js";
 export type { LabelSet, PartialLabels } from "./labels.js";
 export { defaultLabels, mergeLabels } from "./labels.js";
+export type { ReaderLocale } from "./localize.js";
 export type {
   NormalizedAddition,
   NormalizedBean,
   NormalizedDoc,
   NormalizedFilter,
+  NormalizedFinishWindow,
   NormalizedGenerator,
   NormalizedGrind,
   NormalizedMeasured,
@@ -60,7 +64,7 @@ export { normalize } from "./normalize.js";
 export { safeUrl } from "./safe-url.js";
 export { scopeToBean, scopeToRecipe } from "./scope.js";
 export type { TimerState } from "./timer.js";
-export { hasSchedule, timerState } from "./timer.js";
+export { brewEndS, hasSchedule, timerState } from "./timer.js";
 export type {
   Addition,
   Bean,
@@ -68,6 +72,7 @@ export type {
   CoffeeJSONDocument,
   DocumentGenerator,
   Filter,
+  FinishWindow,
   GearRef,
   Grind,
   MeasuredCup,
@@ -130,3 +135,5 @@ export {
   UNITS,
   WATER_UNITS,
 } from "./vocabularies.js";
+export type { DocumentWarning } from "./warnings.js";
+export { documentWarnings } from "./warnings.js";

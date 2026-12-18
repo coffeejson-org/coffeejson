@@ -134,6 +134,39 @@ test("renders an additions fact line and a notes paragraph", () => {
   expect(html).toContain("Brew straight onto the ice.");
 });
 
+test("an addition shows its type, amount, temperature and note", () => {
+  const html = renderToStaticMarkup(
+    <RecipeCard
+      recipe={recipeOf({
+        title: "Latte",
+        coffee: { value: 18, unit: "gram" },
+        additions: [
+          {
+            type: "milk",
+            amount: { value: 60, unit: "gram" },
+            temperature: { value: 65, unit: "celsius" },
+            note: "steamed",
+          },
+        ],
+      })}
+    />,
+  );
+  expect(html).toContain("milk · 60 g · 65 °C · steamed");
+});
+
+test("a ratio taken from a window's midpoint is marked as an approximation", () => {
+  const html = renderToStaticMarkup(
+    <RecipeCard
+      recipe={recipeOf({
+        title: "t",
+        coffee: { value: 15, unit: "gram" },
+        water: { min: 240, max: 260, unit: "gram" },
+      })}
+    />,
+  );
+  expect(html).toContain("≈ 1 : 16.7");
+});
+
 test("a recipe without notes/additions renders neither part", () => {
   const html = renderToStaticMarkup(
     <RecipeCard
@@ -262,4 +295,44 @@ test("a step kind reads as its label, and one this build lacks reads as Other", 
   // `pour` is the kind a step means when it states none, so it carries no tag.
   expect(html).toContain(">Fill<");
   expect(html).not.toContain("[Pour]");
+});
+
+test("a brew time printed as a window shows as the window", () => {
+  const shot = (members: object) =>
+    renderToStaticMarkup(
+      <RecipeCard
+        recipe={recipeOf({
+          title: "Shot",
+          basis: "yield",
+          coffee: { value: 18, unit: "gram" },
+          yield: { value: 36, unit: "gram" },
+          ...members,
+        })}
+      />,
+    );
+  expect(shot({ finish_window_s: { min: 25, max: 30 } })).toMatch(
+    /Shot time.*0:25–0:30/,
+  );
+  expect(
+    shot({ finish_s: 27, finish_window_s: { min: 25, max: 30 } }),
+  ).toContain("0:27 (0:25–0:30)");
+  expect(shot({})).not.toContain("Shot time");
+});
+
+test("a recipe with no title shows the fallback label, and a blank title is no title", () => {
+  const title = (recipe: object, labels?: { recipeFallback: string }) => {
+    const html = renderToStaticMarkup(
+      <RecipeCard
+        recipe={recipeOf({ coffee: { value: 15, unit: "gram" }, ...recipe })}
+        config={labels ? { labels } : undefined}
+      />,
+    );
+    return /<h3 class="cj-title">([^<]*)</.exec(html)?.[1];
+  };
+  expect(title({})).toBe("Untitled recipe");
+  expect(title({ title: " " })).toBe("Untitled recipe");
+  expect(title({ title: "" }, { recipeFallback: "Rezept ohne Titel" })).toBe(
+    "Rezept ohne Titel",
+  );
+  expect(title({ title: "Sunday V60" })).toBe("Sunday V60");
 });

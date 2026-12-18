@@ -115,23 +115,25 @@ Used by every [Measurement](03-recipe.md#measurement-object) and by
 | --- | --- | --- |
 | Mass | `gram` | already grams |
 | Mass | `ounce` | `1 ounce = 28.349523125 gram` |
-| Volume | `milliliter` | no defined conversion to mass — see below |
+| Volume | `milliliter` | brew water only: `1 milliliter` counts as `1 gram` — see below |
 | Temperature | `celsius` | already Celsius |
 | Temperature | `fahrenheit` | `celsius = (fahrenheit − 32) × 5⁄9` |
 | Length | `meter` | already meters |
 | Length | `foot` | `1 foot = 0.3048 meter` |
 | Pressure | `bar` | already bar (the only pressure unit) |
 
-**Volume is water-only, and unconvertible by design.** `milliliter` is
+**Volume is water-only, and converts by convention.** `milliliter` is
 accepted by [`recipe.water`](03-recipe.md#water-quantity) and
-[`step.to_water`](03-recipe.md#step-object) and by nothing else. See [Recipe §
+[`step.to_water`](03-recipe.md#step-object) and by nothing else. There a
+consumer counts 1 mL as 1 g. That is the format's nominal conversion, not a
+measurement of hot water, and the file keeps `milliliter`. See [Recipe §
 Water quantity](03-recipe.md#water-quantity).
 
 `ounce` is the avoirdupois **mass** ounce (28.349523125 g), never a fluid
 ounce. A source that states brew water in *fluid* ounces states a volume. Emit
-`milliliter` (10 fl oz ≈ 296 mL). A conversion from fluid ounces to `gram` is
-not defined either. The naive figure holds only near 4 °C, and a US guide's
-`10 fl oz` is ≈285 g at brew temperature.
+`milliliter` (10 fl oz ≈ 296 mL), and never `gram` or `ounce`: the file keeps
+what its source stated. A consumer then counts those 296 mL as 296 g, as it
+counts any brew water by volume.
 
 Producers **MUST** emit the canonical identifiers above and **MUST NOT** emit
 symbols or localized labels such as `g`, `oz`, `C`, `°C`, `grams`, or `グラム`.
@@ -345,7 +347,9 @@ governance](07-versioning.md#registry-governance).
 The set of known slugs for the [Gear](03-recipe.md#gear-object) `id` field
 (brewers, grinders, and baskets), and for scales and kettles. Kebab-case
 slugs. **Non-exhaustive by design.** `id: "custom"` plus a `label` always
-works, so missing coverage never blocks a share. The canonical list is
+works, so missing coverage never blocks a share. A producer that has no name
+for a piece of custom gear omits that Gear object, because a `label` written
+only to fill the member names nothing. The canonical list is
 [`registries/gear.json`](https://coffeejson.org/registries/gear.json). Each
 entry carries a neutral `label`, its `roles`, a `category` where it brews, and
 `brand`/`model` where unambiguous, and may carry `aliases`, `former_labels`
@@ -390,6 +394,14 @@ materials or generations. Those go in the Gear object's own
 { "id": "vst-precision", "variant": "18 g" }
 { "id": "varia-vs3",    "variant": "Gen 2" }
 ```
+
+An `id` names a family, and a family's generations can number their dials
+differently (`fellow-ode`, `variant: "Gen 2"`). So a consumer compares two
+grinder settings only when both Gear objects carry the same `id` and do not
+state two different `variant`s. Where one or both state none, the generation is
+unknown: the settings can be compared, and the consumer shows the `variant` that
+is stated. Case, spaces and punctuation make no difference: `Gen 2` and `gen2`
+are one `variant`.
 
 A few entries also list `aliases` — true synonyms of the same product, such as
 a vendor's own name for an OEM design (`turin-df64` for `df64`) or a regional

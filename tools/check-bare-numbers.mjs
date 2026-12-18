@@ -20,6 +20,8 @@ export const BARE_NUMBERS = {
   // The name carries the unit.
   "recipe.preinfusion_s": "seconds",
   "recipe.finish_s": "seconds",
+  "recipe.finish_window_s.min": "seconds, from the start of the brew",
+  "recipe.finish_window_s.max": "seconds, from the start of the brew",
   "step.at_s": "seconds, from the start of the brew",
   "step.action_duration_s": "seconds the action itself takes",
   "grind.microns_approx": "microns",

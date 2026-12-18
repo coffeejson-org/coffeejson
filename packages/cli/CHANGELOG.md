@@ -3,6 +3,41 @@
 Changes to `@coffeejson/cli`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
+## [Unreleased]
+
+### Added
+
+- `validate` warns, on stderr, of what the format has a validator warn of and no
+  schema can state, as `<file>: warning: <path>: <message>`:
+  `method: "espresso"` without `basis: "yield"`, a step's `to_water` below an
+  earlier one, a `finish_s` outside its `finish_window_s`, a window whose `min`
+  is above its `max`, an `id` that two elements of a collection share, a
+  `bean_ref` or `recipe_ref` that matches no `id`, and a localization whose
+  `steps` are not as many as the recipe's. Targets in grams and in milliliters
+  compare on one scale, at 1 g to the milliliter. A warning changes neither the
+  result line nor the exit status. It is printed on one line, with a control
+  character escaped as `\uXXXX`, because it can quote a locale tag or an `id`.
+
+### Changed
+
+- `validate` reports `error: empty_document` for a document whose `beans` and
+  `recipes` hold no object, such as one whose `recipes` is `[17]`, as
+  `@coffeejson/core` now reads one. It listed the element as an issue of the
+  schema.
+- `validate` says what is wrong with a file that is no document, after the
+  kind: `error: not_json` with the parser's message,
+  `error: not_a_document (no "coffeejson" member)` and
+  `error: empty_document` with its reason. For a version outside MAJOR.MINOR,
+  such as one with a patch number, it says how to write it beside the version it
+  found. A reason is printed on one line, with a control character escaped. The
+  first three printed the kind alone.
+- `validate` escapes, in a key name or path segment that it prints as a JSON
+  string, the control characters such a string keeps: DEL, a C1 control and
+  the two line separators, each as `\uXXXX`. A key that holds one reached the
+  terminal as it was.
+- The schemas define `finish_window_s`, which `--strict` refused as an unknown
+  member, and refuse `custom` gear whose `label` is empty or whitespace alone.
+
 ## [0.3.0] — 2026-12-12
 
 ### Added

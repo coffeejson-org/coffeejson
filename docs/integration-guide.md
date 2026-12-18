@@ -46,12 +46,12 @@ and every reference SDK reports exactly these:
 | malformed base64 | characters outside both Base64 alphabets, other than ASCII whitespace | `malformed_base64` | `.malformedBase64` |
 | unrecognized encoding | first byte is neither `{` nor a zlib header | `unrecognized_encoding` | `.unrecognizedEncoding` |
 | damaged compression | a zlib stream that did not survive the wire | `damaged_compression` | `.damagedCompression` |
-| too large | past the 8192-byte cap, as sent or after inflating | `too_large` | `.tooLarge` |
+| too large | the JSON document is past 8192 bytes, plain or after inflating | `too_large` | `.tooLarge` |
 | not UTF-8 | the bytes are not text | `not_utf8` | `.notUTF8` |
 | not JSON | text, but not JSON | `not_json` | `.notJSON` |
 | not a document | JSON, but no usable `coffeejson` member | `not_a_document` | `.notADocument` |
 | unsupported version | a major your build does not support, or a marker outside MAJOR.MINOR (`"1"`, `"1.0.0"`, `"01.0"`) | `unsupported_version` | `.unsupportedVersion` |
-| empty document | neither `beans` nor `recipes` carries anything | `empty_document` | `.emptyDocument` |
+| empty document | neither `beans` nor `recipes` holds an object | `empty_document` | `.emptyDocument` |
 | not a URL | a scan that is not a URL at all — scanned input only | `not_a_url` | `.notAURL` |
 | not http(s) | a URL of another scheme, `javascript:` or `data:` — scanned input only | `not_http` | `.notHTTP` |
 
@@ -81,12 +81,19 @@ the rule every other step depends on. Ignore unknown members at any depth, and
 never reject a document over them. Unknown *values* of known fields follow each
 vocabulary's stated fallback, and the [index table in
 Vocabularies](spec/06-vocabularies.md#index) lists every one.
+Ignore a member of the wrong JSON type the same way, and an array element of
+the wrong type, and never reject a document over one. Where [Versioning §
+Repairs](spec/07-versioning.md#repairs) repairs a member, such as a number in
+a grind's `setting`, read the repair. Read text that is empty or whitespace
+alone as absent, so a step with a blank `label` shows its `instruction`. Refuse
+a whole document only for the reasons that section lists.
 
 **7 · Convert units, or treat the measurement as absent.** Convert each unit
 you recognize into your own canonical store, and never guess an unrecognized
-one ([Vocabularies § Units](spec/06-vocabularies.md#units)). If your timer runs
-on a scale, convert `milliliter` water by your own model and show each value as
-converted ([Recipe § Water quantity](spec/03-recipe.md#water-quantity)).
+one ([Vocabularies § Units](spec/06-vocabularies.md#units)). Count brew water
+in `milliliter` as 1 g to the milliliter, for a ratio or for a timer on a
+scale, and show the number as the author's
+([Recipe § Water quantity](spec/03-recipe.md#water-quantity)).
 
 **8 · Preserve step order, and show what you do not model.** A recipe's
 `steps` array order is authoritative. Preserve a step kind you do not model
@@ -99,16 +106,25 @@ single co-located bean, if there is one
 ([Envelope § Association](spec/02-envelope.md#association-explicit-reference)).
 
 **10 · Preserve on re-share.** When you re-emit an unedited document you did
-not author, carry the members you did not recognize. A document you rebuild can
-drop them, and you say so ([Overview § Preservation on
+not author, carry the members you did not recognize. When you change some
+members, keep every other one as it arrived, and drop from `localizations` only
+the wording of the text you changed. A document you rebuild can drop what you do
+not model, and you say so ([Overview § Preservation on
 re-share](spec/01-overview.md#preservation-on-re-share)).
 
 **11 · Treat grind `size` as the word apps share.** Let each user record, in
 your app, which setting on their own grinder gives each of the seven [`size`
 levels](spec/06-vocabularies.md#grind-size). When a recipe arrives with a
 `size`, show the sender's grind as stated and, beside it, the user's own
-setting for that size. Never convert between grinders ([Recipe § Grind
-object](spec/03-recipe.md#grind-object)).
+setting for that size. The format converts nothing between grinders. You can
+show your own estimate for the user's grinder, marked as yours, beside the
+sender's `setting`, and never emit it as `setting` beside the sender's `grinder`
+([Recipe § Grind object](spec/03-recipe.md#grind-object)). Compare two settings
+only when both grinders carry the same `id` and do not state two different
+`variant`s: one `id` can cover generations that number their dials differently.
+`Gen 2` and `gen2` are one `variant`. Where one or both state none, the settings
+can be compared, and you show the `variant` that is stated ([Vocabularies § Gear
+registry](spec/06-vocabularies.md#gear-registry)).
 
 **12 · Store gear by `id`, and name it when you show it.** Store each Gear
 object's `id` with the text the document gave beside it. When you show it, show
@@ -147,18 +163,34 @@ the [reserved extensions](spec/07-versioning.md#reserved-extensions) as if
 defined. The one exception is `ext`, keyed by your vendor identifier. Do not
 invent bare members on spec entities.
 
-**4 · Share from your own domain, and run a fallback page.** A share link lives
-on your domain (`yourapp.example/r?d=…`). Run a fallback page that decodes
-client-side and renders a preview ([Transport §
-Deep-linking](transport.md#deep-linking-and-the-fallback-page)). Your page
-SHOULD NOT log the `d` parameter ([Transport §
-Privacy](transport.md#privacy-honestly)).
+**4 · Share from your own domain or a format host's, and run a fallback page.**
+A share link lives on your domain (`yourapp.example/r?d=…`) or on a format
+host's, such as `coffeejson.org/r?d=…`, which needs nothing from you. On your own
+domain, run a fallback page that decodes client-side and renders a preview.
+Your page SHOULD NOT log the `d` parameter ([Transport §
+Privacy](transport.md#privacy-honestly)). What `coffeejson.org/r` keeps and
+receives is in [Transport §
+Deep-linking](transport.md#deep-linking-and-the-fallback-page).
 
 **5 · Prefer self-contained QR codes.** They work offline, and any
 CoffeeJSON-aware scanner reads them, whatever the host ([Transport § QR
 code](transport.md#qr-code)). Keep documents lean so the code stays scannable.
 Trim content. Never truncate a document. A code printed on a coffee bag has its
 own guidance ([Transport § Printed on a bag](transport.md#printed-on-a-bag)).
+
+**6 · Map a flat coffee onto one origin item.** An app that keeps one
+producer, one elevation and a list of varieties for a coffee writes the
+producer on one item of `origin.items` as
+`"producers": [{ "name": "<the producer>" }]`, and the elevation there as an
+[Altitude](spec/04-bean.md#altitude-object) object when its text gives a number
+or a range: `1,900 m` as `{ "value": 1900, "unit": "meter" }`, `1,700–1,900
+masl` as `{ "min": 1700, "max": 1900, "unit": "meter" }`, and an elevation in
+feet with `"unit": "foot"`. It writes the varieties as the bean's `varietals`,
+split where its user separated them. An elevation whose text gives no number
+stays out of `altitude`, and the app never writes a guess there. If it needs
+the text back on import, it keeps it under its own key in `ext` on that origin
+item. Members named `producer` or `altitude` on the bean itself are unknown
+members, and every reader ignores them ([Bean § OriginItem object](spec/04-bean.md#originitem-object)).
 
 ## Keeping the gear list current
 
@@ -190,6 +222,15 @@ The [fixture corpus](../fixtures/README.md) is the executable contract:
   must never produce their shapes. Your importer stays lenient, per rule 6.
 - [`fixtures/transport/scan-vectors.json`](../fixtures/transport/scan-vectors.json)
   pins your link intake, acceptance and rejection both.
+- [`fixtures/round-trip/round-trip-vectors.json`](../fixtures/round-trip/round-trip-vectors.json)
+  pins your writer: read each document, write it back, and check that every
+  JSON Pointer it lists still holds its value. Brew water in `milliliter`
+  leaves as `milliliter`.
+- [`fixtures/repair/repair-vectors.json`](../fixtures/repair/repair-vectors.json)
+  pins your reader on documents that break a producer rule. Read each vector's
+  `document` and its `reads_as` with your reader, and check that both give the
+  same result. A vector with `refuse` names the failure your reader reports, and
+  one with `extraction_yields` the figure it computes for each tasting.
 - The [validator](https://coffeejson.org/validator/) checks any document
   in-browser against the schema.
 

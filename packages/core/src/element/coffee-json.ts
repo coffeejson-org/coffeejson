@@ -161,13 +161,14 @@ export class CoffeeJsonElement extends HTMLElement {
     const doc = this.#doc;
     const units = this.getAttribute("units") as UnitSystem | null;
     const labels = this.#resolveLabels();
+    const locale = this.getAttribute("lang") || undefined;
     const view = doc
       ? renderView(
-          normalize(doc),
+          normalize(doc, { locale }),
           {
             labels,
             units: units && UNITS.includes(units) ? units : "as-authored",
-            locale: this.getAttribute("lang") || "en",
+            locale: locale ?? "en",
           },
           d,
         )
@@ -180,7 +181,7 @@ export class CoffeeJsonElement extends HTMLElement {
     style.textContent = ELEMENT_STYLES;
     this.#root.replaceChildren(style, view, this.#actions(doc, labels));
     if (this.hasAttribute("jsonld")) {
-      const nodes = documentJsonLd(doc);
+      const nodes = documentJsonLd(doc, { locale });
       if (nodes.length) {
         const script = d.createElement("script");
         script.type = "application/ld+json";

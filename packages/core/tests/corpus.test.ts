@@ -111,8 +111,8 @@ test("every corpus recipe's summary qualifies each magnitude with a unit", () =>
     for (const r of normalize(doc).recipes) {
       const s = summary(r);
       for (const part of s.split(" · ")) {
-        // A part is either a ratio ("1:15") or "<magnitude> <symbol>[ label]".
-        if (part.startsWith("1:")) continue;
+        // A part is a ratio ("1:15", "≈1:16.7") or "<magnitude> <symbol>[ label]".
+        if (/^≈?1:/.test(part)) continue;
         expect(part, `${name} → ${JSON.stringify(s)}`).toMatch(/^[\d.–+≤]+ \S/);
       }
     }

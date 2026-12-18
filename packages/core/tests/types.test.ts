@@ -152,7 +152,7 @@ test("the entry point exports the tasting's sub-shapes", () => {
 // decode result whose collections typed as entities would let a consumer read
 // `recipes[0].title` off a slot the check never looked inside.
 test("a decoded envelope types its collections as unread", () => {
-  const r = checkEnvelope({ coffeejson: "1.0", recipes: [17] });
+  const r = checkEnvelope({ coffeejson: "1.0", recipes: [17, {}] });
   expect(r.ok).toBe(true);
   if (!r.ok) return;
   const first: unknown = r.document.recipes![0];
@@ -165,7 +165,7 @@ test("a decoded envelope types its collections as unread", () => {
   const decoded: DecodedDocument = authored;
   expect(decoded.coffeejson).toBe("1.0");
   // The typed read is `normalize`'s, which takes an unchecked value — and drops the slot.
-  expect(normalize(r.document).recipes).toHaveLength(0);
+  expect(normalize(r.document).recipes).toHaveLength(1);
 });
 
 // `index.ts`'s policy: a consumer holding a value can name its type without an

@@ -39,8 +39,9 @@ carries the canonical name and the aliases and breeding codes it absorbs.
 
 A change to `registries/gear.json` sets its `version` to the date of the
 change, and adds a line under that date in
-[`registries/CHANGELOG.md`](registries/CHANGELOG.md). It also changes one generated file, which `pnpm test` checks for drift.
-Regenerate it and commit it with the entry:
+[`registries/CHANGELOG.md`](registries/CHANGELOG.md). Run the label generator
+after each edit and commit its output if it changes. Correcting only a name's
+source URL leaves the labels unchanged. `pnpm test` checks for drift.
 
 ```
 node tools/gen-gear-labels.mjs
