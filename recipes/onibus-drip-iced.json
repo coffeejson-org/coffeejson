@@ -20,7 +20,7 @@
         { "kind": "bloom", "at_s": 0, "to_water": { "value": 50, "unit": "milliliter" }, "instruction": "50ccのお湯を注ぎ、スプーンで混ぜて、30秒蒸らします。" },
         { "at_s": 30, "to_water": { "value": 80, "unit": "milliliter" }, "instruction": "30ccのお湯をドリッパーの中心から外側へ、外側から内側へと円を描くように注ぎます。" },
         { "at_s": 70, "to_water": { "value": 150, "unit": "milliliter" }, "instruction": "さらに70ccのお湯を注ぎ、もう一度スプーンで混ぜます。落としきり、氷80gを入れ、溶かしきります。" },
-        { "at_s": 110, "instruction": "グラスに氷80gを入れ、注いで完成です。" }
+        { "kind": "other", "at_s": 110, "instruction": "グラスに氷80gを入れ、注いで完成です。" }
       ],
       "finish_s": 120,
       "notes": "氷は合計160gを80gずつ2回（抽出液に溶かす分とグラスに入れる分）に分けて使う。お湯の量は出典どおり体積（cc）で、氷は出典どおり質量（g）で記録している。各ステップの数値は出典の1投ごとの量（50・30・70cc）を累計に直したもの。",

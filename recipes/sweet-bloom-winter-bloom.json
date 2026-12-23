@@ -33,10 +33,10 @@
       "title": "Sweet Bloom Winter Bloom Espresso",
       "method": "espresso",
       "basis": "yield",
+      "finish_window_s": { "min": 20, "max": 22 },
       "recommended": true,
       "coffee": { "value": 18, "unit": "gram" },
       "yield": { "value": 36, "unit": "gram" },
-      "notes": "The page prints the brew time as 20-22s.",
       "lang": "en",
       "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
       "based_on": "https://sweetbloomcoffee.com/products/winter-bloom-2026"

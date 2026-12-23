@@ -98,3 +98,16 @@ describe("the landing page's live document", () => {
     expect(body).toContain(`data-end="${series.end}"`);
   });
 });
+
+describe("the hero names the languages its file is written in", () => {
+  it("in English, the document's own first", () => {
+    const recipe = JSON.parse(hero.text).recipes[0];
+    expect([recipe.lang, ...Object.keys(recipe.localizations)]).toEqual([
+      "ja",
+      "en",
+    ]);
+    const state = /data-live-state="([^"]*)">([^<]*)</.exec(landingBody())!;
+    expect(state[1]).toBe("the whole file, in Japanese and English · ");
+    expect(state[2]).toBe(state[1]);
+  });
+});

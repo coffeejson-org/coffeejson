@@ -1,5 +1,10 @@
 import type { DecodedDocument, NormalizedRecipe } from "@coffeejson/core";
-import { fmtClock, fmtMeasurement } from "@coffeejson/core";
+import {
+  defaultLabels,
+  fmtClock,
+  fmtFinish,
+  fmtMeasurement,
+} from "@coffeejson/core";
 import { BrewControls, RecipeCard, useBrewAlong } from "@coffeejson/react";
 import { useEffect, useRef } from "react";
 import { PourCurve } from "./r-curve";
@@ -14,7 +19,10 @@ export function Brew({
   recipe: NormalizedRecipe;
   onBack: () => void;
 }) {
-  const brew = useBrewAlong(recipe.steps, recipe.finishS);
+  // The clock of a brew printed as a window runs to the window's last second.
+  // The page shows the window and never that second.
+  const { finishWindowS } = recipe;
+  const brew = useBrewAlong(recipe);
   const wakeLock = useRef<WakeLockSentinel | null>(null);
 
   const requestWakeLock = async () => {
@@ -85,15 +93,16 @@ export function Brew({
     brew.state.currentIndex !== null
       ? recipe.steps[brew.state.currentIndex]
       : null;
+  // Formatted once, so the cue and the announcement cannot differ. Not from
+  // `value`, which a target stated as a window does not have.
+  const target = step ? fmtMeasurement(step.toWater) : "";
   const announcement = brew.state.finished
     ? "Brew finished."
     : step
       ? [
           `Step ${brew.state.currentIndex! + 1} of ${recipe.steps.length}.`,
           step.text,
-          step.toWater
-            ? `Pour to ${step.toWater.value} ${step.toWater.unit}.`
-            : "",
+          target ? `${defaultLabels.brew.pourTo} ${target}.` : "",
           brew.state.awaitingTap ? "Tap done when finished." : "",
         ]
           .filter(Boolean)
@@ -114,7 +123,9 @@ export function Brew({
       ? `Next: ${upcoming.text || "pour"} in ${countdown(upcoming.atS)}`
       : recipe.finishS !== null
         ? `Finish in ${countdown(recipe.finishS)}`
-        : "";
+        : finishWindowS !== null
+          ? `Finish at ${fmtFinish(recipe)}`
+          : "";
 
   return (
     <>
@@ -123,7 +134,7 @@ export function Brew({
           <strong>CoffeeJSON</strong>
         </a>
       </header>
-      <h1>{recipe.title}</h1>
+      <h1>{recipe.title ?? defaultLabels.recipeFallback}</h1>
       <div
         ref={stage}
         className="brew-stage"
@@ -141,18 +152,18 @@ export function Brew({
             ) : step ? (
               <>
                 {step.text}
-                {step.toWater ? (
-                  <span className="brew-target">
-                    {fmtMeasurement(step.toWater)}
-                  </span>
-                ) : null}
+                {target ? <span className="brew-target">{target}</span> : null}
               </>
             ) : (
               "Ready."
             )}
           </p>
           <p className="brew-next num" aria-hidden="true">
-            {!brew.running && !brew.state.finished ? "Paused" : next}
+            {brew.running || brew.state.finished
+              ? next
+              : brew.elapsedS === 0
+                ? "Not started"
+                : "Paused"}
           </p>
         </div>
         <PourCurve recipe={recipe} elapsedS={brew.elapsedS} />

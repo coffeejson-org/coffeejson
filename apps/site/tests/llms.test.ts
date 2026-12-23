@@ -169,3 +169,10 @@ describe("the corpus documents on the agent surfaces", () => {
     expect(agents).not.toContain("not served as JSON");
   });
 });
+
+describe("llms.txt names units as the wire spells them", () => {
+  it("gives the unit tokens, milliliter among them, and no plural", () => {
+    expect(llms).toContain("(`gram`, `milliliter`, `celsius`, `bar`)");
+    expect(llms).not.toContain("(grams,");
+  });
+});

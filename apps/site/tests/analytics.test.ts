@@ -172,6 +172,14 @@ describe("the recipe payload never leaves the browser", () => {
     expect(JSON.stringify(sent)).not.toContain("d=eyJ");
     expect(sent?.properties?.$current_url).toBe("https://coffeejson.org/r/");
   });
+
+  it("no event carries the tab's title, which names the shared recipe", () => {
+    for (const event of ["$pageview", "$pageleave"]) {
+      const properties = { title: "Sunday V60 — CoffeeJSON", $pathname: "/r/" };
+      const sent = posthogOptions.before_send({ uuid: "0", event, properties });
+      expect(sent?.properties, event).toEqual({ $pathname: "/r/" });
+    }
+  });
 });
 
 describe("the config the privacy sentence rests on", () => {

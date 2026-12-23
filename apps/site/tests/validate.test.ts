@@ -196,3 +196,36 @@ describe("messages a person can act on", () => {
     expect(missing).toContain("must have required property 'coffee'");
   });
 });
+
+test("the lint reports what the format has a validator warn of", () => {
+  const doc = {
+    coffeejson: "1.3",
+    recipes: [
+      {
+        title: "T",
+        method: "espresso",
+        coffee: { value: 15, unit: "gram" },
+        water: { value: 225, unit: "milliliter" },
+        ratio: 15,
+      },
+    ],
+  };
+  expect(validateDocument(doc)).toEqual([]);
+  expect(lintDocument(doc).map((i) => i.path)).toEqual(["/recipes/0/method"]);
+});
+
+test("a ratio beside water by volume is no warning", () => {
+  expect(
+    lintDocument({
+      coffeejson: "1.3",
+      recipes: [
+        {
+          title: "T",
+          coffee: { value: 15, unit: "gram" },
+          water: { value: 225, unit: "milliliter" },
+          ratio: 15,
+        },
+      ],
+    }),
+  ).toEqual([]);
+});

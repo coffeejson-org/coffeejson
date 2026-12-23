@@ -77,7 +77,12 @@ export const posthogOptions = {
   // surface of the SDK is handed the query string.
   get_current_url: (defaultUrl: string) => pathOnly(defaultUrl),
   before_send: (event: CaptureResult | null): CaptureResult | null => {
-    if (event?.properties) scrubUrls(event.properties);
+    if (event?.properties) {
+      scrubUrls(event.properties);
+      // Not only on `/r/`: a rule for one path would miss the next page that
+      // names its tab after a document. `$pathname` still says which page it was.
+      delete event.properties.title;
+    }
     return event;
   },
 } as const;

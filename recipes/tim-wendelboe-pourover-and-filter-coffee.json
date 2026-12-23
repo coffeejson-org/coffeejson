@@ -18,7 +18,7 @@
         { "to_water": { "value": 500, "unit": "gram" }, "instruction": "Keep pouring with a circular motion until you’ve reached 500g." },
         { "kind": "stir", "instruction": "When done, stir the final brew before you serve." }
       ],
-      "notes": "The guide's rule is \"Use 65 grams of coffee per liter of water. Here we’ll make 0.5 liters so we will use 32.5g of coffee.\" Timing is given as windows, so no finish time is recorded: \"The process for 0,5 liters should take from 2 – 2,5 minutes with pouring and about 1 minute for the rest of the water to drip through the coffee.\" No water temperature is stated for the brew.",
+      "notes": "The guide's rule is \"Use 65 grams of coffee per liter of water. Here we’ll make 0.5 liters so we will use 32.5g of coffee.\" The guide times the pouring and the drip apart and prints no total here: \"The process for 0,5 liters should take from 2 – 2,5 minutes with pouring and about 1 minute for the rest of the water to drip through the coffee.\" No water temperature is stated for the brew.",
       "lang": "en",
       "author": { "name": "Tim Wendelboe", "url": "https://timwendelboe.no", "type": "organization" },
       "based_on": "https://timwendelboe.no/pages/how-to-brew-pourover-and-filter-coffee"
@@ -34,7 +34,8 @@
         { "kind": "stir", "instruction": "Give the grounds a small stir when water starts dripping over the coffee and let all the water pour through the coffee." },
         { "kind": "stir", "instruction": "When done done, give the final brew a stir and serve." }
       ],
-      "notes": "The guide gives this method \"the same measurements\" as its pourover, whose worked example is 32,5 g of coffee for 0.5 liters, poured to 500g on the scale; those figures are recorded here. \"This process should also take 3-3,5 minutes to complete\": a window, so no finish time is recorded. No brewer, filter material or water temperature is stated.",
+      "finish_window_s": { "min": 180, "max": 210 },
+      "notes": "The guide gives this method \"the same measurements\" as its pourover, whose worked example is 32,5 g of coffee for 0.5 liters, poured to 500g on the scale; those figures are recorded here. No brewer, filter material or water temperature is stated.",
       "lang": "en",
       "author": { "name": "Tim Wendelboe", "url": "https://timwendelboe.no", "type": "organization" },
       "based_on": "https://timwendelboe.no/pages/how-to-brew-pourover-and-filter-coffee"

@@ -33,7 +33,7 @@
   "recipes": [
     {
       "title": "Monarch Espresso — Fellow Series 1 Profile",
-      "description": "Fellow's machine adaptation of Onyx's Monarch espresso for the Espresso Series 1: 18 g in, 45 g out in 30 seconds, with a 4-second pre-infusion.",
+      "description": "Fellow's machine adaptation of Onyx's Monarch espresso for the Espresso Series 1: 18 g in, 45 g out in 25 seconds, with a 4-second pre-infusion.",
       "method": "espresso",
       "basis": "yield",
       "brewer": {
@@ -65,7 +65,7 @@
           "instruction": "Series 1 profile: 4-second pre-infusion at 3 bar (4.5 ml/s fill), then 21 seconds of infusion at 9 bar. Smooth transition, declining temperature off."
         }
       ],
-      "finish_s": 30,
+      "finish_s": 25,
       "lang": "en",
       "author": {
         "name": "Onyx Coffee Lab",

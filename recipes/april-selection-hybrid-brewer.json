@@ -50,7 +50,8 @@
           "instruction": "open the valve; pour 100 g — 60 g in a circle and 40 g in the centre"
         }
       ],
-      "notes": "The Hybrid Brewer's valve is opened for the first pour, closed for the second and opened again for the third — the immersion window is what the closed valve buys. April state no water temperature for this recipe and give no finish time, only a ceiling: adjust the grind so the brew runs no longer than 3:00. Their filter recipes are dialled on a Mahlkönig EK43, though no setting is published for this one.",
+      "finish_window_s": { "max": 180 },
+      "notes": "The Hybrid Brewer's valve is opened for the first pour, closed for the second and opened again for the third — the immersion window is what the closed valve buys. April state no water temperature for this recipe. The brew time is a ceiling: adjust the grind so the brew runs no longer than 3:00. Their filter recipes are dialled on a Mahlkönig EK43, though no setting is published for this one.",
       "lang": "en",
       "author": {
         "name": "April Coffee Roasters",

@@ -8,6 +8,7 @@ import {
 import registry from "../../../../registries/implementations.json";
 import { compressPayload } from "./compress-payload";
 import { qrFiles, qrPanel, qrSvg } from "./qr";
+import { readerLocales } from "./reader-locale";
 import { esc } from "./text.mjs";
 
 export const shareUrlFor = (doc: unknown): string =>
@@ -27,7 +28,7 @@ export async function qrUrlFor(doc: unknown): Promise<string | null> {
 
 /** The document's title, read through `normalize` as a decoded document must be. */
 const docTitle = (doc: DecodedDocument): string | null => {
-  const n = normalize(doc);
+  const n = normalize(doc, { locale: readerLocales() });
   return n.recipes[0]?.title ?? n.beans[0]?.name ?? null;
 };
 
@@ -43,9 +44,11 @@ const slugFor = (doc: DecodedDocument): string =>
  * carry several recipes; "this recipe" would misname both.
  */
 const noun = (doc: DecodedDocument): string => {
-  const recipes = doc.recipes?.length ?? 0;
-  if (recipes > 1) return "publication";
-  return recipes ? "recipe" : doc.beans?.length ? "bean" : "document";
+  // Counted as the reader counts, not by `length`: an element that is not an
+  // object is no entry, and a string in `recipes` has one for each character.
+  const { recipes, beans } = normalize(doc);
+  if (recipes.length > 1) return "publication";
+  return recipes.length ? "recipe" : beans.length ? "bean" : "document";
 };
 
 /** The button row every share surface uses — the panel and the per-card variant alike. */

@@ -1,6 +1,7 @@
 import type { DecodedDocument, NormalizedRecipe } from "@coffeejson/core";
 import {
   decodePayload,
+  defaultLabels,
   normalize,
   payloadFromLocation,
   scopeToBean,
@@ -11,12 +12,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@coffeejson/react/styles.css";
 import { docJsonLd, injectJsonLd } from "../lib/jsonld";
+import { readerLocales } from "../lib/reader-locale";
 import type { CorpusEntry, DocumentIndex, ShortLink } from "../lib/short-link";
 import { payloadForShortLink, shortLinkFromSearch } from "../lib/short-link";
 import { Brew } from "./r-brew";
 import { PourCurve } from "./r-curve";
 import type { Mode } from "./r-shared";
 import { Fail, footer, header, SaveCta } from "./r-shared";
+
+const COLLECTIONS = ["beans", "recipes", "tastings"] as const;
+
+// Not `collection?.length`: a collection of the wrong type passes the envelope
+// check beside a good one, and a string would count once for each character.
+const entryCount = (collection: unknown): number =>
+  Array.isArray(collection) ? collection.length : 0;
 
 export function App({
   doc,
@@ -26,7 +35,14 @@ export function App({
   initialMode?: Mode;
 }) {
   const [mode, setMode] = useState<Mode>(initialMode);
-  const n = normalize(doc);
+  const n = normalize(doc, { locale: readerLocales() });
+  // Envelope § Fields: a consumer tells its user that it left an entry out.
+  // Counted as what `normalize` did not return, not by a test of its own, so
+  // the page cannot disagree with its reader about what an entry is.
+  const leftOut = COLLECTIONS.reduce(
+    (count, key) => count + entryCount(doc[key]) - n[key].length,
+    0,
+  );
 
   /**
    * One share row per card, offered only where its projection DIFFERS from the
@@ -36,8 +52,8 @@ export function App({
    */
   const scoped = useMemo(() => {
     const aligned =
-      (doc.recipes?.length ?? 0) === n.recipes.length &&
-      (doc.beans?.length ?? 0) === n.beans.length;
+      entryCount(doc.recipes) === n.recipes.length &&
+      entryCount(doc.beans) === n.beans.length;
     if (!aligned) return null;
     const whole = JSON.stringify(doc);
     const narrower = (part: DecodedDocument | null) =>
@@ -93,7 +109,9 @@ export function App({
   return (
     <>
       {header}
-      {solo ? <h1>{n.recipes[0]!.title}</h1> : null}
+      {solo ? (
+        <h1>{n.recipes[0]!.title ?? defaultLabels.recipeFallback}</h1>
+      ) : null}
       <div className="cj-view" data-solo={solo ? "" : undefined}>
         {n.beans.map((b, i) => (
           <div className="cj-recipe-block" key={`b${i}`}>
@@ -139,6 +157,11 @@ export function App({
           </div>
         ))}
       </div>
+      {leftOut > 0 ? (
+        <p className="muted">
+          {`${leftOut} ${leftOut === 1 ? "entry" : "entries"} left out.`}
+        </p>
+      ) : null}
       <SaveCta doc={doc} prominent={false} />
       {footer}
     </>
@@ -149,11 +172,6 @@ function FromPayload({ raw }: { raw: string }) {
   const result = decodePayload(raw);
   if (!result.ok)
     return <Fail kind={result.error.kind} detail={result.error.detail} />;
-  const n = normalize(result.document);
-  // The envelope passed but `normalize` dropped every entry, so this is the
-  // empty-document reason, not "this isn't a CoffeeJSON document".
-  if (n.beans.length === 0 && n.recipes.length === 0)
-    return <Fail kind="empty_document" />;
   return <App doc={result.document} />;
 }
 

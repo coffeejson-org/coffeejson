@@ -30,6 +30,7 @@ const e = (
   stepCount: 0,
   curve: null,
   ratioValue: null,
+  ratioDerived: false,
   dose: null,
   brewAmount: null,
   attribution: { source_url: "", source_label: "", transcribed: "" },

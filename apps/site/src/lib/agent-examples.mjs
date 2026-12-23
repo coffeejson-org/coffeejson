@@ -15,9 +15,10 @@ export const SYSTEM_PROMPT = `When asked to produce a coffee recipe as structure
 Rules:
 - Top level is an object with "coffeejson": "${FORMAT_VERSION}" and a "recipes" array (and/or "beans").
 - Every quantity is an object: { "value": <number>, "unit": "<canonical unit>" }.
-  Canonical units are "gram", "ounce", "celsius", "fahrenheit", "bar". Never a bare number, never a display symbol like "g" or "°C".
+  Canonical units are "gram", "ounce", "milliliter" (brew water only), "celsius", "fahrenheit", "bar". Never a bare number, never a display symbol like "g" or "°C".
 - Steps are ordered. "at_s" is seconds from brew start, cumulative — not a duration.
 - "to_water" is the CUMULATIVE water total at that step, not the amount added.
+- "finish_s" is when the whole brew ends, one number of seconds. A window, such as 25 to 30 seconds, is "finish_window_s": { "min": 25, "max": 30 }, never a midpoint.
 - Omit anything you do not know. Do not invent a value to fill a field.
 - Validate against https://coffeejson.org/schema/authoring/1.0
   (or run: npx @coffeejson/cli validate --strict <file>)
@@ -28,13 +29,14 @@ Rules:
 export const EXAMPLES = [
   {
     prompt: "15 g coffee, 250 g water, V60.",
-    note: "The floor. Only what was actually stated — no invented temperature, grind, or steps.",
+    note: "The floor. Only what was actually stated — no invented temperature, grind, or steps. The V60 is in the gear registry, so it goes out by its `id` with a `label`.",
     doc: {
       coffeejson: FORMAT_VERSION,
       recipes: [
         {
           title: "Everyday V60",
           method: "pour_over",
+          brewer: { id: "hario-v60", label: "Hario V60" },
           coffee: { value: 15, unit: "gram" },
           water: { value: 250, unit: "gram" },
         },
@@ -118,6 +120,16 @@ export const PITFALLS = [
     wrong: `"grind": "medium-fine"`,
     right: `"grind": { "size": "medium_fine" }`,
     why: "Grind is a structured object, and vocabulary values are snake_case.",
+  },
+  {
+    wrong: `"brewer": "V60"  // or an id you made up, like "v60-dripper"`,
+    right: `"brewer": { "id": "hario-v60", "label": "Hario V60" }`,
+    why: "Gear is an object. Use an `id` only when the gear registry has it. For anything else use the id `custom` with a `label`, or leave the gear out.",
+  },
+  {
+    wrong: `"water": { "value": 225, "unit": "gram" }  // the source printed 225 mL`,
+    right: `"water": { "value": 225, "unit": "milliliter" }`,
+    why: "Brew water keeps the unit its source printed. `milliliter` is for `water` and `to_water` alone: a dose, a yield and an addition stay a mass.",
   },
   {
     wrong: `"origin": [{ "country": "Ethiopia" }]`,

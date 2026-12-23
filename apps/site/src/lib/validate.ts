@@ -1,4 +1,5 @@
 import {
+  documentWarnings,
   FORMAT_VERSION,
   type GearRegistry,
   gearRegistryIssues,
@@ -130,5 +131,6 @@ export function lintDocument(doc: unknown): ValidationIssue[] {
   return [
     ...(validateAuthoring(doc) ? [] : issuesFrom(validateAuthoring)),
     ...gearRegistryIssues(doc, gearRegistry as GearRegistry),
+    ...documentWarnings(doc),
   ];
 }

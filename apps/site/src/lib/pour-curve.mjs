@@ -1,10 +1,24 @@
 // A `.mjs` with a `.d.mts` beside it, as `footer.mjs` is, because the page
 // modules are TypeScript built by vite and `tools/gen.mjs` is plain Node.
 
-import { fmtClock, fmtMeasurement, formatRatio } from "@coffeejson/core";
+import {
+  brewEndS,
+  convertMeasurement,
+  fmtClock,
+  fmtFinish,
+  fmtMeasurement,
+  formatRatio,
+} from "@coffeejson/core";
 import { esc } from "./text.mjs";
 
 const round = (n) => Math.round(n * 100) / 100;
+
+/** Grams of brew water, or the low end of a window of it. 0 where none is stated. */
+const statedGrams = (water) => {
+  if (!water) return 0;
+  const { value, min } = convertMeasurement(water, "metric");
+  return value ?? min ?? 0;
+};
 
 /**
  * The timed, cumulative water a recipe states, or `null` when it states too
@@ -12,7 +26,10 @@ const round = (n) => Math.round(n * 100) / 100;
  * `to_water`; a window (`min`/`max`) names no one height, so it is skipped
  * rather than averaged.
  *
- * @param {{ steps: { atS: number | null, toWater: { value?: number, unit: string } | null }[], finishS: number | null }} recipe
+ * A schedule that leaves out some of the recipe's water is not plotted either:
+ * the staircase would top out at a number the recipe never calls its total.
+ *
+ * @param {{ steps: { atS: number | null, toWater: { value?: number, min?: number, max?: number, unit: string } | null }[], water?: { value?: number, min?: number, max?: number, unit: string } | null, finishS: number | null, finishWindowS?: { min: number | null, max: number | null } | null }} recipe
  */
 export function pourSeries(recipe) {
   const points = [];
@@ -21,21 +38,41 @@ export function pourSeries(recipe) {
     points.push([s.atS, s.toWater.value, i]);
   });
   if (points.length < 2) return null;
-  const unit = recipe.steps[points[0][2]].toWater.unit;
+  const unitAt = (k) => recipe.steps[points[k][2]].toWater.unit;
+  // Brew water counts 1 mL as 1 g, so the two share an axis. An ounce does not.
+  const axis = (k) => (unitAt(k) === "milliliter" ? "gram" : unitAt(k));
   for (let k = 0; k < points.length; k++) {
-    if (recipe.steps[points[k][2]].toWater.unit !== unit) return null;
+    if (axis(k) !== axis(0)) return null;
     if (k > 0 && points[k][0] < points[k - 1][0]) return null;
   }
+  const untimed = (s, i) => i > points[0][2] && s.toWater && s.atS === null;
+  if (recipe.steps.some(untimed)) return null;
+  const unit = unitAt(points.length - 1);
+  const drawn = Math.max(
+    ...points.map(([, value]) => statedGrams({ value, unit })),
+  );
+  // Half a gram, because 340 g is how a guide writes 12 oz.
+  const short = (water) => statedGrams(water) - drawn > 0.5;
+  if (short(recipe.water) || recipe.steps.some((s) => short(s.toWater)))
+    return null;
   const first = points[0][0];
   const last = points[points.length - 1][0];
   if (last === first) return null;
   // With no stated finish the last plateau is drawn one average interval long,
-  // which is long enough to read and claims nothing about when the brew ends.
+  // which is long enough to read and claims nothing about when the brew ends. A
+  // finish stated as a window ends the axis where the window closes.
+  const finish = brewEndS(recipe);
   const end =
-    recipe.finishS !== null && recipe.finishS > last
-      ? recipe.finishS
+    finish !== null && finish > last
+      ? finish
       : last + (last - first) / (points.length - 1);
-  return { points, end, unit };
+  const printedAsWindow = recipe.finishS === null && recipe.finishWindowS;
+  return {
+    points,
+    end,
+    unit,
+    ...(printedAsWindow ? { finish: fmtFinish(recipe) } : {}),
+  };
 }
 
 /**
@@ -73,10 +110,14 @@ export function sharedDomain(all) {
   };
 }
 
+// The end of the axis in words. A window shows as its source prints it: the
+// second the axis runs to is derived, and is not the author's one time.
+const finishText = (series) => series.finish ?? fmtClock(series.end);
+
 const describe = (series) => {
   const last = series.points[series.points.length - 1];
   const total = fmtMeasurement({ value: last[1], unit: series.unit });
-  return `Pour schedule: ${series.points.length} pours to ${total} over ${fmtClock(series.end)}`;
+  return `Pour schedule: ${series.points.length} pours to ${total} over ${finishText(series)}`;
 };
 
 /**
@@ -94,10 +135,11 @@ export const sparklineSvg = (series, domain) => {
  * edge. So every card carries a glyph drawn from its own numbers.
  *
  * @param {number} ratio parts water (or yield) to one part coffee
+ * @param {boolean} [derived] whether the ratio comes from a window's midpoint
  */
-export const ratioBarSvg = (ratio) => {
+export const ratioBarSvg = (ratio, derived = false) => {
   const coffee = round(Math.max(100 / (1 + ratio), 1.5));
-  return `<svg class="spark spark--ratio" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${esc(`Coffee to water, ${formatRatio(ratio)}`)}"><path class="ratio-coffee" d="M0 100V35H${coffee}V100Z"/><path class="curve-area" d="M${coffee} 100V35H100V100Z"/><path class="curve-line" d="M${coffee} 35H100"/></svg>`;
+  return `<svg class="spark spark--ratio" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${esc(`Coffee to water, ${formatRatio(ratio, derived)}`)}"><path class="ratio-coffee" d="M0 100V35H${coffee}V100Z"/><path class="curve-area" d="M${coffee} 100V35H100V100Z"/><path class="curve-line" d="M${coffee} 35H100"/></svg>`;
 };
 
 /**
@@ -107,13 +149,14 @@ export const ratioBarSvg = (ratio) => {
  * @param {number} ratio parts water (or yield) to one part coffee
  * @param {string} coffee the dose, formatted
  * @param {string} brew the water or yield, formatted; may be empty
+ * @param {boolean} [derived] whether the ratio comes from a window's midpoint
  */
-export const ratioFigure = (ratio, coffee, brew) => {
+export const ratioFigure = (ratio, coffee, brew, derived = false) => {
   const share = round(Math.max(100 / (1 + ratio), 1.5));
   return `<figure class="ratio" style="--c:${share}%">
     <div class="ratio-bar" aria-hidden="true"><span></span><span></span></div>
-    <p class="ratio-legend"><span>${esc(coffee)} coffee</span><span>${esc(brew ? `${brew} · ` : "")}${esc(formatRatio(ratio))}</span></p>
-    <figcaption class="visually-hidden">${esc(`Coffee to water, ${formatRatio(ratio)}`)}</figcaption>
+    <p class="ratio-legend"><span>${esc(coffee)} coffee</span><span>${esc(brew ? `${brew} · ` : "")}${esc(formatRatio(ratio, derived))}</span></p>
+    <figcaption class="visually-hidden">${esc(`Coffee to water, ${formatRatio(ratio, derived)}`)}</figcaption>
   </figure>`;
 };
 
@@ -155,7 +198,7 @@ export const corpusScale = (entries) => ({
  * The glyph a recipe row carries: its curve where it states a schedule, its
  * two weights where it states those, its ratio otherwise.
  *
- * @param {{ curve: any, ratioValue: number | null, dose?: number | null, brewAmount?: number | null, coffee?: string, brew?: string }} entry
+ * @param {{ curve: any, ratioValue: number | null, ratioDerived?: boolean, dose?: number | null, brewAmount?: number | null, coffee?: string, brew?: string }} entry
  * @param {{ domain?: { end: number, max: number }, largest?: number }} [scale]
  */
 export const recipeGlyph = (entry, scale = {}) => {
@@ -165,12 +208,14 @@ export const recipeGlyph = (entry, scale = {}) => {
       entry.dose,
       entry.brewAmount,
       scale.largest,
-      `${entry.coffee} coffee, ${entry.brew || formatRatio(entry.ratioValue)}`,
+      `${entry.coffee} coffee, ${entry.brew || formatRatio(entry.ratioValue, entry.ratioDerived)}`,
     );
   // With a scale to hold to and no single weight to draw on it, nothing: a
   // ratio bar here would fill the cell and read as the largest brew in the set.
   if (scale.largest) return "";
-  return entry.ratioValue ? ratioBarSvg(entry.ratioValue) : "";
+  return entry.ratioValue
+    ? ratioBarSvg(entry.ratioValue, entry.ratioDerived)
+    : "";
 };
 
 // Labels are HTML positioned by percentage, not SVG text, because the plot
@@ -220,14 +265,21 @@ function placeLabels(pts, room) {
   );
 }
 
+/** Percent of a phone's plot between two ticks, each a time of four characters. */
+const TICK_ROOM = 14;
+// The last tick ends at the edge and its neighbor is centered on its place, so
+// the two need the whole of one and half of the other.
+const lastTickRoom = (label) => (TICK_ROOM * (label.length + 2)) / 6;
+
 // An axis tick that would sit on the one before it is dropped. The first and
 // the last — the start and the end of the brew — never are.
 // `keep` names one tick that stays whatever it crowds — the pour being edited
-// — and its neighbors give way to it instead.
-const thinTicks = (ticks, minGap, keep = -1) => {
+// — and its neighbors give way to it instead. A last tick that is a
+// window is longer than a time, and takes more room.
+const thinTicks = (ticks, keep = -1) => {
   const last = ticks[ticks.length - 1];
   const must = ticks[keep];
-  const near = (a, b) => Math.abs(a.x - b.x) < minGap;
+  const near = (a, b, gap = TICK_ROOM) => Math.abs(a.x - b.x) < gap;
   const kept = [];
   ticks.slice(0, -1).forEach((tick, i) => {
     const prev = kept[kept.length - 1];
@@ -238,7 +290,7 @@ const thinTicks = (ticks, minGap, keep = -1) => {
     }
     if (must && near(tick, must)) return;
     if (prev && near(tick, prev)) return;
-    if (kept.length > 0 && near(last, tick)) return;
+    if (kept.length > 0 && near(last, tick, lastTickRoom(last.label))) return;
     kept.push(tick);
   });
   return [...kept, last];
@@ -273,10 +325,12 @@ export function curveParts(series, opts = {}) {
       label: fmtMeasurement({ value: p.w, unit: series.unit }),
     })),
     ticks: thinTicks(
-      [...pts.map((p) => ({ t: p.t, x: p.x })), { t: series.end, x: 100 }],
-      14,
+      [
+        ...pts.map((p) => ({ x: p.x, label: fmtClock(p.t) })),
+        { x: 100, label: finishText(series) },
+      ],
       opts.keepTick,
-    ).map((k) => ({ x: k.x, label: fmtClock(k.t) })),
+    ),
   };
 }
 
@@ -307,7 +361,7 @@ export function curveFigure(series, opts = {}) {
         }</span>`,
     )
     .join("");
-  return `<figure class="curve" style="--p:1" data-end="${series.end}" data-unit="${esc(series.unit)}">
+  return `<figure class="curve" style="--p:1" data-end="${series.end}"${series.finish ? ` data-finish="${esc(series.finish)}"` : ""} data-unit="${esc(series.unit)}">
     <div class="curve-plot">${svg("ghost")}${svg("done")}${points}<span class="curve-playhead" aria-hidden="true"></span></div>
     <ol class="curve-axis" aria-hidden="true">${axisHtml(parts.ticks)}</ol>
     <figcaption class="${opts.caption ? "muted" : "visually-hidden"}">${esc(opts.caption ?? describe(series))}</figcaption>

@@ -35,6 +35,9 @@ app.innerHTML = `
 
 const input = document.querySelector<HTMLTextAreaElement>("#input")!;
 
+// The page is in English, so it shows a document's own English where it has one.
+const IN_ENGLISH = { locale: "en" };
+
 type Outcome =
   | { kind: "error"; message: string }
   | { kind: "issues"; issues: ValidationIssue[] }
@@ -71,12 +74,12 @@ function ValidationResult({ outcome }: { outcome: Outcome | null }) {
         <div className="notes">
           <p>
             <strong>{plural(outcome.lint.length, "authoring note")}.</strong>{" "}
-            The document is valid and every consumer must ignore what these
-            name. They are what the stricter{" "}
-            <a href="/schema/authoring/1.0">authoring schema</a> and the{" "}
-            <a href="/registries/gear.json">gear registry</a> catch for whoever
-            produced it, most often a typo'd member that would otherwise be
-            dropped in silence.
+            The document is valid, and every consumer can read it. These are
+            what the stricter{" "}
+            <a href="/schema/authoring/1.0">authoring schema</a>, the{" "}
+            <a href="/registries/gear.json">gear registry</a> and the format's
+            own warnings catch for whoever produced it, most often a typo'd
+            member that would otherwise be dropped in silence.
           </p>
           <ul>
             {outcome.lint.map((i, k) => (
@@ -90,7 +93,7 @@ function ValidationResult({ outcome }: { outcome: Outcome | null }) {
       {normalize(d).recipes.map((r, k) => (
         <PourCurve recipe={r} key={k} />
       ))}
-      <CoffeeJSONView doc={d} />
+      <CoffeeJSONView doc={d} config={IN_ENGLISH} />
     </>
   );
 }

@@ -21,5 +21,35 @@
       "description": "We are happy once again to share a new crop lot from Augusto and his farm Colomba. We've known Augusto since 2018 and are honored to be able to share selections from him year after year.\n\nIf you've tried his coffee before you know there is always a deep sweetness that resonates from hot to cold. This year, expect loads of caramel, a lively mandarin-like acidity and a nougat finish. Need a sweet balanced coffee to brew pot after pot for family and friends this holiday season. Augusto is a great option!",
       "lang": "en"
     }
+  ],
+  "recipes": [
+    {
+      "title": "Sweet Bloom Augusto Castillo Origami Air",
+      "method": "pour_over",
+      "recommended": true,
+      "brewer": { "id": "origami", "variant": "AIR" },
+      "coffee": { "value": 18, "unit": "gram" },
+      "water": { "value": 305, "unit": "gram" },
+      "ratio": 17,
+      "grind": { "microns_approx": 900 },
+      "finish_s": 150,
+      "notes": "The page prints T.D.S 1.25% and EXT 18.2%.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/augusto-castillo-26"
+    },
+    {
+      "title": "Sweet Bloom Augusto Castillo Espresso",
+      "method": "espresso",
+      "basis": "yield",
+      "finish_window_s": { "min": 24, "max": 26 },
+      "recommended": true,
+      "coffee": { "value": 18, "unit": "gram" },
+      "yield": { "value": 36, "unit": "gram" },
+      "notes": "The page prints the coffee as 18 and the espresso as 36, with no unit.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/augusto-castillo-26"
+    }
   ]
 }

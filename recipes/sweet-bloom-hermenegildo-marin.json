@@ -22,5 +22,34 @@
       "description": "When we first tasted Hermenegildo's coffee back in 2023, we knew right then, that his coffee was special. Now four years later we are happy to share with you another beautiful lot from his farm Arboles de Guajes.\n\nFresh off the grind the aromatics are toffee sweet. A resonating sweetness continues into the cup and is joined by flavors of red grape and crisp apple. Wrap all this up in a silky mouthfeel and you have one sweet and satisfying cup of coffee. Comfort coffee at its best!",
       "lang": "en"
     }
+  ],
+  "recipes": [
+    {
+      "title": "Sweet Bloom Hermenegildo Marin Origami Air",
+      "method": "pour_over",
+      "recommended": true,
+      "brewer": { "id": "origami", "variant": "AIR" },
+      "coffee": { "value": 18, "unit": "gram" },
+      "water": { "value": 305, "unit": "gram" },
+      "ratio": 17,
+      "grind": { "microns_approx": 800 },
+      "finish_s": 160,
+      "notes": "The page prints T.D.S 1.30% and EXT 18.8%.",
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/hermenegildo-marin-26"
+    },
+    {
+      "title": "Sweet Bloom Hermenegildo Marin Espresso",
+      "method": "espresso",
+      "basis": "yield",
+      "finish_window_s": { "min": 25, "max": 27 },
+      "recommended": true,
+      "coffee": { "value": 18, "unit": "gram" },
+      "yield": { "value": 32, "unit": "gram" },
+      "lang": "en",
+      "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
+      "based_on": "https://sweetbloomcoffee.com/products/hermenegildo-marin-26"
+    }
   ]
 }

@@ -19,6 +19,10 @@ export declare function encodePayload(doc: unknown): string;
 export declare const SITE_URL: string;
 /** The trailing-slash share prefix the site emits. */
 export declare const SHARE_PATH: string;
+/** The longest link a QR code may carry before it is too dense to scan well. */
+export declare const DENSE_URL: number;
+/** The compressed share link a QR code carries, from a plain payload. */
+export declare function demoUrl(payload: string): string;
 /** The indexable URL set — both the sitemap and the robots test derive from it. */
 export declare const INDEXABLE_PATHS: readonly string[];
 export declare function indexableUrls(): string[];

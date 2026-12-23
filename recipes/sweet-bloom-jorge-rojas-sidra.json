@@ -42,10 +42,10 @@
       "title": "Sweet Bloom Jorge Rojas Espresso",
       "method": "espresso",
       "basis": "yield",
+      "finish_window_s": { "min": 21, "max": 23 },
       "recommended": true,
       "coffee": { "value": 18.5, "unit": "gram" },
       "yield": { "value": 36, "unit": "gram" },
-      "notes": "The page prints the brew time as 21-23s.",
       "lang": "en",
       "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
       "based_on": "https://sweetbloomcoffee.com/products/jorge-rojas-sidra-26"

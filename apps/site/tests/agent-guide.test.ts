@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   EXAMPLES,
@@ -164,5 +165,62 @@ describe("the /agents/ page and agents.md name the command line", () => {
     expect(agentsMd).toContain(
       "`npx @coffeejson/cli validate --strict <file>` does it",
     );
+  });
+});
+
+describe("the prompt and its examples teach what the format has", () => {
+  const repoFile = (path: string) =>
+    JSON.parse(
+      readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8"),
+    );
+
+  // Read from the schema, so a unit the format gains is asked for here.
+  it("names every unit the authoring schema allows on a recipe's quantities", () => {
+    const { $defs } = repoFile(
+      "docs/schema/coffeejson-1.0.authoring.schema.json",
+    );
+    const units = new Set(
+      [
+        "massMeasurement",
+        "waterMeasurement",
+        "tempMeasurement",
+        "pressureMeasurement",
+      ].flatMap((def): string[] => $defs[def].properties.unit.enum),
+    );
+    expect([...units]).toContain("milliliter");
+    for (const unit of units)
+      expect(SYSTEM_PROMPT, unit).toContain(`"${unit}"`);
+  });
+
+  // Against the registry, because the validator accepts an id it does not have.
+  it("shows gear as an object whose id the registry has, with a label", () => {
+    const ids = new Set(
+      (repoFile("registries/gear.json").gear as { id: string }[]).map(
+        (g) => g.id,
+      ),
+    );
+    const gear = EXAMPLES.flatMap((e) =>
+      (
+        (e.doc as { recipes?: Record<string, unknown>[] }).recipes ?? []
+      ).flatMap((r) => [
+        r["brewer"],
+        r["basket"],
+        (r["grind"] as Record<string, unknown> | undefined)?.["grinder"],
+      ]),
+    ).filter((g): g is { id: string; label?: string } => g !== undefined);
+    expect(gear.length).toBeGreaterThan(0);
+    for (const g of gear) {
+      expect(ids.has(g.id), g.id).toBe(true);
+      expect(g.label, g.id).toBeTruthy();
+    }
+  });
+
+  it("warns about an invented gear id and about water by volume", () => {
+    expect(
+      PITFALLS.some(
+        (p) => p.right.includes('"brewer": {') && p.why.includes("`custom`"),
+      ),
+    ).toBe(true);
+    expect(PITFALLS.some((p) => p.right.includes('"milliliter"'))).toBe(true);
   });
 });

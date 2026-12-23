@@ -1161,7 +1161,7 @@ main > .card,
   .rows-head {
     display: grid;
     grid-template-columns:
-      7rem minmax(0, 1fr) 12rem 4.75rem 8.25rem 2.75rem
+      7rem minmax(0, 1fr) 12rem 5.75rem 8.25rem 5.25rem
       4.5rem;
     gap: 0 var(--space-md);
     margin: var(--space-xl) 0 calc(var(--space-xl) * -1);
@@ -1242,9 +1242,10 @@ main > .card,
 @media (min-width: 62rem) {
   .recipe-row {
     /* Sized for the widest value a column holds: a dose and a brew that are
-       both ranges, and a temperature window to a tenth of a degree. */
+       both ranges, a ratio marked as derived, a temperature window to a tenth
+       of a degree, and a brew time that is a window. */
     grid-template-columns:
-      7rem minmax(0, 1fr) 12rem 4.75rem 8.25rem 2.75rem
+      7rem minmax(0, 1fr) 12rem 5.75rem 8.25rem 5.25rem
       4.5rem;
     gap: 0 var(--space-md);
   }

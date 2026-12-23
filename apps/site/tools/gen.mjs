@@ -22,6 +22,7 @@ import {
   defaultLabels,
   encodePayload,
   fmtClock,
+  fmtFinish,
   fmtMeasurement,
   formatRatio,
   methodLabel,
@@ -94,6 +95,11 @@ const fmt = fmtMeasurement;
 // rather than kept as a second copy of the vocabulary.
 const method = (m) => methodLabel(m) || "Other";
 
+// The generated pages are in English, so a document shows the English its
+// publisher wrote where it carries some, and its own language where it does not.
+const IN_ENGLISH = { locale: "en" };
+const project = (doc) => normalize(doc, IN_ENGLISH);
+
 export const SITE_URL = "https://coffeejson.org";
 
 // The TRAILING-SLASH form, because Pages 301s bare `/r`, and a printed QR should
@@ -107,11 +113,13 @@ export const HERO_SLUG = "tetsu-kasuya-4-6-basic";
 // A link this long makes a dense QR, which a phone camera reads slowly or not
 // at all. It warns and never truncates, because a shortened document is a wrong
 // one. Measured compressed, the form the viewer's QR button carries.
-const DENSE_URL = 2500;
+export const DENSE_URL = 2500;
+/** The share link a QR code carries: the payload compressed, as the viewer's own QR button does. */
+export const demoUrl = (payload) =>
+  `${SITE_URL}${SHARE_PATH}${deflateSync(Buffer.from(payload, "base64url"), { level: 9 }).toString("base64url")}`;
 const dense = new Map();
 const warnDense = (subject, payload) => {
-  const packed = deflateSync(Buffer.from(payload, "base64url"));
-  const { length } = `${SITE_URL}${SHARE_PATH}${packed.toString("base64url")}`;
+  const { length } = demoUrl(payload);
   if (length > DENSE_URL) dense.set(subject, length);
 };
 const reportDense = () => {
@@ -263,8 +271,9 @@ export function renderedContent(text) {
     const doc = JSON.parse(text);
     return JSON.stringify([
       normalize(doc),
-      (doc.recipes ?? []).map((_, i) => recipeJsonLd(doc, i)),
-      (doc.beans ?? []).map((_, i) => beanJsonLd(doc, i)),
+      project(doc),
+      (doc.recipes ?? []).map((_, i) => recipeJsonLd(doc, i, IN_ENGLISH)),
+      (doc.beans ?? []).map((_, i) => beanJsonLd(doc, i, IN_ENGLISH)),
     ]);
   } catch {
     return text;
@@ -709,7 +718,7 @@ export function buildLlmsTxt() {
     "## Notes",
     "",
     "- License: CC0, with no attribution required, for the spec prose, schema, fixtures, registries, and the corpus's structure and transcription. Quoted roaster prose in corpus documents remains its source's. The SDK packages are Apache-2.0.",
-    "- Units are explicit and canonical (grams, celsius, bar) — never inferred from locale.",
+    "- Units are explicit and canonical (`gram`, `milliliter`, `celsius`, `bar`) — never inferred from locale.",
     "- Minimum valid document: the `coffeejson` version string and one element in `beans` or `recipes`. A recipe requires a `title`, a `coffee` quantity, and a `water` quantity or a `ratio`, or a `yield` when its `basis` is `yield`. A reader must ignore members it does not know.",
     "",
   ].join("\n");
@@ -916,7 +925,7 @@ export function corpusDocumentIndex(corpus = readCorpus()) {
       url: `${SITE_URL}/recipes/${entry.slug}.json`,
       title: doc.recipes?.length
         ? corpusPageMeta(entry, doc).title.replace(/ — CoffeeJSON$/, "")
-        : (doc.beans?.[0]?.name ?? entry.slug),
+        : (project(doc).beans[0]?.name ?? entry.slug),
       source_label: entry.attribution.source_label,
       transcribed: entry.attribution.transcribed,
     })),
@@ -979,7 +988,7 @@ export function buildIndex(corpus = readCorpus()) {
 
     // Index-aligned with `recipes`. Every corpus document validated above, so
     // every element is an object and `normalize` drops none of them.
-    const projected = normalize(doc).recipes;
+    const projected = project(doc).recipes;
     if (projected.length !== recipes.length)
       die(
         `${entry.slug}.json: ${recipes.length} recipes on the wire, ${projected.length} projected`,
@@ -1014,14 +1023,15 @@ export function buildIndex(corpus = readCorpus()) {
         methodLabel: method(n.method),
         coffee: fmt(n.coffee),
         brew: n.isEspresso ? fmt(n.yield) : fmt(n.water),
-        ratio: formatRatio(n.ratio),
+        ratio: formatRatio(n.ratio, n.ratioDerived),
         temp: fmt(n.waterTemp),
-        totalTime: n.finishS !== null ? fmtClock(n.finishS) : "",
+        totalTime: fmtFinish(n),
         stepCount: n.steps.length,
         // What the card's glyph is drawn from: the timed pours where the recipe
         // states them, the bare ratio where it does not.
         curve: pourSeries(n),
         ratioValue: n.ratio,
+        ratioDerived: n.ratioDerived,
         // The two weights as numbers, for a glyph drawn to scale. Only where the
         // recipe states a single dose, since a window names no one weight. The brew is
         // the stated water or yield, or what the stated ratio makes of the dose.
@@ -1125,7 +1135,7 @@ const label = (table, token) => vocabularyLabel(table, token);
 // Through `normalize`, so a static page and a `BeanCard` render one bag from one
 // projection. `normalize` reads a document's collections, so the bean is passed
 // in one; nothing else in the envelope reaches it.
-const projectBean = (b) => normalize({ beans: [b] }).beans[0] ?? null;
+const projectBean = (b) => project({ beans: [b] }).beans[0] ?? null;
 
 // What a card renders of a credited party. `role` and `type` are the
 // projection's and no page reads them, so they stay out of the served index.
@@ -1190,7 +1200,8 @@ export function buildBeansIndex(corpus = readCorpus()) {
       });
     }
 
-    for (const r of doc.recipes ?? []) {
+    const titles = project(doc).recipes.map((r) => r.title);
+    for (const [i, r] of (doc.recipes ?? []).entries()) {
       // An unresolved `bean_ref` leaves the recipe unlinked — the spec's rule.
       // Guessing puts a recipe under a card its source never associated it with.
       // With no `bean_ref` the association is implicit.
@@ -1200,7 +1211,7 @@ export function buildBeansIndex(corpus = readCorpus()) {
           : beans;
       const member = {
         slug: entry.slug,
-        title: r.title,
+        title: titles[i],
         methodLabel: method(r.method),
       };
       for (const bean of targets) slot(beanKeyOf(bean)).recipes.push(member);
@@ -1225,7 +1236,7 @@ export function buildBeansIndex(corpus = readCorpus()) {
     const nb = projectBean(b);
     return {
       key,
-      name: b.name,
+      name: nb.name,
       roaster: partyEntry(nb.roaster),
       ...(nb.url ? { url: nb.url } : {}),
       origin: originOf(nb),
@@ -1376,9 +1387,9 @@ const factsListOf = (n) => {
   const grindSize = label(defaultLabels.grindSizes, n.grind?.size);
   return [
     out,
-    formatRatio(n.ratio),
+    formatRatio(n.ratio, n.ratioDerived),
     fmt(n.waterTemp),
-    n.finishS !== null ? `${fmtClock(n.finishS)} total` : "",
+    fmtFinish(n) ? `${fmtFinish(n)} total` : "",
     grindSize ? `${grindSize} grind` : "",
   ].filter(Boolean);
 };
@@ -1414,7 +1425,7 @@ const curveOf = (n) => {
   if (series) return curveFigure(series);
   const brew = n.isEspresso ? n.yield : n.water;
   return n.ratio !== null && n.coffee
-    ? ratioFigure(n.ratio, fmt(n.coffee), brew ? fmt(brew) : "")
+    ? ratioFigure(n.ratio, fmt(n.coffee), brew ? fmt(brew) : "", n.ratioDerived)
     : "";
 };
 
@@ -1462,8 +1473,8 @@ const clampClauses = (clauses, max = 155) => {
 /** The page title and meta description for a document. */
 export function corpusPageMeta(entry, doc) {
   const recipes = doc.recipes ?? [];
-  const projected = normalize(doc).recipes;
-  const bean = doc.beans?.[0];
+  const projected = project(doc).recipes;
+  const bean = project(doc).beans[0];
   const label = entry.attribution.source_label;
   if (recipes.length === 1) {
     const n = projected[0];
@@ -1504,18 +1515,46 @@ const beanPageOf = (beans, docSlug, bean) => {
   return page ? beanPagePath(page.slug) : null;
 };
 
+const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
+const languageName = (tag) => {
+  try {
+    return languageNames.of(tag) ?? tag;
+  } catch {
+    return tag;
+  }
+};
+
+// The text as the document states it, where the page shows a translation: the
+// figures follow this language, and what it says of them is nowhere else.
+const originalHtml = (stated, shown) => {
+  if (stated.lang === null || stated.lang === shown.lang) return "";
+  const steps = stated.steps.filter((s) => s.text);
+  return `<details class="original">
+      <summary>The text as published, in ${esc(languageName(stated.lang))}</summary>
+      <div lang="${esc(stated.lang)}">
+      <p><strong>${esc(stated.title)}</strong></p>
+      ${stated.description ? `<p>${esc(stated.description)}</p>` : ""}
+      ${steps.length ? `<ol>${steps.map((s) => `<li>${esc(s.text)}</li>`).join("")}</ol>` : ""}
+      ${stated.notes ? `<p>${esc(stated.notes)}</p>` : ""}
+      </div></details>`;
+};
+
 export function buildCorpusPage(entry, doc, beans = []) {
   const url = `${SITE_URL}${corpusPagePath(entry.slug)}`;
   const { title, description } = corpusPageMeta(entry, doc);
   const recipes = doc.recipes ?? [];
-  const projected = normalize(doc).recipes;
+  const projected = project(doc).recipes;
+  const stated = normalize(doc).recipes;
   const multi = recipes.length > 1;
   // The WHOLE publication. A card's payload is a scoped projection and would
   // share only the first recipe of a multi-recipe page.
   const payload = encodePayload(doc);
   const ld = recipes
     .map((_, i) =>
-      recipeJsonLd(doc, i, { url: multi ? `${url}#recipe-${i + 1}` : url }),
+      recipeJsonLd(doc, i, {
+        ...IN_ENGLISH,
+        url: multi ? `${url}#recipe-${i + 1}` : url,
+      }),
     )
     .filter(Boolean);
 
@@ -1529,6 +1568,7 @@ export function buildCorpusPage(entry, doc, beans = []) {
   const sections = recipes
     .map((_, i) => {
       const n = projected[i];
+      const microns = n.grind?.micronsApprox;
       const schedule = `${curveOf(n)}${stepsHtml(n)}`;
       return `
     <section class="recipe${schedule ? "" : " recipe--plain"}"${multi ? ` id="recipe-${i + 1}"` : ""}>
@@ -1544,6 +1584,7 @@ export function buildCorpusPage(entry, doc, beans = []) {
           : ""
       }</p>
       ${figuresHtml(n)}
+      ${n.author?.url === "https://onyxcoffeelab.com" && microns ? `<p><a href="https://onyxcoffeelab.com/pages/grind-size-calculator?um=${microns}">Onyx grind calculator for ≈${microns} µm</a></p>` : ""}
       ${n.description ? `<p>${esc(n.description)}</p>` : ""}
       ${
         multi
@@ -1556,6 +1597,7 @@ export function buildCorpusPage(entry, doc, beans = []) {
       ${schedule ? `<div class="recipe-main">${schedule}</div>` : ""}
       <div class="recipe-notes">
       ${n.notes ? `<p class="muted">${esc(n.notes)}</p>` : ""}
+      ${originalHtml(stated[i], n)}
       <p class="attribution">Transcribed from
         <a href="${esc(n.basedOn)}" rel="noopener">${esc(entry.attribution.source_label)}</a>
         on ${esc(entry.attribution.transcribed)}</p>
@@ -1623,7 +1665,9 @@ export function buildBeanPage(bean, index = []) {
       `bean "${bean.slug}": its own payload does not decode (${kind}${detail ? `: ${detail}` : ""}) — the page would ship with no JSON-LD`,
     );
   }
-  const ld = [beanJsonLd(decoded.document, 0, { url })].filter(Boolean);
+  const ld = [beanJsonLd(decoded.document, 0, { ...IN_ENGLISH, url })].filter(
+    Boolean,
+  );
   const roasterName = bean.roaster?.name ?? "";
   const title = `${bean.name} — ${roasterName} — CoffeeJSON`;
   const description = [bean.name, roasterName, bean.origin, bean.notes]
@@ -2226,24 +2270,24 @@ if (isMain) {
     const QRCode = (await import("qrcode")).default;
     const tetsu = index.find((e) => e.slug === "tetsu-kasuya-4-6-basic");
     if (!tetsu) die("demo QR: tetsu-kasuya-4-6-basic missing from the corpus");
-    const demoUrl = `${SITE_URL}${SHARE_PATH}${tetsu.payload}`;
-    if (demoUrl.length > DENSE_URL)
-      die(`demo QR URL is ${demoUrl.length} bytes — trim the document`);
+    const demo = demoUrl(tetsu.payload);
+    if (demo.length > DENSE_URL)
+      die(`demo QR URL is ${demo.length} bytes — trim the document`);
     mkdirSync(join(site, "public/demo"), { recursive: true });
     writeFileSync(
       join(site, "public/demo/tetsu-kasuya-4-6.svg"),
-      await QRCode.toString(demoUrl, {
+      await QRCode.toString(demo, {
         type: "svg",
         errorCorrectionLevel: "M",
         margin: 2,
       }),
     );
-    await QRCode.toFile(
-      join(site, "public/demo/tetsu-kasuya-4-6.png"),
-      demoUrl,
-      { errorCorrectionLevel: "M", margin: 2, width: 640 },
-    );
-    console.log(`gen: demo QR (${demoUrl.length}-byte URL) → public/demo/`);
+    await QRCode.toFile(join(site, "public/demo/tetsu-kasuya-4-6.png"), demo, {
+      errorCorrectionLevel: "M",
+      margin: 2,
+      width: 640,
+    });
+    console.log(`gen: demo QR (${demo.length}-byte URL) → public/demo/`);
     reportDense();
   })();
 }

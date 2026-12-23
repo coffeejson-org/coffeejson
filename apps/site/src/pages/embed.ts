@@ -85,7 +85,7 @@ const pickerOptions = (): string => {
 // The page's own cards link to the viewer on this site and set no `jsonld`: the
 // corpus pages already carry each document's structured data.
 const card = (slug: string, attrs = ""): string =>
-  `<coffee-json d="${esc(payloadOf(slug))}" viewer="/r/"${attrs}><a href="/r/?d=${esc(payloadOf(slug))}">${esc(documentTitle(docOf(slug)))}, as CoffeeJSON</a></coffee-json>`;
+  `<coffee-json d="${esc(payloadOf(slug))}" viewer="/r/" lang="en"${attrs}><a href="/r/?d=${esc(payloadOf(slug))}">${esc(documentTitle(docOf(slug)))}, as CoffeeJSON</a></coffee-json>`;
 
 const attributeTable = (): string => `
   <table class="impl">

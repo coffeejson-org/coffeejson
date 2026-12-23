@@ -5,7 +5,7 @@ import { curveAt, curveFigure, pourSeries } from "../lib/pour-curve.mjs";
 /**
  * The recipe's pour curve. With `elapsedS` it is a clock, with the playhead at
  * that second and the pours it has passed filled. Without, it is the whole
- * schedule. Renders nothing for a recipe with no timed pours.
+ * schedule. Renders nothing for a recipe `pourSeries` cannot plot.
  */
 export function PourCurve({
   recipe,

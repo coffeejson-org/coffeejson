@@ -19,11 +19,13 @@ function tokens(line: string): string {
 /**
  * A JSON file as one span per line, so a line can be lit on its own. Keys and
  * numbers are marked; a line holding one element of a `steps` array carries
- * that element's index. The text is the file's, byte for byte — indentation
- * moves into `--i` only so a wrapped line can hang under itself.
+ * that element's index. A localization's `steps` hold wording and no pour, so its
+ * lines carry none. The text is the file's, byte for byte — indentation moves
+ * into `--i` only so a wrapped line can hang under itself.
  */
 export function jsonLines(text: string): string {
   let stepsIndent: number | null = null;
+  let recipeSteps: number | null = null;
   let step = 0;
   return text
     .split("\n")
@@ -32,7 +34,11 @@ export function jsonLines(text: string): string {
       const body = raw.slice(indent);
       let attr = "";
       if (stepsIndent === null) {
-        if (/^"steps"\s*:\s*\[$/.test(body)) {
+        if (
+          /^"steps"\s*:\s*\[$/.test(body) &&
+          (recipeSteps === null || indent === recipeSteps)
+        ) {
+          recipeSteps = indent;
           stepsIndent = indent;
           step = 0;
         }

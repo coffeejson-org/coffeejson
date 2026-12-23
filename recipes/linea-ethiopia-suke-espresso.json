@@ -37,7 +37,8 @@
       "yield": { "min": 27, "max": 28, "unit": "gram" },
       "water_temp": { "min": 199.7, "max": 200.1, "unit": "fahrenheit" },
       "pressure": { "value": 8.75, "unit": "bar" },
-      "notes": "Linea state the temperature as 199.7–200.1 °F (93.2–93.4 °C) and the yield as a window; both are recorded as stated. Shot time is given as 27–28 seconds — a window, and durations in this format are bare numbers, so it is not recorded. Their instruction with the yield: \"Going ristretto style is important. Not super ristretto – but very ristretto compared to current norms.\" Linea's own brew-guides page states different espresso parameters (200.4–201 °F, 24–26 g yield); neither surface is authoritative on this domain, and this document carries the product page's block.",
+      "finish_window_s": { "min": 27, "max": 28 },
+      "notes": "Linea state the temperature as 199.7–200.1 °F (93.2–93.4 °C) and the yield as a window; both are recorded as stated. Their instruction with the yield: \"Going ristretto style is important. Not super ristretto – but very ristretto compared to current norms.\" Linea's own brew-guides page states different espresso parameters (200.4–201 °F, 24–26 g yield); neither surface is authoritative on this domain, and this document carries the product page's block.",
       "lang": "en",
       "author": { "name": "Linea Caffe", "url": "https://lineacaffe.com", "type": "organization" },
       "based_on": "https://lineacaffe.com/product/ethiopia-espresso/"

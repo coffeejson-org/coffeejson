@@ -40,6 +40,24 @@ test("every card's document has a page, and every page has at least one card", (
     expect(carded.has(p.slug), `${p.slug} has no card`).toBe(true);
 });
 
+test("only Onyx recipes with a stated micron target link to its calculator", () => {
+  const calculator =
+    "https://onyxcoffeelab.com/pages/grind-size-calculator?um=";
+  const links = pages.flatMap(({ slug, html }) =>
+    [...html.matchAll(/<a href="([^"]+)"/g)]
+      .filter(([, url]) => url?.startsWith(calculator))
+      .map(([, url]) => [slug, url?.slice(calculator.length)]),
+  );
+  expect(links.sort()).toEqual([
+    ["onyx-cold-brew-toddy", "1050"],
+    ["onyx-geometry", "725"],
+    ["onyx-monarch", "600"],
+    ["onyx-power-nap", "750"],
+    ["onyx-southern-weather", "650"],
+    ["onyx-tropical-weather", "530"],
+  ]);
+});
+
 describe("head furniture", () => {
   it("every page declares its own canonical", () => {
     for (const p of pages) {
@@ -128,6 +146,23 @@ describe("multi-recipe documents", () => {
         /<title>.* — \d+ brew methods — CoffeeJSON<\/title>/,
       );
     }
+  });
+});
+
+describe("the pour chart", () => {
+  const htmlOf = (slug: string) => pages.find((p) => p.slug === slug)!.html;
+
+  it("names a finish printed as a window by that window", () => {
+    const html = htmlOf("equator-chemex");
+    expect(html).toContain("4 pours to 720 g over 4:00–5:00");
+    expect(html).toContain('<li style="--x:100%">4:00–5:00</li>');
+  });
+
+  it("gives way to the ratio where some of the water has no time", () => {
+    const html = htmlOf("sightglass-v60");
+    expect(html).not.toContain('class="curve"');
+    expect(html).toContain('class="ratio"');
+    expect(html).toContain("320 g · 1 : 16");
   });
 });
 
@@ -431,4 +466,36 @@ describe("the corpus documents as JSON", () => {
     for (const slug of slugs)
       expect(linked.has(slug), `${slug} is linked from no page`).toBe(true);
   });
+});
+
+test("water by volume gives the card and the page a ratio, at 1 mL to 1 g", () => {
+  const [card] = buildIndex([
+    {
+      entry: {
+        slug: "sample",
+        attribution: { source_label: "Bench", transcribed: "2026-07-24" },
+      },
+      doc: {
+        coffeejson: "1.0",
+        recipes: [
+          {
+            title: "Volume",
+            method: "pour_over",
+            author: { name: "Bench Roasters", type: "organization" },
+            based_on: "https://example.test/guide",
+            coffee: { value: 15, unit: "gram" },
+            water: { value: 225, unit: "milliliter" },
+          },
+        ],
+      },
+    },
+  ]);
+  expect(card).toMatchObject({
+    coffee: "15 g",
+    brew: "225 mL",
+    ratio: "1 : 15",
+    ratioDerived: false,
+  });
+  // 13 g of coffee to 225 mL of water.
+  expect(bySlug.get("onibus-drip-hot")?.html).toContain("1 : 17.3");
 });

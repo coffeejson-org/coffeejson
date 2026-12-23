@@ -67,6 +67,7 @@ function play(root: HTMLElement): void {
     points: original.map((p) => [...p] as CurvePoint),
     end,
     unit,
+    finish: figure.dataset["finish"],
   };
   const top = Math.max(...original.map(([, w]) => w));
   const fmt = (w: number): string => fmtMeasurement({ value: w, unit });
@@ -253,7 +254,9 @@ function play(root: HTMLElement): void {
     }
     open.href = `/r/?d=${payload}`;
     open.textContent = isEdited ? "open your version" : "brew it at real speed";
-    state.textContent = isEdited ? "edited here · " : "the whole file · ";
+    state.textContent = isEdited
+      ? "edited here · "
+      : (state.dataset["liveState"] ?? "");
   };
 
   const move = (i: number, at: number, w: number): void => {

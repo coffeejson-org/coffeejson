@@ -24,9 +24,11 @@ export interface IndexEntry {
   temp: string;
   totalTime: string;
   stepCount: number;
-  /** The recipe's timed pours, when it states at least two. */
+  /** The recipe's timed pours, when it states at least two and they carry all its water. */
   curve: PourSeries | null;
   ratioValue: number | null;
+  /** The ratio comes from a window's midpoint, so it shows as an approximation. */
+  ratioDerived: boolean;
   /** Grams of coffee, where the recipe states one weight. */
   dose: number | null;
   /** Grams of water or yield, stated or made by the ratio. */

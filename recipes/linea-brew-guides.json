@@ -49,7 +49,8 @@
       "water_temp": { "min": 200.4, "max": 201, "unit": "fahrenheit" },
       "pressure": { "value": 8.75, "unit": "bar" },
       "basket": { "id": "custom", "label": "double basket" },
-      "notes": "Linea recommend these parameters for their Linea Reserve, Little Wing, Brazil Camocim Biodynamic Espresso, A4 Espresso, Big Calm Decaf and Ethiopia Suke Decaf. Total brew time is given as 24–26 seconds — a window, and durations in this format are bare numbers, so it is not recorded. Their instruction with the yield: \"Going ristretto is important. Not super ristretto —but very ristretto compared to current norms\". Linea's espresso product pages state different parameters from this guide (199.7–200.1 °F, and 24–25 g or 27–28 g yield); neither surface is authoritative on this domain, and this document carries the guide's block.",
+      "finish_window_s": { "min": 24, "max": 26 },
+      "notes": "Linea recommend these parameters for their Linea Reserve, Little Wing, Brazil Camocim Biodynamic Espresso, A4 Espresso, Big Calm Decaf and Ethiopia Suke Decaf. Their instruction with the yield: \"Going ristretto is important. Not super ristretto —but very ristretto compared to current norms\". Linea's espresso product pages state different parameters from this guide (199.7–200.1 °F, and 24–25 g or 27–28 g yield); neither surface is authoritative on this domain, and this document carries the guide's block.",
       "lang": "en",
       "author": { "name": "Linea Caffe", "url": "https://lineacaffe.com", "type": "organization" },
       "based_on": "https://lineacaffe.com/brew-guides/"

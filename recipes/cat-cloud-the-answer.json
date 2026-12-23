@@ -27,7 +27,8 @@
       "basis": "yield",
       "coffee": { "min": 18.5, "max": 19, "unit": "gram" },
       "yield": { "min": 32, "max": 34, "unit": "gram" },
-      "notes": "Cat & Cloud publish this dial-in on the coffee's own product page, labeled \"Espresso Recipe\"; it is specific to this coffee, where the page's other block (a 1:16 ratio, water as hot as you can, a 3–4 minute brew) is the same on every product page. Shot time is given as 25–30 seconds — a window, and durations in this format are bare numbers, so it is not recorded. No grind, temperature or pressure is stated.",
+      "finish_window_s": { "min": 25, "max": 30 },
+      "notes": "Cat & Cloud publish this dial-in on the coffee's own product page, labeled \"Espresso Recipe\"; it is specific to this coffee, where the page's other block (a 1:16 ratio, water as hot as you can, a 3–4 minute brew) is the same on every product page. No grind, temperature or pressure is stated.",
       "lang": "en",
       "author": { "name": "Cat & Cloud", "url": "https://catandcloud.com", "type": "organization" },
       "based_on": "https://catandcloud.com/products/answer"

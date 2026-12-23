@@ -8,9 +8,9 @@ import { esc } from "./text.mjs";
 export const EMBED_VIEWER = "https://coffeejson.org/r/";
 
 /** What a reader calls the document: the bag's name when it has a bag, else the
- *  recipe's title. */
+ *  recipe's title, in English where its publisher wrote it. */
 export function documentTitle(doc: unknown): string {
-  const { beans, recipes } = normalize(doc);
+  const { beans, recipes } = normalize(doc, { locale: "en" });
   const bean = beans[0]?.name ?? null;
   const recipe = recipes[0]?.title ?? null;
   return (bean ?? recipe ?? "A coffee").trim() || "A coffee";

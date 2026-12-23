@@ -20,6 +20,7 @@
         { "kind": "pour", "at_s": 65, "to_water": { "value": 305, "unit": "gram" }, "instruction": "At 1:05 seconds, spiral pour to your final weight of 305g. Again, this pour should take about 10 seconds to complete.", "action_duration_s": 10 },
         { "kind": "drawdown", "instruction": "Your brew should finish draining between 2:00 – 2:30" }
       ],
+      "finish_window_s": { "min": 120, "max": 150 },
       "notes": "Taste! If your coffee seems thin and sour – grind finer next time. If your coffee tastes bitter and dry – grind coarser.\n\n*We dial in each of our coffees for our cafes and then share that information under “Recommended Preparation” on the product pages for each coffee. Source: Your brew should finish draining between 2:00 – 2:30",
       "lang": "en",
       "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },

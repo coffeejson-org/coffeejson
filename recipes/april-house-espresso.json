@@ -29,7 +29,8 @@
         },
         "setting": "4,2"
       },
-      "notes": "April publish this as a base recipe on a Modbar at 6 bar. Shot time is stated as 23–25 seconds and target TDS as 6.5–8, both windows rather than points. The grind setting is written on April's own E80 dial, with a comma as the decimal separator. The same page's Selection espresso block states this line's yield as 48–50 g; the House section's own block, transcribed here, states 48 g.",
+      "finish_window_s": { "min": 23, "max": 25 },
+      "notes": "April publish this as a base recipe on a Modbar at 6 bar. Target TDS is stated as 6.5–8. The grind setting is written on April's own E80 dial, with a comma as the decimal separator. The same page's Selection espresso block states this line's yield as 48–50 g; the House section's own block, transcribed here, states 48 g.",
       "lang": "en",
       "author": {
         "name": "April Coffee Roasters",

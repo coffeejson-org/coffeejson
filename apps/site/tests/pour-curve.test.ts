@@ -1,8 +1,9 @@
-import { decodePayload, normalize } from "@coffeejson/core";
+import { decodePayload, fmtFinish, normalize } from "@coffeejson/core";
 import { describe, expect, it } from "vitest";
 import {
   corpusScale,
   curveFigure,
+  curveParts,
   curvePaths,
   pourSeries,
   ratioBarSvg,
@@ -68,13 +69,29 @@ describe("pourSeries", () => {
     // Two units on one axis, and time running backwards.
     expect(
       pourSeries({
-        steps: [step(0, 60), step(45, 120, "milliliter")],
+        steps: [step(0, 60), step(45, 12, "ounce")],
         finishS: null,
       }),
     ).toBeNull();
     expect(
       pourSeries({ steps: [step(45, 60), step(0, 120)], finishS: null }),
     ).toBeNull();
+  });
+
+  it("draws grams and milliliters on one axis, at 1 mL to 1 g", () => {
+    expect(
+      pourSeries({
+        steps: [step(0, 45), step(45, 225, "milliliter")],
+        finishS: 150,
+      }),
+    ).toEqual({
+      points: [
+        [0, 45, 0],
+        [45, 225, 1],
+      ],
+      end: 150,
+      unit: "milliliter",
+    });
   });
 
   it("skips a window rather than averaging it", () => {
@@ -100,6 +117,58 @@ describe("pourSeries", () => {
     expect(
       pourSeries({ steps: [step(0, 50), step(40, 150)], finishS: 30 })?.end,
     ).toBe(80);
+  });
+
+  it("ends where a stated window closes, or at its one bound", () => {
+    const end = (finishWindowS: { min: number | null; max: number | null }) =>
+      pourSeries({
+        steps: [step(0, 50), step(45, 160)],
+        finishS: null,
+        finishWindowS,
+      })?.end;
+    expect(end({ min: 195, max: 240 })).toBe(240);
+    expect(end({ min: null, max: 180 })).toBe(180);
+    expect(end({ min: 150, max: null })).toBe(150);
+  });
+
+  it("is null when some of the recipe's water arrives at no stated time", () => {
+    const steps = [step(0, 50), step(45, 160), step(null, 320)];
+    expect(pourSeries({ steps, finishS: 240 })).toBeNull();
+    // The rinse before the clock starts is no part of the schedule.
+    expect(
+      pourSeries({
+        steps: [step(null, 40), step(0, 50), step(45, 160)],
+        finishS: 240,
+      }),
+    ).not.toBeNull();
+  });
+
+  it("is null when its last pour stops short of the recipe's water", () => {
+    const at = (water: object | null, last = step(45, 160)) =>
+      pourSeries({
+        steps: [step(0, 50), last],
+        water: water as { unit: string } | null,
+        finishS: 240,
+      });
+    expect(at({ value: 320, unit: "gram" })).toBeNull();
+    expect(at({ value: 320, unit: "milliliter" })).toBeNull();
+    expect(at({ min: 200, max: 250, unit: "gram" })).toBeNull();
+    // A last pour stated as a window is no point, and its water is still stated.
+    expect(
+      pourSeries({
+        steps: [
+          step(0, 50),
+          step(45, 160),
+          { atS: 90, toWater: { min: 240, max: 260, unit: "gram" } },
+        ],
+        finishS: 240,
+      }),
+    ).toBeNull();
+
+    expect(at({ value: 160, unit: "milliliter" })).not.toBeNull();
+    expect(at({ min: 150, max: 170, unit: "gram" })).not.toBeNull();
+    expect(at({ value: 12, unit: "ounce" }, step(45, 340))).not.toBeNull();
+    expect(at(null)).not.toBeNull();
   });
 });
 
@@ -195,6 +264,49 @@ describe("the markup", () => {
     expect(html).toContain('<li style="--x:100%">3:30</li>');
   });
 
+  it.each([
+    [{ min: 240, max: 300 }, "4:00–5:00"],
+    [{ min: null, max: 300 }, "≤5:00"],
+    [{ min: 300, max: null }, "5:00+"],
+  ])("shows a finish printed as a window as %j is printed", (w, printed) => {
+    const windowed = pourSeries({
+      steps: [step(0, 90), step(150, 720)],
+      finishS: null,
+      finishWindowS: w,
+    })!;
+    expect(windowed.end).toBe(300);
+    const html = curveFigure(windowed);
+    expect(html).toContain(`<li style="--x:100%">${printed}</li>`);
+    expect(html).toContain(`over ${printed}</figcaption>`);
+    expect(sparklineSvg(windowed)).toContain(`over ${printed}"`);
+    expect(`${html}${sparklineSvg(windowed)}`).not.toMatch(
+      /over 5:00[<"]|>5:00</,
+    );
+  });
+
+  it("shows the author's one time where the source prints it beside a window", () => {
+    const both = pourSeries({
+      steps: [step(0, 90), step(150, 720)],
+      finishS: 270,
+      finishWindowS: { min: 240, max: 300 },
+    })!;
+    expect(sparklineSvg(both)).toContain('over 4:30"');
+  });
+
+  it("gives a window's tick the room of two times", () => {
+    // 2:20 of 3:00 leaves room for "3:00" beside it and none for "2:20–3:00".
+    const labels = (finishS: number | null) =>
+      curveParts(
+        pourSeries({
+          steps: [step(0, 60), step(140, 300)],
+          finishS,
+          finishWindowS: { min: 140, max: 180 },
+        })!,
+      ).ticks.map((t) => t.label);
+    expect(labels(180)).toEqual(["0:00", "2:20", "3:00"]);
+    expect(labels(null)).toEqual(["0:00", "2:20–3:00"]);
+  });
+
   it("drops a label that would sit on the one before it, never the last", () => {
     const dense = pourSeries({
       steps: [step(0, 50), step(5, 100), step(10, 150), step(100, 300)],
@@ -218,6 +330,24 @@ describe("over the corpus", () => {
       const n = normalize(r.document).recipes[0]!;
       expect(e.curve, e.id).toEqual(pourSeries(n));
       expect(e.ratioValue, e.id).toBe(n.ratio);
+    }
+  });
+
+  it("tops every curve out at the recipe's water, and names a window as a window", () => {
+    for (const e of index) {
+      const r = decodePayload(e.payload);
+      if (!r.ok) throw new Error(e.id);
+      const n = normalize(r.document).recipes[0]!;
+      if (!e.curve) continue;
+      const top = Math.max(...e.curve.points.map(([, w]) => w));
+      const stated = [n.water, ...n.steps.map((s) => s.toWater)]
+        .filter((m) => m !== null)
+        .map((m) => m.value ?? m.min ?? 0);
+      expect(top, e.id).toBe(Math.max(...stated));
+      if (n.finishS === null && n.finishWindowS)
+        expect(curveFigure(e.curve), e.id).toContain(
+          `<li style="--x:100%">${fmtFinish(n)}</li>`,
+        );
     }
   });
 

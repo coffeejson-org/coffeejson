@@ -33,10 +33,10 @@
       "title": "Sweet Bloom Hometown Espresso",
       "method": "espresso",
       "basis": "yield",
+      "finish_window_s": { "min": 26, "max": 29 },
       "recommended": true,
       "coffee": { "value": 18, "unit": "gram" },
       "yield": { "min": 36, "max": 38, "unit": "gram" },
-      "notes": "The page prints the brew time as 26-29 sec.",
       "lang": "en",
       "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
       "based_on": "https://sweetbloomcoffee.com/products/hometown-blend"

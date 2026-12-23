@@ -161,7 +161,7 @@ test("a range quantity renders as a range, and its ratio is the projection's", (
   expect(e, "cat-cloud-the-answer missing from the index").toBeDefined();
   expect(e!.coffee).toBe("18.5–19 g");
   expect(e!.brew).toBe("32–34 g");
-  expect(e!.ratio).toBe("1 : 1.8");
+  expect(e!.ratio).toBe("≈ 1 : 1.8");
 });
 
 test("attribution is present on every entry (launch transparency rule)", () => {

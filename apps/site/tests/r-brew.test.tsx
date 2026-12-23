@@ -171,3 +171,125 @@ test("a recipe with no timed pours brews without a curve", () => {
   expect(container.querySelector(".curve")).toBeNull();
   expect(container.querySelector(".brew-cue")?.textContent).toBe("Bloom");
 });
+
+test("a brew timed as a window runs to the window's end and shows the window", () => {
+  let now = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  const windowed = normalize({
+    coffeejson: "1.3",
+    recipes: [
+      {
+        title: "t",
+        coffee: { value: 20, unit: "gram" },
+        steps: [
+          { at_s: 0, to_water: { value: 60, unit: "gram" } },
+          { at_s: 5, to_water: { value: 300, unit: "gram" } },
+        ],
+        finish_window_s: { min: 10, max: 20 },
+      },
+    ],
+  }).recipes[0]!;
+  act(() =>
+    root.render(
+      <Brew doc={{ coffeejson: "1.3" }} recipe={windowed} onBack={() => {}} />,
+    ),
+  );
+  const at = (s: number) => {
+    now = s * 1000;
+    act(() => vi.advanceTimersByTime(500));
+    return container.querySelector(".brew-stage")!.textContent;
+  };
+  expect(at(8)).toContain("Finish at 0:10–0:20");
+  expect(
+    container.querySelector(".curve-axis li:last-child")?.textContent,
+  ).toBe("0:10–0:20");
+  expect(container.querySelector(".curve figcaption")?.textContent).toContain(
+    "over 0:10–0:20",
+  );
+  expect(at(15)).toContain("Finish at 0:10–0:20");
+  expect(at(21)).not.toContain("Finish at");
+  vi.restoreAllMocks();
+});
+
+test("a brew of a recipe with no title takes the fallback label as its heading", () => {
+  const untitled = normalize({
+    coffeejson: "1.0",
+    recipes: [
+      {
+        title: " ",
+        coffee: { value: 20, unit: "gram" },
+        steps: [{ at_s: 0, instruction: "Bloom" }],
+      },
+    ],
+  }).recipes[0]!;
+  act(() =>
+    root.render(
+      <Brew doc={{ coffeejson: "1.0" }} recipe={untitled} onBack={() => {}} />,
+    ),
+  );
+  expect(container.querySelector("h1")?.textContent).toBe("Untitled recipe");
+});
+
+test.each<[string, object]>([
+  ["60 g", { value: 60, unit: "gram" }],
+  ["50–60 g", { min: 50, max: 60, unit: "gram" }],
+  ["50+ g", { min: 50, unit: "gram" }],
+  ["≤250 mL", { max: 250, unit: "milliliter" }],
+])("a pour target shown as %s is announced so", (shown, to_water) => {
+  const recipe = normalize({
+    coffeejson: "1.0",
+    recipes: [
+      {
+        title: "t",
+        coffee: { value: 20, unit: "gram" },
+        steps: [
+          { at_s: 0, instruction: "Bloom", to_water },
+          { at_s: 30, instruction: "Pour" },
+        ],
+      },
+    ],
+  }).recipes[0]!;
+  act(() =>
+    root.render(
+      <Brew doc={{ coffeejson: "1.0" }} recipe={recipe} onBack={() => {}} />,
+    ),
+  );
+  expect(container.querySelector(".brew-target")?.textContent).toBe(shown);
+  expect(container.querySelector("[role='status']")?.textContent).toBe(
+    `Step 1 of 2. Bloom Pour to ${shown}.`,
+  );
+});
+
+test("a clock started over reads as not started, and one stopped mid-brew as paused", () => {
+  let now = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  act(() =>
+    root.render(
+      <Brew doc={{ coffeejson: "1.0" }} recipe={r} onBack={() => {}} />,
+    ),
+  );
+  const line = () => container.querySelector(".brew-next")?.textContent;
+  const press = (label: string) =>
+    act(() =>
+      [...container.querySelectorAll("button")]
+        .find((b) => b.textContent === label)!
+        .click(),
+    );
+
+  now = 8000;
+  act(() => vi.advanceTimersByTime(500));
+  expect(line()).toBe("Next: Pour in 0:22");
+  press("Pause");
+  expect(line()).toBe("Paused");
+
+  press("Start over");
+  expect(container.querySelector(".clock")?.textContent).toBe("0:00");
+  expect(line()).toBe("Not started");
+
+  press("Resume");
+  expect(line()).toBe("Next: Pour in 0:30");
+
+  press("Start over");
+  expect(line()).toBe("Not started");
+  vi.restoreAllMocks();
+});

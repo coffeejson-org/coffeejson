@@ -61,8 +61,22 @@ function heroSeries() {
   return series;
 }
 
+// A visitor reading English meets Japanese in the pane, and the same file holds
+// the English, so the pane says which languages it is in.
+function heroState(): string {
+  const { lang, localizations } = JSON.parse(hero.text).recipes[0];
+  const names = new Intl.DisplayNames(["en"], { type: "language" });
+  const languages = [lang, ...Object.keys(localizations ?? {})]
+    .filter(Boolean)
+    .map((tag: string) => names.of(tag));
+  return languages.length > 1
+    ? `the whole file, in ${languages.join(" and ")} · `
+    : "the whole file · ";
+}
+
 function liveDocument(): string {
   const series = heroSeries();
+  const state = esc(heroState());
   const last = series.points[series.points.length - 1]!;
   return `
   <div class="live" data-live data-speed="${PLAYBACK_SPEED}" data-payload="${hero.payload}">
@@ -83,7 +97,7 @@ function liveDocument(): string {
     </div>
     <div class="live-doc">
       <p class="live-file"><a class="live-file-link" href="/recipes/${esc(hero.slug)}/">${esc(hero.slug)}.json</a>
-      <span><span data-live-state>the whole file · </span><a data-live-open href="/r/?d=${hero.payload}">brew it at real speed</a></span></p>
+      <span><span data-live-state="${state}">${state}</span><a data-live-open href="/r/?d=${hero.payload}">brew it at real speed</a></span></p>
       <pre class="live-json" tabindex="0" aria-label="${esc(hero.slug)}.json"><code>${jsonLines(hero.text)}</code></pre>
     </div>
   </div>`;

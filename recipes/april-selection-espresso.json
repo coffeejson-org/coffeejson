@@ -30,7 +30,8 @@
         },
         "setting": "0.5 - 0.7"
       },
-      "notes": "April publish this as a base recipe on a Modbar at 6 bar, stated alongside their House line's figures on the same page; this document carries the April Selection column. Brew time is given as 20–25 seconds and target TDS as 6.5–8, both windows rather than points, and durations in this format are bare numbers, so neither is recorded as a value. The grind setting is a starting point on April's own E80 dial. Before brewing, April recommend resting beans at least 14 days and using reverse-osmosis water at roughly 25–50 ppm.",
+      "finish_window_s": { "min": 20, "max": 25 },
+      "notes": "April publish this as a base recipe on a Modbar at 6 bar, stated alongside their House line's figures on the same page; this document carries the April Selection column. Target TDS is given as 6.5–8. The grind setting is a starting point on April's own E80 dial. Before brewing, April recommend resting beans at least 14 days and using reverse-osmosis water at roughly 25–50 ppm.",
       "lang": "en",
       "author": {
         "name": "April Coffee Roasters",

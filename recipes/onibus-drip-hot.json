@@ -19,7 +19,8 @@
         { "at_s": 60, "to_water": { "value": 180, "unit": "milliliter" }, "instruction": "さらに60ccのお湯を注ぎます。" },
         { "at_s": 90, "to_water": { "value": 225, "unit": "milliliter" }, "instruction": "45ccのお湯を注ぎ、落としきります。" }
       ],
-      "notes": "所要時間は「2分30秒〜3分程」と幅で示されているため、抽出終了時間としては記録していない。ガイドは「2:30-3:00の間で熱湯を落とし切り、粉がフィルターの中でフラットな状態になっているのがベスト」としている。お湯の量は出典どおり体積（cc）で記録している。各ステップの数値は出典の1投ごとの量（40・80・60・45cc）を累計に直したもの。",
+      "finish_window_s": { "min": 150, "max": 180 },
+      "notes": "ガイドは「2:30-3:00の間で熱湯を落とし切り、粉がフィルターの中でフラットな状態になっているのがベスト」としている。お湯の量は出典どおり体積（cc）で記録している。各ステップの数値は出典の1投ごとの量（40・80・60・45cc）を累計に直したもの。",
       "lang": "ja",
       "author": { "name": "ONIBUS COFFEE", "url": "https://onibuscoffee.com", "type": "organization" },
       "based_on": "https://onibuscoffee.com/pages/brewing_guide/driphot"

@@ -207,3 +207,105 @@ test("a recipe with nothing to plot shows no curve rather than an empty one", ()
     renderToStaticMarkup(<App doc={bag} initialMode={{ kind: "view" }} />),
   ).not.toContain('class="curve"');
 });
+
+test("a one-recipe page with no title takes the fallback label as its heading", () => {
+  for (const title of [undefined, " "]) {
+    const html = renderToStaticMarkup(
+      <App
+        doc={{
+          coffeejson: "1.0",
+          recipes: [{ title, coffee: { value: 15, unit: "gram" } }],
+        }}
+        initialMode={{ kind: "view" }}
+      />,
+    );
+    expect(html).toContain("<h1>Untitled recipe</h1>");
+  }
+});
+
+const repairDocument = (name: string) =>
+  JSON.parse(
+    readFileSync(
+      new URL("../../../fixtures/repair/repair-vectors.json", import.meta.url),
+      "utf8",
+    ),
+  ).vectors.find((v: { name: string }) => v.name === name).document;
+
+const solo = { title: "Solo", coffee: { value: 15, unit: "gram" } };
+
+test("a page that left an entry out says how many, and still shows the rest", () => {
+  const html = renderToStaticMarkup(
+    <App
+      doc={repairDocument("collection-element-of-the-wrong-type")}
+      initialMode={{ kind: "view" }}
+    />,
+  );
+  expect(html).toContain("2 entries left out.");
+  expect((html.match(/cj-bean-card/g) ?? []).length).toBe(1);
+  expect((html.match(/cj-recipe-card/g) ?? []).length).toBe(1);
+
+  expect(
+    renderToStaticMarkup(
+      <App
+        doc={{ coffeejson: "1.0", recipes: [solo, 17] }}
+        initialMode={{ kind: "view" }}
+      />,
+    ),
+  ).toContain("1 entry left out.");
+});
+
+test("the whole-document panel names what the reader read, whatever the arrays hold", () => {
+  const view = (doc: object) =>
+    renderToStaticMarkup(
+      <App doc={doc as never} initialMode={{ kind: "view" }} />,
+    );
+  // A string in `recipes` beside one bean: by its `length`, ten recipes.
+  expect(view(repairDocument("collection-of-the-wrong-type"))).toContain(
+    "Save this bean",
+  );
+  expect(view({ coffeejson: "1.0", recipes: [solo, 17] })).toContain(
+    "Save this recipe",
+  );
+  expect(
+    view({
+      coffeejson: "1.0",
+      beans: [{ name: "Nano Challa" }],
+      recipes: [17],
+    }),
+  ).toContain("Save this bean");
+});
+
+test("a collection of the wrong type does not withhold the share row of a card", () => {
+  const html = renderToStaticMarkup(
+    <App
+      doc={repairDocument("collection-of-the-wrong-type")}
+      initialMode={{ kind: "view" }}
+    />,
+  );
+  expect((html.match(/scoped-share/g) ?? []).length).toBe(1);
+  expect(html).toContain("Take the bag on its own");
+});
+
+test("a tasting that is not an object is an entry left out", () => {
+  const html = renderToStaticMarkup(
+    <App
+      doc={{ coffeejson: "1.0", recipes: [solo], tastings: [null, []] }}
+      initialMode={{ kind: "view" }}
+    />,
+  );
+  expect(html).toContain("2 entries left out.");
+});
+
+test("a page that read every entry says nothing of one left out", () => {
+  // A collection of the wrong type holds no entry: counted by its `length`, the
+  // string would read as one entry for each character.
+  for (const doc of [
+    bag,
+    pourOver,
+    repairDocument("collection-of-the-wrong-type"),
+  ]) {
+    expect(
+      renderToStaticMarkup(<App doc={doc} initialMode={{ kind: "view" }} />),
+    ).not.toContain("left out");
+  }
+});

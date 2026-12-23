@@ -38,10 +38,10 @@
       "title": "Sweet Bloom Los Chelazos Espresso",
       "method": "espresso",
       "basis": "yield",
+      "finish_window_s": { "min": 22, "max": 24 },
       "recommended": true,
       "coffee": { "value": 18, "unit": "gram" },
       "yield": { "value": 36, "unit": "gram" },
-      "notes": "The page prints the brew time as 22-24s.",
       "lang": "en",
       "author": { "name": "Sweet Bloom Coffee", "url": "https://sweetbloomcoffee.com", "type": "organization" },
       "based_on": "https://sweetbloomcoffee.com/products/los-chelazos-1"

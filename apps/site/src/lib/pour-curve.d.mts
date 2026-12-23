@@ -3,9 +3,11 @@ export type CurvePoint = [number, number, number];
 
 export interface PourSeries {
   points: CurvePoint[];
-  /** Where the time axis ends: the stated finish, or one interval past the last pour. */
+  /** Where the time axis ends: the stated finish or the close of its window, or one interval past the last pour. */
   end: number;
   unit: string;
+  /** The finish as its source prints it, where that is a window. `end` is then derived, and never shown as the finish. */
+  finish?: string;
 }
 
 interface CurveRecipe {
@@ -18,7 +20,14 @@ interface CurveRecipe {
       unit: string;
     } | null;
   }[];
+  water?: {
+    value?: number;
+    min?: number;
+    max?: number;
+    unit: string;
+  } | null;
   finishS: number | null;
+  finishWindowS?: { min: number | null; max: number | null } | null;
 }
 
 export function pourSeries(recipe: CurveRecipe): PourSeries | null;
@@ -47,16 +56,18 @@ export function curvePaths(
   max: number;
 };
 export function sparklineSvg(series: PourSeries, domain?: CurveDomain): string;
-export function ratioBarSvg(ratio: number): string;
+export function ratioBarSvg(ratio: number, derived?: boolean): string;
 export function ratioFigure(
   ratio: number,
   coffee: string,
   brew: string,
+  derived?: boolean,
 ): string;
 export function recipeGlyph(
   entry: {
     curve: PourSeries | null;
     ratioValue: number | null;
+    ratioDerived?: boolean;
     dose?: number | null;
     brewAmount?: number | null;
     coffee?: string;

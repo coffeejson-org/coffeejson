@@ -226,7 +226,10 @@ with a 22% radius, the iOS mask.
   placed by percentage so text never stretches with it. `--p` (0–1) is how much of the
   brew has happened: it starts at 1, so the figure is complete with no script. The
   playhead is the leading edge of the water and stands only as high as the water does,
-  so it never crosses a label. When every point has room for its weight, every point is
+  so it never crosses a label. The axis ends where the brew does, and a finish the
+  source prints as a window is labeled as that window. A recipe whose timed pours leave
+  out some of its water has no curve, because the staircase would stop short of its
+  total. When every point has room for its weight, every point is
   labeled; when any does not, only the first and last are — the step list carries every
   number. Room is judged twice, for a plot as wide as a column and for one as narrow as
   a phone, and a label that fits only the first is hidden in the second. In the live

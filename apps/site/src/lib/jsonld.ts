@@ -1,13 +1,15 @@
 import type { DecodedDocument } from "@coffeejson/core";
 import { documentJsonLd } from "@coffeejson/core";
+import { readerLocales } from "./reader-locale";
 
 /**
  * A document's JSON-LD for one page. The rule — recipes, or the beans when
  * there is no recipe — is the package's `documentJsonLd`; this is its call
- * site, with the page's URL where there is one.
+ * site, with the page's URL where there is one, in the language the page shows.
  */
 export function docJsonLd(doc: DecodedDocument, url?: string): unknown[] {
-  return documentJsonLd(doc, url ? { url } : undefined);
+  const locale = readerLocales();
+  return documentJsonLd(doc, url ? { url, locale } : { locale });
 }
 
 /** Serialize for a <script> body: `<` escaped so no string member can close the tag. */
