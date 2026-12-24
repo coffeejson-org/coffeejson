@@ -33,11 +33,15 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./styles.css": "./styles.css"
+    "./styles.css": {
+      "types": "./styles.css.d.ts",
+      "default": "./styles.css"
+    }
   },
   "files": [
     "dist",
     "styles.css",
+    "styles.css.d.ts",
     "CHANGELOG.md"
   ],
   "publishConfig": {

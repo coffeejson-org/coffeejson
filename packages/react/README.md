@@ -36,9 +36,19 @@ Or compose per entity with `normalize()`:
 import { normalize } from "@coffeejson/core";
 import { RecipeCard, BeanCard } from "@coffeejson/react";
 
-const doc = normalize(input);
-<RecipeCard recipe={doc.recipes[0]} activeStepIndex={2} />
+const view = normalize(doc);
+<div className="cj-view">
+  <RecipeCard recipe={view.recipes[0]} activeStepIndex={2} />
+</div>
 ```
+
+`CoffeeJSONView` takes the document itself, never what `normalize` returns. Given
+that, it draws a card without the brewer, the temperatures and the step times,
+and reports no error.
+
+The default skin sets its colors, spacing and font on `.cj-view`, the wrapper
+that `CoffeeJSONView` draws. Put a card or a timer you use on its own inside one,
+as above.
 
 ## Styling contract (frozen)
 
@@ -223,7 +233,11 @@ const recipe = normalize(doc).recipes[0];
 function Timer() {
   const brew = useBrewAlong(recipe);
   // ...your own wake-lock / vibrate reacting to brew.running / brew.state...
-  return <BrewAlong recipe={recipe} brew={brew} />;
+  return (
+    <div className="cj-view">
+      <BrewAlong recipe={recipe} brew={brew} />
+    </div>
+  );
 }
 ```
 
@@ -286,11 +300,11 @@ connector; a consumer restyling the list reads the same property.
 import { StepList, PourCounter, BrewControls, useBrewAlong } from "@coffeejson/react";
 
 const brew = useBrewAlong(recipe);
-<>
+<div className="cj-view">
   <PourCounter recipe={recipe} state={brew.state} />
   <StepList recipe={recipe} state={brew.state} elapsedS={brew.elapsedS} />
   <BrewControls brew={brew} />
-</>
+</div>
 ```
 
 Style via the frozen `cj-brew*` / `cj-stepcard*` / `cj-countdown*` / `cj-timeline*`

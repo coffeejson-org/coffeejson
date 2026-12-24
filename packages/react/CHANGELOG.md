@@ -11,6 +11,11 @@ Changes to `@coffeejson/react`. Changes to the format itself are in the
   target, such as "Stir", from `labels.stepKinds`. They showed its time alone.
 - `StepCard` with `variant="compact"` shows the text or the kind of a step that
   pours nothing. It was blank.
+- `import "@coffeejson/react/styles.css"` type-checks without a bundler's types.
+  TypeScript 7 refused it with TS2882.
+- The README says that `CoffeeJSONView` takes the document and not what
+  `normalize` returns, and that a card or a timer used on its own needs a
+  `cj-view` wrapper for the default skin. Its examples do both.
 
 ## [1.6.0] — 2026-12-24
 
