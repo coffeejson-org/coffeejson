@@ -1899,6 +1899,87 @@ registryFindings(
       "seeded token produced no finding",
     );
 
+section(
+  "recipe chapter examples — each passes the authoring schema and the gear lookup",
+);
+// Most of these are part of a document, so each is put where it belongs in a
+// recipe that is otherwise complete, and an elided list gets one step. The first
+// member here that an example has names its place.
+const PLACES = [
+  ["coffeejson", (whole) => whole],
+  ["title", (recipe) => recipe],
+  ["kind", (step) => ({ steps: [step] })],
+  ["type", (addition) => ({ additions: [addition] })],
+  ["material", (filter) => ({ filter })],
+  ["setting", (grind) => ({ grind })],
+  ["unit", (water) => ({ water })],
+  ["id", (brewer) => ({ brewer })],
+  ["url", (author) => ({ author })],
+  ["additions", (members) => members],
+  ["finish_window_s", (members) => members],
+];
+const exampleValues = (block) => {
+  const text = block.replace(/\/\* … \*\//g, '{ "kind": "wait" }');
+  for (const read of [
+    () => [JSON.parse(text)],
+    () =>
+      text
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line)),
+    () => [JSON.parse(`{${text}}`)],
+  ])
+    try {
+      return read();
+    } catch {
+      // The next form.
+    }
+  return [undefined];
+};
+const recipeChapter = readFileSync(
+  join(root, "docs", "spec", "03-recipe.md"),
+  "utf8",
+);
+for (const [i, [, block]] of [
+  ...recipeChapter.matchAll(/```json\n([\s\S]*?)```/g),
+].entries())
+  for (const value of exampleValues(block)) {
+    const label = `docs/spec/03-recipe.md block ${i + 1}: ${JSON.stringify(value)?.slice(0, 60)}`;
+    const place = value && PLACES.find(([member]) => member in value);
+    if (!place) {
+      fail(label, "no place in a recipe is known for this example");
+      continue;
+    }
+    const part = place[1](value);
+    const stated = "water" in part || "ratio" in part ? {} : { ratio: 16 };
+    const doc =
+      part === value && "coffeejson" in value
+        ? value
+        : {
+            coffeejson: currentFormat,
+            recipes: [
+              {
+                title: "Example",
+                coffee: { value: 15, unit: "gram" },
+                ...stated,
+                ...part,
+              },
+            ],
+          };
+    const problems = [
+      ...(validateAuthoring(doc) ? [] : validateAuthoring.errors),
+      ...gearRegistryIssues(doc, gearRegistry),
+    ];
+    problems.length === 0
+      ? ok(label)
+      : fail(
+          label,
+          problems
+            .map((p) => `${p.instancePath ?? p.path} ${p.message}`)
+            .join("\n"),
+        );
+  }
+
 section("schema — every bare number is on the roster");
 for (const { label, error } of bareNumberFindings(
   JSON.parse(readFileSync(SCHEMA_PATH, "utf8")),
