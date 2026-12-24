@@ -52,7 +52,8 @@ it was written under, and `recipes` holds one or more recipes. Save this as
 Three things to notice:
 
 - A weight, volume, temperature or pressure is an object with a `value` and a
-  canonical `unit`, never a bare number.
+  canonical `unit`, never a bare number. `ounce` is a weight: write fluid ounces
+  of water as `milliliter`, about 29.6 to the fluid ounce.
 - `at_s` is seconds from the start of the brew, and `to_water` is the total
   water poured so far, not the amount added at that step.
 - `hario-v60` is an id from the
