@@ -97,6 +97,19 @@ test("a ?d= holding no bean or recipe names the decoder's reason and keeps the d
   expect(pick().value).toBe(DEFAULT_SLUG);
 });
 
+test("a ?d= that reads but is past the size written again says so and keeps the default", () => {
+  // JSON writes 1e20 as 21 digits, so a document can grow between two links.
+  const text = `{"coffeejson":"1.1","recipes":[{"title":"Mine"}],"ext":{"a":[${Array(1500).fill("1e20").join()}]}}`;
+  const d = Buffer.from(text).toString("base64url");
+  expect(decodePayload(d).ok).toBe(true);
+  wireEmbedPage(document, `?d=${d}`);
+  expect(error().textContent).toBe(
+    "This link's document is too large to put on a page.",
+  );
+  expect(pick().value).toBe(DEFAULT_SLUG);
+  expect(card().getAttribute("d")).toBe(payload(DEFAULT_SLUG));
+});
+
 test("picking 'Your document' again brings the visitor's own document back", async () => {
   const mine = encodePayload({
     coffeejson: "1.1",

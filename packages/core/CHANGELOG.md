@@ -3,6 +3,20 @@
 Changes to `@coffeejson/core`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
+## [Unreleased]
+
+### Changed
+
+- The README and the type comment say that a link carries at most 8192 bytes of
+  JSON (`MAX_PAYLOAD_BYTES`), that `encodePayload` does not check it, and how to
+  check: `decodePayload` on the payload says `too_large`, and the app offers the
+  file.
+
+### Fixed
+
+- The `<coffee-json>` element shows no Open link for a document from `src` that
+  is past that size. The link it showed opened in no reader. Download stays.
+
 ## [1.6.0] — 2026-12-24
 
 ### Added

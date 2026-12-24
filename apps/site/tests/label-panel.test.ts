@@ -157,6 +157,24 @@ test("a build that throws shows an error and leaves nothing to print", async () 
   expect(q<HTMLButtonElement>(root, "[data-label-print]").disabled).toBe(true);
 });
 
+test("a document past a link's size is called too large, and the browser is not blamed", async () => {
+  const long = doc("2026-06-20");
+  long.recipes = [
+    {
+      title: "Long",
+      coffee: { value: 15, unit: "gram" },
+      water: { value: 250, unit: "gram" },
+      notes: "x".repeat(9000),
+    },
+  ];
+  const root = mount(long);
+  await updateLabelPanel(root, long);
+  expect(q(root, "[data-label-status]").textContent).toContain(
+    "This document is too large for a QR code.",
+  );
+  expect(q<HTMLButtonElement>(root, "[data-label-print]").disabled).toBe(true);
+});
+
 test("a document that stops having a bean is not painted over by a build still in flight", async () => {
   const root = mount(doc("2026-06-20"));
   const slow = updateLabelPanel(root, doc("2026-06-20"));

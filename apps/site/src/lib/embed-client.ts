@@ -1,5 +1,6 @@
 import { decodePayload, encodePayload } from "@coffeejson/core";
 import { embedSnippet, jsonLdByDefault } from "./embed-snippet";
+import { linkPayload } from "./link-payload";
 
 // The picker on `/embed/`. The build wrote the page whole, with the default
 // document in the card and the snippet; this only swaps the document. It never
@@ -58,7 +59,10 @@ export function wireEmbedPage(
   const d = new URLSearchParams(search).get("d");
   if (d) {
     const decoded = decodePayload(d);
-    if (decoded.ok) {
+    // Written again, a document can be longer than the link it came in: JSON
+    // writes `1e20` as 21 digits.
+    const fits = decoded.ok && linkPayload(decoded.document) !== null;
+    if (decoded.ok && fits) {
       const option = document.createElement("option");
       option.value = YOURS;
       option.textContent = "Your document";
@@ -67,7 +71,9 @@ export function wireEmbedPage(
       mine = decoded.document;
       show(mine);
     } else {
-      error.textContent = `This link's document could not be read: ${decoded.error.kind}.`;
+      error.textContent = decoded.ok
+        ? "This link's document is too large to put on a page."
+        : `This link's document could not be read: ${decoded.error.kind}.`;
       error.hidden = false;
     }
   }

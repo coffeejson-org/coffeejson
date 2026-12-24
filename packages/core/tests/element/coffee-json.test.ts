@@ -281,6 +281,22 @@ describe("attributes that redraw", () => {
     expect(el.shadowRoot!.querySelector(".cj-actions a")).toBeNull();
   });
 
+  test("a fetched document past a link's size shows with no Open link, and still downloads", async () => {
+    const long = {
+      coffeejson: "1.1",
+      recipes: [{ ...recipe.recipes[0], notes: "x".repeat(8500) }],
+    };
+    serve(JSON.stringify(long));
+    const el = await mount({
+      src: "/long.json",
+      viewer: "https://coffeejson.org/r/",
+    });
+    expect(title(el)).toBe("Everyday V60");
+    expect(el.hasAttribute("data-error")).toBe(false);
+    expect(el.shadowRoot!.querySelector(".cj-actions a")).toBeNull();
+    expect(el.shadowRoot!.querySelector(".cj-actions button")).not.toBeNull();
+  });
+
   test("a `viewer` that does not parse adds no link and breaks nothing", async () => {
     const el = await mount({ d: encodePayload(bag), viewer: "https://" });
     expect(title(el)).toBe("Nano Challa");

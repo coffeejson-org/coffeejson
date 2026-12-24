@@ -1,4 +1,4 @@
-import { encodePayload } from "@coffeejson/core";
+import { linkPayload } from "./link-payload";
 
 const fromBase64Url = (s: string): Uint8Array => {
   const b64 = s.replace(/-/g, "+").replace(/_/g, "/");
@@ -16,11 +16,14 @@ const toBase64Url = (bytes: Uint8Array): string => {
  * compressed are the ones `encodePayload` produces, so the two forms decode to
  * the same document. `compressed: false` means the plain form was kept, because
  * the browser has no `CompressionStream` or compressing made nothing shorter.
+ * `null` for a document past the size a link carries: it can compress into a
+ * short link that every reader then refuses.
  */
 export async function compressPayload(
   doc: unknown,
-): Promise<{ payload: string; compressed: boolean }> {
-  const plain = encodePayload(doc);
+): Promise<{ payload: string; compressed: boolean } | null> {
+  const plain = linkPayload(doc);
+  if (plain === null) return null;
   if (typeof CompressionStream === "undefined")
     return { payload: plain, compressed: false };
   // "deflate" is the zlib container (RFC 1950), which is the form the share-URL

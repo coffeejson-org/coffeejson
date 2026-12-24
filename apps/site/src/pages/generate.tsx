@@ -2,7 +2,6 @@ import type { CoffeeJSONDocument } from "@coffeejson/core";
 import {
   BREW_METHODS,
   defaultLabels,
-  encodePayload,
   FILTER_MATERIALS,
   FORMAT_VERSION,
   methodLabel,
@@ -32,6 +31,7 @@ import {
   resetLabelDate,
   updateLabelPanel,
 } from "../lib/label-sheet";
+import { linkPayload } from "../lib/link-payload";
 import { saveCta, wireSaveCta } from "../lib/save";
 import { esc, plural } from "../lib/text.mjs";
 import type { ValidationIssue } from "../lib/validate";
@@ -467,6 +467,7 @@ function Preview({ state }: { state: PreviewState }) {
       </div>
     );
   const { doc } = state;
+  const payload = linkPayload(doc);
   return (
     <>
       <div className="banner">Valid CoffeeJSON {FORMAT_VERSION}.</div>
@@ -476,14 +477,16 @@ function Preview({ state }: { state: PreviewState }) {
           <p className="muted">Fill in the form to see a preview.</p>
         )}
       />
-      <p>
-        <a className="btn" href={`/r/?d=${encodePayload(doc)}`}>
-          Open in the viewer
-        </a>
-        <a className="btn btn--ghost" href={`/embed/?d=${encodePayload(doc)}`}>
-          Put it on a page
-        </a>
-      </p>
+      {payload === null ? null : (
+        <p>
+          <a className="btn" href={`/r/?d=${payload}`}>
+            Open in the viewer
+          </a>
+          <a className="btn btn--ghost" href={`/embed/?d=${payload}`}>
+            Put it on a page
+          </a>
+        </p>
+      )}
       <SaveCtaBlock doc={doc} />
     </>
   );

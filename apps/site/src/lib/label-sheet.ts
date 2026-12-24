@@ -1,5 +1,4 @@
 import type { CoffeeJSONDocument } from "@coffeejson/core";
-import { decodePayload } from "@coffeejson/core";
 import { compressPayload } from "./compress-payload";
 import { labelDocument } from "./label-document";
 import type { QrCode } from "./qr";
@@ -51,6 +50,7 @@ export const defaultLabelSettings = (): LabelSettings => ({
 });
 
 export interface LabelBuild {
+  /** "" when the document is past the size a link carries. */
   url: string;
   compressed: boolean;
   leftOut: string[];
@@ -76,24 +76,18 @@ export async function buildLabel(
     roastDate: s.reuse || !s.roastDate ? null : s.roastDate,
   });
   if (!label) return null;
-  const { payload, compressed } = await compressPayload(label.doc);
-  const url = `${LABEL_VIEWER}?d=${payload}`;
-  // A code is only worth printing if a reader accepts what it carries. A
-  // document past the share-link size cap can compress small enough to draw
-  // and still be refused on the scan, so the sheet asks the reference decoder first.
+  const packed = await compressPayload(label.doc);
+  const url = packed ? `${LABEL_VIEWER}?d=${packed.payload}` : "";
   // The page's document was valid; the sheet's date is the one member this
   // build adds, and a date input can hold a year the format does not allow.
   const problems = validateDocument(label.doc).map(
     (i) => `${i.path} ${i.message}`,
   );
-  const qr =
-    problems.length === 0 && decodePayload(payload).ok
-      ? await qrCode(url, QUIET)
-      : null;
+  const qr = problems.length === 0 && packed ? await qrCode(url, QUIET) : null;
   const text = s.reuse || !s.roastDate ? "" : `Roasted ${s.roastDate}`;
   return {
     url,
-    compressed,
+    compressed: packed?.compressed ?? false,
     leftOut: label.leftOut,
     qr,
     problems,

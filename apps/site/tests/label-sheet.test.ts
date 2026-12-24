@@ -95,8 +95,15 @@ describe("labelStatus — what the panel says", () => {
   test("a document past the share-link cap gets no code, though it would compress small enough to draw", async () => {
     // Forty near-identical recipes are far past 8192 bytes of JSON and deflate
     // to a link a QR code could hold. A reader would refuse it on the scan.
+    const { deflateSync } = await import("node:zlib");
+    const { doc } = labelDocument(withRecipes(40), {
+      roastDate: "2026-10-01",
+    })!;
+    expect(
+      deflateSync(JSON.stringify(doc)).toString("base64url").length,
+    ).toBeLessThan(2900);
     const b = (await buildLabel(withRecipes(40), dated))!;
-    expect(b.url.length).toBeLessThan(2953);
+    expect(b.url).toBe("");
     expect(b.qr).toBeNull();
     const s = labelStatus(b);
     expect(s.ok).toBe(false);

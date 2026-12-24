@@ -77,6 +77,29 @@ describe("encode/decode round-trip", () => {
     ])
       expect(() => encodePayload(value)).toThrow(TypeError);
   });
+  test("a document past the size cap still encodes, and decodePayload is the check", () => {
+    const sized = (bytes: number, fill: string) => {
+      const doc = { coffeejson: "1.4", recipes: [{ title: "" }] };
+      const room = bytes - JSON.stringify(doc).length;
+      const width = Buffer.byteLength(fill);
+      doc.recipes[0]!.title =
+        fill.repeat(Math.floor(room / width)) + "x".repeat(room % width);
+      return doc;
+    };
+    for (const fill of ["x", "湯"]) {
+      const fits = sized(MAX_PAYLOAD_BYTES, fill);
+      expect(decodePayload(encodePayload(fits))).toEqual({
+        ok: true,
+        document: fits,
+      });
+      expect(
+        decodePayload(encodePayload(sized(MAX_PAYLOAD_BYTES + 1, fill))),
+      ).toEqual({
+        ok: false,
+        error: { kind: "too_large", detail: "8193 bytes" },
+      });
+    }
+  });
   test("a stray non-whitespace character is malformed", () => {
     const enc = encodePayload(minimal);
     const r = decodePayload(`${enc.slice(0, 8)}.${enc.slice(8)}`);

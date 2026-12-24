@@ -57,13 +57,10 @@ const incompressible = (length: number): string => {
   return out;
 };
 
-test.each([
-  ["no QR code holds", incompressible(4000)],
-  ["compresses into a code, but that a reader refuses", "x".repeat(9000)],
-])("the QR button explains itself for a document %s", async (_, notes) => {
+test("the QR button explains itself for a document no QR code holds", async () => {
   // An un-caught rejection here would leave the panel empty: a button that did
   // nothing, with no way for the reader to know why.
-  const root = clickSave(doc(notes), "qr");
+  const root = clickSave(doc(incompressible(4000)), "qr");
   const slot = root.querySelector("[data-qr-slot]")!;
   await vi.waitFor(
     () => expect(slot.textContent).toMatch(/too (large|big)/i),
@@ -73,6 +70,37 @@ test.each([
   // The reader still has the link — only the QR cannot be drawn.
   expect(slot.textContent).toMatch(/copy link/i);
 });
+
+test.each([
+  ["panel", { prominent: false }],
+  ["row", { prominent: false, variant: "row" }],
+] as const)(
+  "past a link's size, the %s offers the file and no link",
+  async (_, opts) => {
+    const long = doc("x".repeat(9000));
+    const root = document.createElement("div");
+    root.innerHTML = saveCta(long, opts);
+    wireSaveCta(root, long);
+    for (const action of ["link", "share", "qr"])
+      expect(root.querySelector(`[data-save="${action}"]`), action).toBeNull();
+    expect(root.textContent).toContain(
+      "This recipe is too large for a link or a QR code. Save the file and send that.",
+    );
+    expect(root.textContent).not.toContain("this page’s link");
+
+    const createObjectURL = vi.fn(() => "blob:x");
+    vi.stubGlobal(
+      "URL",
+      Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }),
+    );
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    root.querySelector<HTMLButtonElement>('[data-save="file"]')!.click();
+    expect(createObjectURL).toHaveBeenCalledOnce();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    expect(await qrUrlFor(long)).toBeNull();
+  },
+);
 
 const payloadOf = (url: string): string =>
   new URL(url).searchParams.get("d") ?? "";
@@ -103,7 +131,7 @@ describe("the published recipes", () => {
   test("each code's link is compressed, and reads back as its document", async () => {
     for (const [file, document] of published) {
       const url = (await qrUrlFor(document))!;
-      expect(url.length, file).toBeLessThan(shareUrlFor(document).length);
+      expect(url.length, file).toBeLessThan(shareUrlFor(document)!.length);
       expect(decodePayload(payloadOf(url)), file).toEqual({
         ok: true,
         document,

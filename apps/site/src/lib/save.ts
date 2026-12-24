@@ -1,29 +1,25 @@
 import type { DecodedDocument } from "@coffeejson/core";
-import {
-  decodePayload,
-  encodePayload,
-  MEDIA_TYPE,
-  normalize,
-} from "@coffeejson/core";
+import { MEDIA_TYPE, normalize } from "@coffeejson/core";
 import registry from "../../../../registries/implementations.json";
 import { compressPayload } from "./compress-payload";
+import { linkPayload } from "./link-payload";
 import { qrFiles, qrPanel, qrSvg } from "./qr";
 import { readerLocales } from "./reader-locale";
 import { esc } from "./text.mjs";
 
-export const shareUrlFor = (doc: unknown): string =>
-  `${location.origin}/r/?d=${encodePayload(doc)}`;
+/** `null` for a document past the size a link carries. */
+export const shareUrlFor = (doc: unknown): string | null => {
+  const payload = linkPayload(doc);
+  return payload === null ? null : `${location.origin}/r/?d=${payload}`;
+};
 
 /**
  * The link a QR code carries: compressed, so the code is sparser and fits more
- * documents. `null` for a document past the size a share link may carry, which
- * can compress into a code that every reader then refuses.
+ * documents. `null` for a document past the size a link carries.
  */
 export async function qrUrlFor(doc: unknown): Promise<string | null> {
-  const { payload } = await compressPayload(doc);
-  return decodePayload(payload).ok
-    ? `${location.origin}/r/?d=${payload}`
-    : null;
+  const packed = await compressPayload(doc);
+  return packed && `${location.origin}/r/?d=${packed.payload}`;
 }
 
 /** The document's title, read through `normalize` as a decoded document must be. */
@@ -52,12 +48,19 @@ const noun = (doc: DecodedDocument): string => {
 };
 
 /** The button row every share surface uses — the panel and the per-card variant alike. */
-const shareRow = (compact: boolean): string => `<div class="row">
+const shareRow = (
+  compact: boolean,
+  linkable: boolean,
+): string => `<div class="row">
       <button class="btn" data-save="file">Save file</button>
       ${compact ? "" : `<button class="btn btn--ghost" data-save="json">Copy JSON</button>`}
-      <button class="btn btn--ghost" data-save="link">Copy link</button>
+      ${
+        linkable
+          ? `<button class="btn btn--ghost" data-save="link">Copy link</button>
       ${compact ? "" : `<button class="btn btn--ghost" data-save="share">Share</button>`}
-      <button class="btn btn--ghost" data-save="qr">QR</button>
+      <button class="btn btn--ghost" data-save="qr">QR</button>`
+          : ""
+      }
     </div>
     <div data-qr-slot></div>`;
 
@@ -65,12 +68,16 @@ export function saveCta(
   doc: DecodedDocument,
   opts: { prominent: boolean; variant?: "panel" | "row"; label?: string },
 ): string {
+  const n = noun(doc);
+  const linkable = linkPayload(doc) !== null;
+  const tooLarge = `<p class="muted">This ${n} is too large for a link or a QR code. Save the file and send that.</p>`;
   // The `row` variant is a per-card share: the same buttons and the same
   // `wireSaveCta`, without panel furniture that would repeat under every card.
   if (opts.variant === "row") {
     return `<div class="scoped-share">
       ${opts.label ? `<p class="muted">${esc(opts.label)}</p>` : ""}
-      ${shareRow(true)}
+      ${shareRow(true, linkable)}
+      ${linkable ? "" : tooLarge}
     </div>`;
   }
   // Only implementations that READ something can receive this link: the registry
@@ -83,16 +90,19 @@ export function saveCta(
        <span class="muted">(${i.platforms.join(", ")})${"note" in i && i.note ? ` — ${esc(String(i.note))}` : ""}</span></li>`,
     )
     .join("");
-  const n = noun(doc);
   return `<section class="card save-panel">
     ${
       opts.prominent
         ? `<h2>Enjoyed it? Save this ${n} to ${n === "recipe" ? "brew it again" : "keep it"}</h2>`
         : `<h2>Save this ${n}</h2>`
     }
-    ${shareRow(false)}
-    <p class="muted">The ${n} is the data in this page’s link — it works with any
-    app that reads CoffeeJSON, no account anywhere.</p>
+    ${shareRow(false, linkable)}
+    ${
+      linkable
+        ? `<p class="muted">The ${n} is the data in this page’s link — it works with any
+    app that reads CoffeeJSON, no account anywhere.</p>`
+        : tooLarge
+    }
     <details><summary>Where you can open this</summary><ul>${openIn}</ul></details>
   </section>`;
 }
@@ -119,7 +129,7 @@ async function runSave(
   btn: HTMLButtonElement,
   root: HTMLElement,
   doc: DecodedDocument,
-  url: string,
+  url: string | null,
   json: string,
 ): Promise<void> {
   switch (btn.dataset["save"]) {
@@ -138,14 +148,17 @@ async function runSave(
       flash(btn, "Copied");
       break;
     case "link":
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(url!);
       flash(btn, "Copied");
       break;
     case "share":
       if (navigator.share)
-        await navigator.share({ title: docTitle(doc) ?? "CoffeeJSON", url });
+        await navigator.share({
+          title: docTitle(doc) ?? "CoffeeJSON",
+          url: url!,
+        });
       else {
-        await navigator.clipboard.writeText(url);
+        await navigator.clipboard.writeText(url!);
         flash(btn, "Link copied");
       }
       break;

@@ -43,6 +43,16 @@ const link = `https://yourapp.example/r?d=${encodePayload(doc)}`;
 Edit the decoded document, not the result of `normalize`. That is a view for
 drawing, and `encodePayload` refuses it.
 
+A link carries at most 8192 bytes of JSON (`MAX_PAYLOAD_BYTES`), and every
+reader refuses more. `encodePayload` does not check the size, so a document with
+long `notes` or many recipes gives a link that nobody can open. Read the payload
+back first, and offer the file when it does not decode:
+
+```ts
+const d = encodePayload(doc);
+const shareable = decodePayload(d).ok; // false past 8192 bytes: offer a .json file
+```
+
 ## Install
 
 ```sh
@@ -65,8 +75,8 @@ From a checkout of this repository, `pnpm install && pnpm -r build` produces
   pin its behavior, and you can run your own intake against them.
 
   `decodePayload` / `encodePayload` are the layer beneath (base64url ⇄ UTF-8
-  JSON, size cap, version gate), and `payloadFromLocation(search)` reads the
-  `?d=` query. A document decoded and shared again keeps every member and
+  JSON; the decoder holds the size cap and the version gate), and
+  `payloadFromLocation(search)` reads the `?d=` query. A document decoded and shared again keeps every member and
   value, and not the author's bytes: `encodePayload` writes a number as the
   shortest decimal that reads back to the same value, so `93.2` stays `93.2`,
   and `93.20` becomes `93.2`. An integer past 2^53 is rounded, as `JSON.parse`
@@ -200,7 +210,7 @@ with JavaScript off keeps a working link.
 | `d` | A payload, the same string a share link carries after `?d=`. Wins over `src`. Padding is accepted, so a template filter that emits padded URL-safe Base64 produces a valid value. |
 | `units` | `metric`, `imperial` or `as-authored` (the default). |
 | `lang` | A BCP-47 tag. Formats the digits, for example `de` for a decimal comma, and shows the publisher's own translation where the document carries one in that language. Without it the document shows in its own language. |
-| `viewer` | A viewer's URL, absolute or a path on your site, `http` or `https` only. Adds an "Open" link to it with the payload as `?d=`. Without it there is no such link, because the package picks no host for you. |
+| `viewer` | A viewer's URL, absolute or a path on your site, `http` or `https` only. Adds an "Open" link to it with the payload as `?d=`. Without it there is no such link, because the package picks no host for you. A document from `src` that is past the 8192 bytes a link carries gets no link either. |
 | `viewer-label` | The text of that link, in your page's words and language. The default is "Open". The value is shown as text, never as markup. Without `viewer` it does nothing. |
 | `labels` | Captions in your page's words, as JSON: a `PartialLabels` object, merged over the English defaults the way the React cards' `config.labels` is, so you name only what changes. `actions.download` is the Download button. A value that is not a JSON object keeps the defaults; the element still renders and reports nothing, because the document is fine. Every label is shown as text, never as markup. |
 | `jsonld` | When present, the element adds the document's schema.org JSON-LD to the page's `<head>`, and removes it when the element goes. When absent, it adds nothing, because your page may already describe the same product. |

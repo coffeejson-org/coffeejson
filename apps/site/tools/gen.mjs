@@ -81,6 +81,17 @@ const die = (msg) => {
   process.exit(1);
 };
 
+// Every link the site prints is made here, and a reader must be able to open it.
+const linkPayload = (doc) => {
+  const payload = encodePayload(doc);
+  const read = decodePayload(payload);
+  if (!read.ok)
+    die(
+      `${doc.recipes?.[0]?.title ?? doc.beans?.[0]?.name}: no reader opens its share link: ${read.error.kind} (${read.error.detail})`,
+    );
+  return payload;
+};
+
 const ajv = new Ajv2020({ allErrors: true });
 addFormats(ajv);
 const validate = ajv.compile(runtimeSchema);
@@ -978,10 +989,10 @@ export function buildIndex(corpus = readCorpus()) {
             `${entry.slug}.json bean ${i} carries no url — a bean-only document must link its source`,
           );
       });
-      warnDense(entry.slug, encodePayload(doc));
+      warnDense(entry.slug, linkPayload(doc));
       return [];
     }
-    const payload = encodePayload(doc);
+    const payload = linkPayload(doc);
     // Measured on the WHOLE document, because scoping shrinks a card, not a
     // publication, and this warning is about the publication's size.
     warnDense(entry.slug, payload);
@@ -1049,7 +1060,7 @@ export function buildIndex(corpus = readCorpus()) {
         // THIS CARD'S OWN DOCUMENT, not the publication it came from. Handing over
         // the whole gives a reader recipes they did not ask for. For a single-recipe
         // document the projection is the identity.
-        payload: encodePayload(scopeToRecipe(doc, i)),
+        payload: linkPayload(scopeToRecipe(doc, i)),
       };
     });
   });
@@ -1231,7 +1242,7 @@ export function buildBeansIndex(corpus = readCorpus()) {
     // The winning bean re-enveloped VERBATIM. `beans` and `recipes` are
     // independent in the envelope, so this is a complete document, not a fragment,
     // and every byte traces to one published transcription.
-    const payload = encodePayload({ coffeejson, beans: [b] });
+    const payload = linkPayload({ coffeejson, beans: [b] });
     warnDense(`bean ${key}`, payload);
     const nb = projectBean(b);
     return {
@@ -1284,7 +1295,7 @@ export function buildDocuments(
   const out = {};
   for (const { entry, doc } of corpus) {
     if (!cardPayloads.has(entry.slug)) continue; // bean-only: no cards, nothing to get "all" of
-    const whole = encodePayload(doc);
+    const whole = linkPayload(doc);
     if (whole !== cardPayloads.get(entry.slug)) out[entry.slug] = whole;
   }
   return out;
@@ -1295,7 +1306,7 @@ export function buildDocuments(
 export function buildEmbedDocuments(corpus = readCorpus()) {
   return corpus.map(({ entry, doc }) => ({
     slug: entry.slug,
-    payload: encodePayload(doc),
+    payload: linkPayload(doc),
   }));
 }
 
@@ -1548,7 +1559,7 @@ export function buildCorpusPage(entry, doc, beans = []) {
   const multi = recipes.length > 1;
   // The WHOLE publication. A card's payload is a scoped projection and would
   // share only the first recipe of a multi-recipe page.
-  const payload = encodePayload(doc);
+  const payload = linkPayload(doc);
   const ld = recipes
     .map((_, i) =>
       recipeJsonLd(doc, i, {
@@ -1588,7 +1599,7 @@ export function buildCorpusPage(entry, doc, beans = []) {
       ${n.description ? `<p>${esc(n.description)}</p>` : ""}
       ${
         multi
-          ? `<div data-share-slot data-payload="${esc(encodePayload(scopeToRecipe(doc, i)))}"
+          ? `<div data-share-slot data-payload="${esc(linkPayload(scopeToRecipe(doc, i)))}"
         data-file="${esc(entry.slug)}-${i + 1}" data-slug="${esc(entry.slug)}" data-i="${i + 1}"
         data-label="Take this brew${(doc.beans ?? []).length ? " and the bag" : " on its own"}"></div>`
           : wholeSlot
@@ -2050,7 +2061,7 @@ if (isMain) {
         {
           slug: HERO_SLUG,
           text: heroText.trimEnd(),
-          payload: encodePayload(JSON.parse(heroText)),
+          payload: linkPayload(JSON.parse(heroText)),
         },
         null,
         2,

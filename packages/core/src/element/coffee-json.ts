@@ -244,14 +244,18 @@ export class CoffeeJsonElement extends HTMLElement {
         // and the scheme checked is the one the link will have.
         const u = new URL(viewer, d.baseURI);
         if (u.protocol === "http:" || u.protocol === "https:") {
-          u.searchParams.set("d", encodePayload(doc));
-          const open = d.createElement("a");
-          open.href = u.href;
-          open.rel = "noopener";
-          open.setAttribute("part", "cj-open");
-          // The page supplies the words, so the package picks no language either.
-          open.textContent = this.getAttribute("viewer-label") || "Open";
-          row.append(open);
+          const payload = encodePayload(doc);
+          // A document from `src` can be past the size a link carries.
+          if (decodePayload(payload).ok) {
+            u.searchParams.set("d", payload);
+            const open = d.createElement("a");
+            open.href = u.href;
+            open.rel = "noopener";
+            open.setAttribute("part", "cj-open");
+            // The page supplies the words, so the package picks no language either.
+            open.textContent = this.getAttribute("viewer-label") || "Open";
+            row.append(open);
+          }
         }
       } catch {
         // A value such as `https://` does not parse, and adds no link.

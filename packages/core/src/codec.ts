@@ -231,7 +231,9 @@ function withNormalizedIds(doc: unknown): unknown {
 /**
  * The `d` value of a share link, as plain base64url. Throws a `TypeError` for a
  * value with no `coffeejson` version, such as what `normalize` returns, because
- * every reader refuses that link. Checks nothing else about the document.
+ * every reader refuses that link. Checks nothing else about the document, its
+ * size included: past `MAX_PAYLOAD_BYTES` of JSON every reader refuses the link,
+ * and `decodePayload` on the result says `too_large`. Offer the file instead.
  */
 export function encodePayload(doc: unknown): string {
   if (!isObj(doc) || typeof doc["coffeejson"] !== "string")

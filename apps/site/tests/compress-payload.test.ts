@@ -29,7 +29,7 @@ const doc: CoffeeJSONDocument = {
 afterEach(() => vi.unstubAllGlobals());
 
 test("a compressed payload is shorter and decodes to the same document", async () => {
-  const { payload, compressed } = await compressPayload(doc);
+  const { payload, compressed } = (await compressPayload(doc))!;
   expect(compressed).toBe(true);
   expect(payload.length).toBeLessThan(encodePayload(doc).length);
   expect(decodePayload(payload)).toEqual({ ok: true, document: doc });
@@ -37,14 +37,20 @@ test("a compressed payload is shorter and decodes to the same document", async (
 
 test("a document too small to gain keeps the plain form", async () => {
   const tiny = { coffeejson: "1.1", beans: [{ name: "A" }] };
-  const { payload, compressed } = await compressPayload(tiny);
+  const { payload, compressed } = (await compressPayload(tiny))!;
   expect(compressed).toBe(false);
   expect(payload).toBe(encodePayload(tiny));
 });
 
+test("a document past a link's size gives none, though it would compress into one", async () => {
+  expect(
+    await compressPayload({ ...doc, ext: { a: "x".repeat(9000) } }),
+  ).toBeNull();
+});
+
 test("without CompressionStream the plain form is used", async () => {
   vi.stubGlobal("CompressionStream", undefined);
-  const { payload, compressed } = await compressPayload(doc);
+  const { payload, compressed } = (await compressPayload(doc))!;
   expect(compressed).toBe(false);
   expect(payload).toBe(encodePayload(doc));
 });
