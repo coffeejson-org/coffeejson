@@ -3,7 +3,7 @@
 Changes to `@coffeejson/core`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
-## [Unreleased]
+## [1.6.1] — 2026-12-25
 
 ### Changed
 
@@ -23,7 +23,8 @@ Changes to `@coffeejson/core`. Changes to the format itself are in the
 ### Fixed
 
 - The `<coffee-json>` element shows no Open link for a document from `src` that
-  is past that size. The link it showed opened in no reader. Download stays.
+  is past the size a link carries. No reader opened the link it showed. Download
+  stays.
 
 ## [1.6.0] — 2026-12-24
 

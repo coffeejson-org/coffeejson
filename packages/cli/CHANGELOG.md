@@ -3,10 +3,11 @@
 Changes to `@coffeejson/cli`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
-## [Unreleased]
+## [0.4.1] — 2026-12-25
 
 ### Changed
 
+- Requires `@coffeejson/core` `^1.6.1`.
 - `validate`'s warning for `method: "espresso"` without `basis: "yield"` ends
   with what to do: set the basis, give the yield, and remove `water` and
   `ratio`. Adding the `ratio` that the schema's lines ask for made a valid
