@@ -144,6 +144,11 @@ export const ALLOWED = [
     text: "`1.0` consumer reads a `1.7` document",
     reason: "an example of forward compatibility, true of every minor",
   },
+  {
+    file: "packages/core/src/element/styles.ts",
+    text: "line-height: 1.3;",
+    reason: "a line height in the element's stylesheet, not a version",
+  },
 ];
 
 /**

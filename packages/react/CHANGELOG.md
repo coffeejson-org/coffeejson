@@ -3,7 +3,7 @@
 Changes to `@coffeejson/react`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
-## [Unreleased]
+## [1.6.0] — 2026-12-24
 
 ### Added
 
@@ -19,6 +19,7 @@ Changes to `@coffeejson/react`. Changes to the format itself are in the
 
 ### Changed
 
+- Requires `@coffeejson/core` `^1.6.0`, for format 1.4.
 - `RecipeCard` shows a ratio for brew water stated in milliliters, at 1 g to
   the milliliter as the format now defines: 15 g of coffee and 225 mL of water
   show "1 : 15". `StepList` shows a pour's increment from a target in grams to

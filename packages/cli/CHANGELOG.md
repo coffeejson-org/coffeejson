@@ -3,7 +3,7 @@
 Changes to `@coffeejson/cli`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
-## [Unreleased]
+## [0.4.0] — 2026-12-24
 
 ### Added
 
@@ -20,6 +20,7 @@ Changes to `@coffeejson/cli`. Changes to the format itself are in the
 
 ### Changed
 
+- Requires `@coffeejson/core` `^1.6.0`, for format 1.4.
 - `validate` reports `error: empty_document` for a document whose `beans` and
   `recipes` hold no object, such as one whose `recipes` is `[17]`, as
   `@coffeejson/core` now reads one. It listed the element as an issue of the

@@ -1,6 +1,6 @@
 # Versioning & conformance
 
-This chapter is part of CoffeeJSON v1.3.
+This chapter is part of CoffeeJSON v1.4.
 
 ## What you can rely on today
 
@@ -9,7 +9,7 @@ The rules in this chapter govern the format, not its SDKs. A document's
 
 | Surface | Status | What that means for you |
 |---|---|---|
-| The wire format (`coffeejson: "1.3"`) | **Early** | The shape is settled and validated against a fixture corpus. It changes only as [How the format changes](#how-the-format-changes) says. |
+| The wire format (`coffeejson: "1.4"`) | **Early** | The shape is settled and validated against a fixture corpus. It changes only as [How the format changes](#how-the-format-changes) says. |
 | The JSON Schema at its `$id` | **Stable address** | `https://coffeejson.org/schema/1.0` keeps resolving. Each 1.x release re-publishes it in place ([The published schema](#the-published-schema)). |
 | `@coffeejson/core`, `@coffeejson/react`, `coffeejson-swift`, `coffeejson-python` | **Semver, versioned apart from the format** | Reference implementations that track the format. `@coffeejson/core` and `@coffeejson/react` release together on one number, and `coffeejson-swift` and `coffeejson-python` each on its own. A breaking API change is a major bump. A format change ships as a package release. Each package states its own coverage in its README. |
 

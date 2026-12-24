@@ -3,7 +3,7 @@
 Changes to `@coffeejson/core`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
-## [Unreleased]
+## [1.6.0] — 2026-12-24
 
 ### Added
 
@@ -38,6 +38,7 @@ Changes to `@coffeejson/core`. Changes to the format itself are in the
 
 ### Changed
 
+- `FORMAT_VERSION` is `"1.4"`.
 - `normalize` counts brew water in `milliliter` as 1 g to the milliliter, as the
   format now defines. A recipe of 15 g of coffee and 225 mL of water has a
   `ratio` of 15, where it had none, and a `ratio` stated beside such water

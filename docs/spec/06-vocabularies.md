@@ -4,7 +4,7 @@ CoffeeJSON is [locale-neutral on the
 wire](01-overview.md#how-the-data-is-modeled). This document is the single
 home for every controlled vocabulary.
 
-This chapter is part of CoffeeJSON v1.3.
+This chapter is part of CoffeeJSON v1.4.
 
 Three kinds appear here:
 

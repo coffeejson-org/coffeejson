@@ -2,7 +2,7 @@
 
 A **Tasting** is how one brewed cup turned out: the outcome of following a
 recipe, not the recipe itself. It is the third top-level entity of CoffeeJSON
-v1.3, carried as an element of the `tastings` array in the [document
+v1.4, carried as an element of the `tastings` array in the [document
 envelope](02-envelope.md) beside [Recipe](03-recipe.md) and
 [Bean](04-bean.md).
 
@@ -145,7 +145,7 @@ only under [Recipe § Stated windows](03-recipe.md#stated-windows).
 
 ```json
 {
-  "coffeejson": "1.3",
+  "coffeejson": "1.4",
   "recipes": [
     {
       "id": "morning-v60",

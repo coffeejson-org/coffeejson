@@ -29,7 +29,7 @@ it was written under, and `recipes` holds one or more recipes. Save this as
 
 ```json
 {
-  "coffeejson": "1.3",
+  "coffeejson": "1.4",
   "recipes": [
     {
       "title": "Weekday V60",

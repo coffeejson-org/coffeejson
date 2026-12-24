@@ -53,22 +53,22 @@
     },
     {
       "name": "finish-outside-its-window",
-      "document": { "coffeejson": "1.3", "recipes": [ { "title": "Sunday V60", "coffee": { "value": 15, "unit": "gram" }, "water": { "value": 250, "unit": "gram" }, "finish_s": 40, "finish_window_s": { "min": 25, "max": 30 } } ] },
+      "document": { "coffeejson": "1.4", "recipes": [ { "title": "Sunday V60", "coffee": { "value": 15, "unit": "gram" }, "water": { "value": 250, "unit": "gram" }, "finish_s": 40, "finish_window_s": { "min": 25, "max": 30 } } ] },
       "warnings": [ "/recipes/0/finish_s" ]
     },
     {
       "name": "finish-before-its-window-opens",
-      "document": { "coffeejson": "1.3", "recipes": [ { "title": "Sunday V60", "coffee": { "value": 15, "unit": "gram" }, "water": { "value": 250, "unit": "gram" }, "finish_s": 20, "finish_window_s": { "min": 25 } } ] },
+      "document": { "coffeejson": "1.4", "recipes": [ { "title": "Sunday V60", "coffee": { "value": 15, "unit": "gram" }, "water": { "value": 250, "unit": "gram" }, "finish_s": 20, "finish_window_s": { "min": 25 } } ] },
       "warnings": [ "/recipes/0/finish_s" ]
     },
     {
       "name": "finish-after-its-window-closes",
-      "document": { "coffeejson": "1.3", "recipes": [ { "title": "Sunday V60", "coffee": { "value": 15, "unit": "gram" }, "water": { "value": 250, "unit": "gram" }, "finish_s": 200, "finish_window_s": { "max": 180 } } ] },
+      "document": { "coffeejson": "1.4", "recipes": [ { "title": "Sunday V60", "coffee": { "value": 15, "unit": "gram" }, "water": { "value": 250, "unit": "gram" }, "finish_s": 200, "finish_window_s": { "max": 180 } } ] },
       "warnings": [ "/recipes/0/finish_s" ]
     },
     {
       "name": "finish-on-a-bound-of-its-window",
-      "document": { "coffeejson": "1.3", "recipes": [ { "title": "Sunday V60", "coffee": { "value": 15, "unit": "gram" }, "water": { "value": 250, "unit": "gram" }, "finish_s": 30, "finish_window_s": { "min": 25, "max": 30 } } ] },
+      "document": { "coffeejson": "1.4", "recipes": [ { "title": "Sunday V60", "coffee": { "value": 15, "unit": "gram" }, "water": { "value": 250, "unit": "gram" }, "finish_s": 30, "finish_window_s": { "min": 25, "max": 30 } } ] },
       "warnings": []
     },
     {
@@ -78,7 +78,7 @@
     },
     {
       "name": "finish-window-with-min-above-max",
-      "document": { "coffeejson": "1.3", "recipes": [ { "title": "Sunday V60", "coffee": { "value": 15, "unit": "gram" }, "water": { "value": 250, "unit": "gram" }, "finish_window_s": { "min": 30, "max": 25 } } ] },
+      "document": { "coffeejson": "1.4", "recipes": [ { "title": "Sunday V60", "coffee": { "value": 15, "unit": "gram" }, "water": { "value": 250, "unit": "gram" }, "finish_window_s": { "min": 30, "max": 25 } } ] },
       "warnings": [ "/recipes/0/finish_window_s" ]
     },
     {

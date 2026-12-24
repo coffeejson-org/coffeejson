@@ -12,7 +12,7 @@ breaking change waits for a major
 ([How the format changes](docs/spec/07-versioning.md#how-the-format-changes)).
 The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.4] — 2026-12-24
 
 ### Added
 

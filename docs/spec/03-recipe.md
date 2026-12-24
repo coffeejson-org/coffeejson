@@ -1,7 +1,7 @@
 # Recipe
 
 A **Recipe** describes the parameters of a brew. It is the primary entity of
-CoffeeJSON v1.3. See [Envelope § Fields](02-envelope.md#fields) for how a
+CoffeeJSON v1.4. See [Envelope § Fields](02-envelope.md#fields) for how a
 document carries it.
 
 ```json
@@ -157,7 +157,7 @@ sets it, because espresso states what lands **in the cup**.
 
 ```json
 {
-  "coffeejson": "1.3",
+  "coffeejson": "1.4",
   "recipes": [
     {
       "title": "Roaster's espresso",
@@ -280,7 +280,7 @@ recipe's name, they are the properties search-engine rich results require.
 
 ```json
 {
-  "coffeejson": "1.3",
+  "coffeejson": "1.4",
   "recipes": [
     {
       "title": "4:6 Method",
@@ -393,7 +393,7 @@ the addition and its `note`, and shows no mass.
 
 ```json
 {
-  "coffeejson": "1.3",
+  "coffeejson": "1.4",
   "recipes": [
     {
       "title": "Tetsu Kasuya 4:6 Iced",
