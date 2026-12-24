@@ -246,7 +246,7 @@ your choosing.
 
 | Field | Options (default first) | Effect |
 |---|---|---|
-| `stepCard` | `"full"` \| `"compact"` | current-step card: full = step n/total + time + text + pour + total; compact = pour + total |
+| `stepCard` | `"full"` \| `"compact"` | current-step card: full = step n/total + time + text + pour + total; compact = pour + total, or the text of a step that has neither |
 | `countdown` | `{ target: "next" \| "finish", format: "clock" \| "seconds" }` | count down to the next pour or to drawdown; `m:ss` or `5s` |
 | `timeline` | `"dots"` \| `"numbered"` | step markers ●──◎──○ or ①②③ |
 | `controls` | `"text"` \| `"icons"` | the control strip: labeled buttons, or the compact icon strip |
@@ -263,6 +263,9 @@ your choosing.
 different layout, arrange `<Countdown>`, `<StepCard>`, and `<Timeline>`
 yourself — each takes `recipe` and the timer `state` (`<Countdown>` also
 `elapsedS`).
+
+A step that states no text and no target shows its kind, such as "Stir", from
+`labels.stepKinds`.
 
 ### The other components
 

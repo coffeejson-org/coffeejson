@@ -89,3 +89,44 @@ test("units config formats the timer numbers like the cards", () => {
   expect(html).toContain("oz");
   expect(html).not.toContain(" g");
 });
+
+const wordless = recipeOf({
+  title: "Wordless",
+  coffee: { value: 20, unit: "gram" },
+  steps: [
+    { kind: "bloom", at_s: 0, to_water: { value: 60, unit: "gram" } },
+    { kind: "stir", at_s: 60 },
+    { at_s: 90 },
+    { kind: "tap_the_side", at_s: 100 },
+    { kind: "press", at_s: 120, instruction: "Press gently" },
+  ],
+});
+const cardAt = (
+  currentIndex: number,
+  props: Omit<Parameters<typeof StepCard>[0], "recipe" | "state"> = {},
+) =>
+  renderToStaticMarkup(
+    <StepCard recipe={wordless} state={st({ currentIndex })} {...props} />,
+  );
+const said = (html: string) =>
+  html.match(/class="cj-stepcard-text">([^<]*)</)?.[1];
+
+test("a step with no text and no target shows its kind's label, in the consumer's words", () => {
+  expect(said(cardAt(1))).toBe("Stir");
+  expect(said(cardAt(2))).toBe("Pour"); // the kind a step means when it states none
+  expect(said(cardAt(3))).toBe("Other"); // a kind this build does not know
+  expect(
+    said(cardAt(1, { config: { labels: { stepKinds: { stir: "混ぜる" } } } })),
+  ).toBe("混ぜる");
+});
+
+test("the kind's label stands in for nothing: a target or a text is shown alone", () => {
+  expect(said(cardAt(0))).toBeUndefined();
+  expect(said(cardAt(4))).toBe("Press gently");
+});
+
+test("the compact variant says what a step without a pour is, where it would be blank", () => {
+  expect(said(cardAt(1, { variant: "compact" }))).toBe("Stir");
+  expect(said(cardAt(4, { variant: "compact" }))).toBe("Press gently");
+  expect(said(cardAt(0, { variant: "compact" }))).toBeUndefined();
+});

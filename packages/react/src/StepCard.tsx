@@ -1,12 +1,12 @@
 import type { NormalizedRecipe, TimerState } from "@coffeejson/core";
 import { fmtStepTime } from "@coffeejson/core";
 import type { CoffeeJSONConfig } from "./config.js";
-import { cx, fmt, pourAmount, resolveConfig } from "./config.js";
+import { cx, fmt, kindLabel, pourAmount, resolveConfig } from "./config.js";
 
 export interface StepCardProps {
   recipe: NormalizedRecipe;
   state: TimerState;
-  /** `full` (default): step n/total + time + text + pour + total. `compact`: pour + total only. */
+  /** `full` (default): step n/total + time + text + pour + total. `compact`: pour + total, or the text of a step that has neither. */
   variant?: "full" | "compact";
   config?: CoffeeJSONConfig;
 }
@@ -40,6 +40,8 @@ export function StepCard({
   const pour = pourAmount(recipe.steps, i, rc);
   const total = fmt(step.toWater, rc);
   const time = fmtStepTime(step.atS);
+  const dry = !pour && !total;
+  const text = step.text || (dry ? kindLabel(step, rc) : "");
 
   return (
     <div
@@ -54,8 +56,8 @@ export function StepCard({
           <span className={cx("stepCardTime", rc)}>{time}</span>
         </div>
       ) : null}
-      {variant === "full" && step.text ? (
-        <div className={cx("stepCardText", rc)}>{step.text}</div>
+      {text && (variant === "full" || dry) ? (
+        <div className={cx("stepCardText", rc)}>{text}</div>
       ) : null}
       {pour ? (
         <div className={cx("stepCardPour", rc)}>

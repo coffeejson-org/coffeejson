@@ -1,14 +1,27 @@
-import type { DecodedDocument, NormalizedRecipe } from "@coffeejson/core";
+import type {
+  DecodedDocument,
+  NormalizedRecipe,
+  NormalizedStep,
+} from "@coffeejson/core";
 import {
+  DEFAULT_STEP_KIND,
   defaultLabels,
   fmtClock,
   fmtFinish,
   fmtMeasurement,
+  vocabularyLabel,
 } from "@coffeejson/core";
 import { BrewControls, RecipeCard, useBrewAlong } from "@coffeejson/react";
 import { useEffect, useRef } from "react";
 import { PourCurve } from "./r-curve";
 import { SaveCta } from "./r-shared";
+
+/** What to do at a step: its text, or its kind where it states no target either. */
+const stepWords = (step: NormalizedStep): string =>
+  step.text ||
+  (step.toWater
+    ? ""
+    : vocabularyLabel(defaultLabels.stepKinds, step.kind || DEFAULT_STEP_KIND));
 
 export function Brew({
   doc,
@@ -101,7 +114,7 @@ export function Brew({
     : step
       ? [
           `Step ${brew.state.currentIndex! + 1} of ${recipe.steps.length}.`,
-          step.text,
+          stepWords(step),
           target ? `${defaultLabels.brew.pourTo} ${target}.` : "",
           brew.state.awaitingTap ? "Tap done when finished." : "",
         ]
@@ -120,7 +133,7 @@ export function Brew({
   const next = brew.state.finished
     ? ""
     : upcoming && upcoming.atS !== null
-      ? `Next: ${upcoming.text || "pour"} in ${countdown(upcoming.atS)}`
+      ? `Next: ${stepWords(upcoming) || "pour"} in ${countdown(upcoming.atS)}`
       : recipe.finishS !== null
         ? `Finish in ${countdown(recipe.finishS)}`
         : finishWindowS !== null
@@ -151,7 +164,7 @@ export function Brew({
               "Brew finished."
             ) : step ? (
               <>
-                {step.text}
+                {stepWords(step)}
                 {target ? <span className="brew-target">{target}</span> : null}
               </>
             ) : (

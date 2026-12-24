@@ -6,7 +6,7 @@ import type {
 import { brewEndS, fmtFinish, fmtStepTime } from "@coffeejson/core";
 import type { CSSProperties } from "react";
 import type { CoffeeJSONConfig, ResolvedConfig } from "./config.js";
-import { cx, fmt, pourAmount, resolveConfig } from "./config.js";
+import { cx, fmt, kindLabel, pourAmount, resolveConfig } from "./config.js";
 
 export interface StepListProps {
   recipe: NormalizedRecipe;
@@ -28,12 +28,12 @@ function connectorFill(
   return Math.max(0, Math.min(100, pct));
 }
 
-// The recipe's own step text wins; otherwise the neutral target-derived label.
-// Empty when neither applies (a non-water untimed step).
+// The recipe's own step text wins, then the neutral target-derived label, then
+// what kind of step it is.
 function rowLabel(step: NormalizedStep, rc: ResolvedConfig): string {
   if (step.text) return step.text;
   const target = fmt(step.toWater, rc);
-  return target ? `${rc.labels.brew.pourTo} ${target}` : "";
+  return target ? `${rc.labels.brew.pourTo} ${target}` : kindLabel(step, rc);
 }
 
 // Class-only: the connector track and fill are a ::before/::after the consumer

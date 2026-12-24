@@ -293,3 +293,31 @@ test("a clock started over reads as not started, and one stopped mid-brew as pau
   expect(line()).toBe("Not started");
   vi.restoreAllMocks();
 });
+
+test("a step with no text and no target is cued and announced by its kind", () => {
+  const recipe = normalize({
+    coffeejson: "1.4",
+    recipes: [
+      {
+        title: "t",
+        coffee: { value: 20, unit: "gram" },
+        steps: [
+          { kind: "stir", at_s: 0 },
+          { kind: "wait", at_s: 30 },
+        ],
+      },
+    ],
+  }).recipes[0]!;
+  act(() =>
+    root.render(
+      <Brew doc={{ coffeejson: "1.4" }} recipe={recipe} onBack={() => {}} />,
+    ),
+  );
+  expect(container.querySelector(".brew-cue")?.textContent).toBe("Stir");
+  expect(container.querySelector('[role="status"]')?.textContent).toBe(
+    "Step 1 of 2. Stir",
+  );
+  expect(container.querySelector(".brew-next")?.textContent).toMatch(
+    /^Next: Wait in /,
+  );
+});

@@ -7,8 +7,10 @@ import type {
 } from "@coffeejson/core";
 import {
   convertMeasurement,
+  DEFAULT_STEP_KIND,
   fmtMeasurement,
   mergeLabels,
+  vocabularyLabel,
 } from "@coffeejson/core";
 import type { ComponentType } from "react";
 
@@ -267,6 +269,10 @@ export function fmt(
   const nf = numberFormat(rc.locale);
   return fmtMeasurement(convertMeasurement(m, rc.units), (n) => nf.format(n));
 }
+
+/** What a step is, for one that states no text: "Stir", in the config's words. */
+export const kindLabel = (step: NormalizedStep, rc: ResolvedConfig): string =>
+  vocabularyLabel(rc.labels.stepKinds, step.kind || DEFAULT_STEP_KIND);
 
 // The first targeted step shows its fill unsigned, every later pour carries a
 // leading "+". Empty when `fmt` cannot render the amount — a lone "+" says nothing.

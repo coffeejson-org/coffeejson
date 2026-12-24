@@ -3,6 +3,15 @@
 Changes to `@coffeejson/react`. Changes to the format itself are in the
 [root changelog](https://github.com/coffeejson-org/coffeejson/blob/main/CHANGELOG.md).
 
+## [Unreleased]
+
+### Fixed
+
+- `StepList` and `StepCard` show the kind of a step that states no text and no
+  target, such as "Stir", from `labels.stepKinds`. They showed its time alone.
+- `StepCard` with `variant="compact"` shows the text or the kind of a step that
+  pours nothing. It was blank.
+
 ## [1.6.0] — 2026-12-24
 
 ### Added

@@ -186,3 +186,24 @@ test("the finish row shows a window, and its connector runs to the window's end"
   // Half of 90 s, the last pour, to 180 s.
   expect(finish).toContain("--cj-fill:50%");
 });
+
+test("a step with no text and no target shows its kind's label, in the consumer's words", () => {
+  const recipe = recipeOf({
+    title: "Wordless",
+    steps: [
+      { kind: "bloom", at_s: 0, to_water: { value: 60, unit: "gram" } },
+      { kind: "stir", at_s: 60 },
+      { at_s: 90 },
+    ],
+  });
+  const labels = (config?: Parameters<typeof StepList>[0]["config"]) =>
+    [
+      ...renderToStaticMarkup(
+        <StepList recipe={recipe} state={st({})} config={config} />,
+      ).matchAll(/class="cj-steplist-label">([^<]*)</g),
+    ].map((m) => m[1]);
+  expect(labels()).toEqual(["Pour to 60 g", "Stir", "Pour"]);
+  expect(labels({ labels: { stepKinds: { stir: "混ぜる" } } })[1]).toBe(
+    "混ぜる",
+  );
+});
