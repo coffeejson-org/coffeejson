@@ -63,6 +63,30 @@ test("an espresso recipe whose basis is not text is read on the water basis, and
   }
 });
 
+// The schema forbids both "water" and "ratio" on a yield basis, so a message
+// that named one of them would lead from this warning to an error.
+test("the espresso warning ends with the whole mend, and the mend ends the warning", () => {
+  const mend =
+    '; set "basis" to "yield", give the drink\'s mass as "yield", and remove any "water" and "ratio"';
+  for (const members of [
+    { yield: gram(36) },
+    { yield: gram(36), ratio: 2 },
+    { water: gram(36) },
+    { water: gram(36), ratio: 2, basis: "water" },
+    { yield: gram(36), basis: "espresso" },
+  ])
+    expect(
+      messageAt(
+        recipe({ method: "espresso", ...members }),
+        "/recipes/0/method",
+      )?.endsWith(mend),
+      JSON.stringify(members),
+    ).toBe(true);
+  expect(
+    paths(recipe({ method: "espresso", basis: "yield", yield: gram(36) })),
+  ).toEqual([]);
+});
+
 test("a falling target is shown on the scale each was stated in", () => {
   expect(documentWarnings(steps(ml(150), gram(100)))).toEqual([
     {

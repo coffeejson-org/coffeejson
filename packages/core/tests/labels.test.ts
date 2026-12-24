@@ -205,3 +205,15 @@ test("an untitled recipe has a fallback label, as a bean has", () => {
   );
   expect(mergeLabels({ badge: "Pick" }).recipeFallback).toBe("Untitled recipe");
 });
+
+test("the two reasons a person can act on say what to do, and stay true of every cause", () => {
+  const { not_json, unsupported_version } = defaultLabels.decodeErrors;
+  // A stray comma in pasted text and a link cut off in a message are one reason.
+  expect(not_json).toBe(
+    "This is not valid JSON. If it came from a link, the link may have been cut off.",
+  );
+  // So are a 2.0 document and a misspelled 1.3.0, which no update opens.
+  expect(unsupported_version).toBe(
+    "This document states a CoffeeJSON version this app does not read. If the app has an update, the update may open it.",
+  );
+});

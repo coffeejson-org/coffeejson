@@ -96,7 +96,10 @@ From a checkout of this repository, `pnpm install && pnpm -r build` produces
   producer shape, what `encodePayload` takes.
 
   `DECODE_ERROR_KINDS` lists those reasons, and `defaultLabels.decodeErrors`
-  words each one, so a UI has a message for every reason.
+  words each one, so a UI has a message for every reason. The error's `detail`,
+  where it has one, says what was found, in English: for file text that is not
+  JSON the parser's own message, for `unsupported_version` the version stated.
+  Show it beside the sentence.
   `FORMAT_VERSION` is the version a document you emit states,
   `SUPPORTED_MAJOR` the major this build reads, and `MEDIA_TYPE` the type a
   document travels under.

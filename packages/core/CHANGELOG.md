@@ -11,6 +11,14 @@ Changes to `@coffeejson/core`. Changes to the format itself are in the
   JSON (`MAX_PAYLOAD_BYTES`), that `encodePayload` does not check it, and how to
   check: `decodePayload` on the payload says `too_large`, and the app offers the
   file.
+- The `documentWarnings` message for `method: "espresso"` without
+  `basis: "yield"` ends with what to do: set the basis, give the yield, and
+  remove `water` and `ratio`. Without it, adding the member the schema asks for
+  made a valid recipe that reads its yield as brew water.
+- `defaultLabels.decodeErrors` words `not_json` and `unsupported_version` for
+  the person who meets them: a link may have been cut off, and an update to the
+  app may open the document. The README names `detail`, which says where the
+  text breaks.
 
 ### Fixed
 

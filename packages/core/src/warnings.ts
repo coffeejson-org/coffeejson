@@ -32,7 +32,7 @@ export function documentWarnings(document: unknown): DocumentWarning[] {
           basis === null || basis === "water"
             ? "a consumer reads a water-basis recipe, and its ratio as water to coffee"
             : `a consumer does not know basis ${JSON.stringify(basis)} and derives it from the quantities`
-        }`,
+        }; set "basis" to "yield", give the drink's mass as "yield", and remove any "water" and "ratio"`,
       );
 
     const finish = num(recipe["finish_s"]);

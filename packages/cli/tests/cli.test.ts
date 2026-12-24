@@ -172,6 +172,31 @@ describe("validate", () => {
     expect([...r.out, ...r.err].filter(holdsControl)).toEqual([]);
   });
 
+  it("leads an espresso recipe with no basis to a valid one: do what the warning says, and it is gone", () => {
+    const shot = {
+      title: "Shot",
+      method: "espresso",
+      coffee: { value: 18, unit: "gram" },
+      yield: { value: 36, unit: "gram" },
+    };
+    const strict = (recipe: object) =>
+      cli(["validate", "--strict", "x.json"], {
+        "x.json": JSON.stringify({ coffeejson: "1.4", recipes: [recipe] }),
+      });
+    const mend =
+      'set "basis" to "yield", give the drink\'s mass as "yield", and remove any "water" and "ratio"';
+    // As first written, and as it stands once the schema's lines are followed.
+    expect(strict(shot)).toMatchObject({ status: 1 });
+    expect(strict(shot).err).toContain(mend);
+    expect(strict({ ...shot, ratio: 2 })).toMatchObject({ status: 0 });
+    expect(strict({ ...shot, ratio: 2 }).err).toContain(mend);
+    expect(strict({ ...shot, basis: "yield" })).toEqual({
+      status: 0,
+      out: "x.json: valid",
+      err: "",
+    });
+  });
+
   it("counts issues and not warnings", () => {
     const r = cli(["validate", "x.json"], {
       "x.json": recipeDoc({ method: "espresso", finish_s: -1 }),

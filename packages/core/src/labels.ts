@@ -235,10 +235,11 @@ export const defaultLabels: LabelSet = {
       "The payload is compressed but damaged — it was probably altered in transit.",
     too_large: "The payload is past the 8 KiB cap.",
     not_utf8: "The payload is not valid UTF-8 text.",
-    not_json: "The payload decodes, but it is not JSON.",
+    not_json:
+      "This is not valid JSON. If it came from a link, the link may have been cut off.",
     not_a_document: "The payload is JSON, but not a CoffeeJSON document.",
     unsupported_version:
-      "This document states a CoffeeJSON version this build does not read. It is not being misread, only not shown.",
+      "This document states a CoffeeJSON version this app does not read. If the app has an update, the update may open it.",
     empty_document:
       "This CoffeeJSON envelope carries nothing to show — no coffee and no recipe.",
     not_a_url: "That is not a link. A share is a URL carrying a payload.",
