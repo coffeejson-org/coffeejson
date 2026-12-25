@@ -10,6 +10,17 @@
       "icon": "/showcase/brewsmart.png",
       "reads": ["query-binding"],
       "writes": ["query-binding"]
+    },
+    {
+      "id": "brewlab",
+      "name": "Brewlab",
+      "kind": "app",
+      "platforms": ["web"],
+      "url": "https://github.com/cmerkle/brewlab",
+      "icon": "/showcase/brewlab.png",
+      "reads": ["query-binding", "coffeejson-file"],
+      "writes": ["query-binding", "coffeejson-file"],
+      "note": "Free, open-source coffee app you host yourself. Demo: https://brewlab-demo.fly.dev"
     }
   ]
 }
