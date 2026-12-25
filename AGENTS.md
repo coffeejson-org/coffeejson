@@ -35,6 +35,8 @@ an edit to one of them.
 `apps/site/dist`, not the repository's `docs/`. Registered, it is served twice:
 as markdown at its own path, and as a page at that path without `.md`.
 
+The site's tests read the packages' `dist`: build `@coffeejson/core` and `@coffeejson/react` before you run them.
+
 ## Adding a site page
 
 Four places, or it does not build: the shell at `apps/site/<name>/index.html`,
