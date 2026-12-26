@@ -237,6 +237,7 @@ export const PAGE_SOURCES = {
   "/showcase/": [
     "apps/site/showcase/index.html",
     "apps/site/src/pages/showcase.ts",
+    "apps/site/src/lib/implementations.ts",
     "registries/implementations.json",
   ],
   "/embed/": [

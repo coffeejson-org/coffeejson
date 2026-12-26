@@ -1,5 +1,5 @@
-import registry from "../../../../registries/implementations.json";
 import { LICENSE_SITE, PACKAGES, siteFooter } from "../lib/footer.mjs";
+import { listedImplementations } from "../lib/implementations";
 import { siteHeader } from "../lib/site-header.mjs";
 import { esc } from "../lib/text.mjs";
 
@@ -39,9 +39,7 @@ const does = (i: { reads: string[]; writes: string[] }) => {
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
-// The JSON import types `icon` from the one entry that has it, so the card takes
-// the shape the registry's `$comment` promises rather than today's file. The alt is
-// empty because the name is the next thing in the row.
+// The icon's alt is empty because the name is the next thing in the row.
 type Impl = {
   name: string;
   url: string;
@@ -165,7 +163,8 @@ export const showcaseBody = (): string => `
   working.</p>
 
   <h2 class="pull">What has shipped</h2>
-  <ul class="cards cards--few">${registry.implementations.map(implCard).join("")}</ul>
+  <p class="muted">Listed alphabetically by name.</p>
+  <ul class="cards cards--few">${listedImplementations.map(implCard).join("")}</ul>
   <p class="muted">Shipped it?
   <a href="/implementations/">Add yourself to the registry</a> — no approval step.</p>
 

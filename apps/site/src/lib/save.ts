@@ -1,7 +1,7 @@
 import type { DecodedDocument } from "@coffeejson/core";
 import { MEDIA_TYPE, normalize } from "@coffeejson/core";
-import registry from "../../../../registries/implementations.json";
 import { compressPayload } from "./compress-payload";
+import { listedImplementations } from "./implementations";
 import { linkPayload } from "./link-payload";
 import { qrFiles, qrPanel, qrSvg } from "./qr";
 import { readerLocales } from "./reader-locale";
@@ -82,7 +82,7 @@ export function saveCta(
   }
   // Only implementations that READ something can receive this link: the registry
   // lists producers too, and a handoff to one cannot open what the reader holds.
-  const openIn = registry.implementations
+  const openIn = listedImplementations
     .filter((i) => i.reads.length)
     .map(
       (i) =>
